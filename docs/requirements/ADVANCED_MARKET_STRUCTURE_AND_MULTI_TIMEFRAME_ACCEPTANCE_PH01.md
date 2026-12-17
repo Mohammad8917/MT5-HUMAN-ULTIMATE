@@ -2,10 +2,9 @@
 
 **Status:** Normative PH-01 acceptance specification; implementation and target-runtime capability are NOT PROVEN.  
 **Date:** 2026-12-17  
-**Repository:** `Mohammad8917/MT5-HUMAN-NEXT`  
+**Destination repository:** `Mohammad8917/MT5-HUMAN-ULTIMATE`  
 **Governing authority:** `docs/ENGINEERING_CONSTITUTION_2026.md`, Section 41  
-**Related acceptance matrix:** `docs/requirements/CAPABILITY_ACCEPTANCE_MATRIX_PH01.md`  
-**Related capability register:** `docs/requirements/PH00_BASELINE_AND_PRODUCT_CAPABILITY_REGISTER.md`
+**Related acceptance matrix and CAP/contract register:** `docs/requirements/CAPABILITY_ACCEPTANCE_MATRIX_PH01.md`
 
 > This specification defines the minimum acceptable analytical depth for the intended product. It is not a claim that the features exist, are accurate, or have passed on a real MT5 installation. A name in this document is a requirement, not evidence of implementation.
 
@@ -239,4 +238,4 @@ No new package, branch, generic framework or direct dependency is authorized by 
 
 This specification does not authorize automated trading, order entry/modification or account operations; financial advice, trade recommendations, signal generation or guaranteed forecasts; broker/exchange order-book inspection or claims about actual resting liquidity; hidden market-data retrieval, external APIs, MQL5 bridge or MT5 Python API; unreviewed custom indicators, EX5 files, scripts, EAs or third-party plugins; deletion/modification of user-owned chart objects; or treating popular terminology as a universally objective market fact.
 
-**Final rule:** Below Level 4 is NOT ACCEPTED as the final MT5-HUMAN-NEXT analytical capability. Level 4 itself is accepted only after every mandatory gate is independently proven; documentation alone is never PASS.
+**Final rule:** Below Level 4 is NOT ACCEPTED as the final MT5-HUMAN-NEXT analytical capability. Level 4 itself is accepted only after every mandatory gate is independently proven; documentation alone is never PASS. The complete normative document set for this scope consists of the Engineering Constitution, this Level 4 specification and the PH-01 Capability Acceptance Matrix; the matrix is the authoritative location for the CAP and contract register. No separate PH-00 register is a prerequisite for interpreting or applying this three-document set.

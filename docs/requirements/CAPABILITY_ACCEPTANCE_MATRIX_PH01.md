@@ -3,9 +3,9 @@
 **Status:** Acceptance-design baseline; thresholds and target-dependent claims remain open until supported by evidence.  
 **Phase:** PH-01 — requirements-to-verification specification  
 **Date:** 2026-12-17  
-**Repository:** `Mohammad8917/MT5-HUMAN-NEXT`  
-**Working branch:** `docs/engineering-constitution-2026`  
-**Inputs:** PH-00 capability register, Engineering Constitution 2026, Advanced Market Structure and Multi-Timeframe Acceptance Standard, System Architecture Map 2026, Cross-Workstream Contracts and Dependency Design 2026.
+**Destination repository:** `Mohammad8917/MT5-HUMAN-ULTIMATE`  
+**Working branch:** `docs/transfer-aligned-level4-document-set-2026-12-17`  
+**Normative document set:** Engineering Constitution 2026, Advanced Market Structure and Multi-Timeframe Acceptance Standard, and this PH-01 Capability Acceptance Matrix. The capability and contract register required by this acceptance scope is maintained in this matrix and the foundational CAP register in Section 24.2 of the Constitution.
 
 > This document defines what must be proven before a capability can be accepted. It does not claim that any capability is implemented, that tests already exist, or that a target environment has passed. A test design, mock, simulation, screenshot, or green CI job proves only the scope it actually exercises.
 
@@ -36,7 +36,7 @@ A result without enough provenance to reproduce or independently inspect it is *
 | NOT APPLICABLE | Allowed only with a written scope rationale and explicit owner approval; never used to hide a failed or inconvenient test. |
 | DEFERRED | Explicitly assigned to a later approved phase; not counted as current-phase PASS. |
 
-`NOT STARTED` and `IN PROGRESS` are work-lifecycle states, not acceptance-test verdicts; they belong in the PH-00 capability register. Missing evidence is `NOT PROVEN`; an unavailable prerequisite is `BLOCKED`; an incomplete acceptance definition is `OPEN`.
+`NOT STARTED` and `IN PROGRESS` are work-lifecycle states, not acceptance-test verdicts; record them only as progress metadata, separately from the acceptance result. Missing evidence is `NOT PROVEN`; an unavailable prerequisite is `BLOCKED`; an incomplete acceptance definition is `OPEN`. `SUPPORTED`, `UNSUPPORTED` and `DEFERRED`, when used to describe a tool's or capability's availability in an inventory, are Availability Dispositions rather than acceptance-test verdicts. A mandatory CAP still requires its own `PASS` verdict; an availability disposition alone never proves acceptance.
 
 No aggregate percentage may convert `FAIL`, `BLOCKED`, `OPEN`, `NOT PROVEN` or `DEFERRED` into `PASS`. A capability is accepted only when all mandatory gates for its declared release scope are `PASS`.
 
@@ -776,7 +776,7 @@ Every test case must contain at least:
 | Failure assertion | What must not happen; e.g. zero input calls, no user-object mutation |
 | Evidence | Logs, screenshots, hashes, traces, report and artifact location |
 | Repeatability | Seed, controlled clock, repetitions or reason manual execution is required |
-| Result | PASS / FAIL / BLOCKED / OPEN / NOT APPLICABLE / DEFERRED |
+| Result | PASS / FAIL / BLOCKED / OPEN / NOT PROVEN / NOT APPLICABLE / DEFERRED |
 | Reviewer | Implementer and independent reviewer where required |
 
 ## 8. PH-01 exit criteria
@@ -793,7 +793,7 @@ PH-01 is complete only when:
 - independent validation reviews completeness and unresolved risks;
 - all open decisions are recorded with owner, required evidence and decision deadline/phase.
 
-Architecture ownership decisions and their remaining open items are governed by `docs/architecture/PH01_ARCHITECTURE_DECISIONS_AND_OWNERSHIP_RESOLUTION.md`.
+Architecture ownership and dependency direction are governed by Sections 16, 22, 23 and 28 of the Engineering Constitution. Remaining PH-01 decisions and their evidence requirements are recorded in Section 9 of this matrix; no fourth document is required to interpret this three-document normative set.
 
 PH-01 completion does not authorize implementation automatically. Package mapping, unresolved architecture decisions, environment declaration, and explicit phase authorization remain separate gates.
 

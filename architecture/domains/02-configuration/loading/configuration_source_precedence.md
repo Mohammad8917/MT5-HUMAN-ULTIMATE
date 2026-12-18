@@ -16,7 +16,7 @@
 
 ## 3. Ownership and consumers
 - Exclusive owner: Configuration Loading.
-- Allowed consumers: bootstrap و configuration audit/reporting..
+- Allowed consumers: bootstrap و configuration audit/reporting.
 - Consumers receive validated immutable configuration only; they cannot access raw source loaders.
 
 ## 4. Allowed dependencies
@@ -28,9 +28,9 @@ precedence ضمنی، merge عمیق مبهم، duplicate key با نتیجه غ
 ## 6. Inputs and outputs
 ورودی: مجموعه منابع و اولویت مصوب. خروجی: resolved values به‌همراه winning source و conflict report.
 
-## 7. File-specific contract
+## 7. Owned contract boundary
 
-This file defines only its owned file-loading behavior. The canonical field inventory and field metadata are owned by CFG-010. ## 20. Source precedence decision and acceptance contract
+This file owns deterministic source conflict and precedence semantics. No priority order is currently approved; conflicting eligible values fail closed until an ADR defines per-field source order and merge behavior. CFG-010 owns the field-to-source registry.
 
 ## 8. Error and uncertainty behavior
 کم‌اعتمادترین منبع نباید safety/security controls را override کند؛ source values حساس redact شوند.

@@ -1,109 +1,144 @@
-# Configuration
+# 02 — Configuration
 
-**Status:** Architecture ownership boundary only — NOT IMPLEMENTED.
-
-مسئولیت: بارگذاری، اعتبارسنجی، پیش‌فرض‌ها و پروفایل‌های تنظیمات. ممنوع: اجرای قابلیت‌ها یا نگهداری منطق دامنه.
-
-## Dependency rule
-
-This domain communicates through approved contracts. It must not import another domain's internal implementation or create circular dependencies.
-
-## Traceability
-
-Requirements and acceptance coverage must be linked to the three normative documents before implementation is authorized. This directory does not assert that any capability is implemented or accepted.
-
----
-
-# CFG-012 — نمایه و مرز دامنه Configuration
-
-**File:** `architecture/domains/02-configuration/README.md`  
-**Document type:** Configuration architecture specification  
-**Status:** SPECIFICATION — NOT IMPLEMENTED; NOT ACCEPTED  
+**Document ID:** CFG-012  
+**Document type:** Domain index and ownership boundary  
 **Owner:** Configuration Architecture  
-**Consumers:** تمام دامنه‌ها، maintainers و reviewers.  
-**Normative sources:** Engineering Constitution 2026; PH-01 CAP Matrix; approved ADRs.  
-**Python policy:** minimum-version and future stable-version matrix remain OPEN until one authoritative ADR and CI matrix are approved.
+**Status:** SPECIFICATION — NOT IMPLEMENTED; NOT ACCEPTED  
+**Acceptance:** NOT PROVEN  
+**Release:** BLOCKED until all applicable mandatory gates PASS  
+**Branch:** `02-configuration`
 
-## 1. Single responsibility
-تکمیل README موجود با مالکیت، فهرست ۱۱ specification، ورودی/خروجی دامنه، مصرف‌کنندگان، exclusions و لینک اسناد حاکم؛ حفظ متن فعلی.
+## 1. Domain responsibility
+
+Own the acquisition, parsing, validation, resolution, immutable publication and lifecycle of application configuration. Configuration provides validated settings and safe references to other domains; it does not own business behavior, platform detection, authorization decisions or runtime actions.
 
 ## 2. Explicit exclusions
-تبدیل README به مرجع مستقل schema یا تعریف مقدارهای واقعی تنظیمات.
 
-## 3. Ownership and consumers
+- No trading recommendation or order decision.
+- No order execution, account-changing action or bypass of human confirmation.
+- No direct MT5 API/MQL5 bridge or external market-data acquisition.
+- No domain may read arbitrary environment variables, configuration files or secret stores directly.
+- No plaintext secret storage or secret material in snapshots/logs/evidence.
+- No Android runtime activation in the current phase; Android remains future-reserved.
+- No implementation or acceptance claim is implied by these specifications.
+
+## 3. Specification inventory
+
+| ID | File | Exclusive responsibility |
+|---|---|---|
+| CFG-001 | [Configuration file loading](loading/configuration_file_loading.md) | Safe, bounded file acquisition and parsing boundary |
+| CFG-002 | [Configuration lifecycle](loading/configuration_lifecycle.md) | Startup state machine and publish/failure lifecycle |
+| CFG-003 | [Source precedence](loading/configuration_source_precedence.md) | Deterministic source conflict and precedence resolution |
+| CFG-004 | [Environment variables](loading/environment_variable_loading.md) | Exact allowlisted environment mapping and strict conversion |
+| CFG-005 | [Platform profiles](profiles/platform_profile_resolution.md) | Resolve profile from verified platform identity and compatibility evidence |
+| CFG-006 | [Runtime profiles](profiles/runtime_profile_selection.md) | Explicit deployment posture without weakening safety |
+| CFG-007 | [Snapshot and reload policy](runtime/runtime_configuration_reload_and_snapshot_policy.md) | Immutable generations, atomic publication and disabled-by-default reload |
+| CFG-008 | [Secret references](secrets/secret_reference_policy.md) | Opaque secret references, provider authorization and redaction |
+| CFG-009 | [Configuration errors](validation/configuration_error_policy.md) | Stable typed configuration errors and safe diagnostics |
+| CFG-010 | [Configuration schema](validation/configuration_schema.md) | Canonical field registry, types, defaults, bounds and compatibility |
+| CFG-011 | [Unknown-key policy](validation/unknown_key_policy.md) | Strict unknown/deprecated/extension key handling |
+
+CFG-012 is this index and domain boundary. It is not a second schema registry and does not duplicate field definitions.
+
+## 4. Ownership and consumers
+
 - Exclusive owner: Configuration Architecture.
-- Allowed consumers: تمام دامنه‌ها، maintainers و reviewers..
-- Consumers receive only validated immutable configuration or the specific reference/diagnostic contract owned here.
+- CFG-001..004 own source acquisition and resolution policies.
+- CFG-005..006 own platform/runtime profile selection policies; verified platform identity itself belongs to 04-platform.
+- CFG-007 owns immutable snapshot generation and reload lifecycle.
+- CFG-008 owns secret-reference resolution boundary; concrete provider selection requires an approved ADR.
+- CFG-009..011 own validation diagnostics, schema registry and unknown-key policy.
+- Other domains may consume only the published, validated immutable configuration contract. They may not import loader internals or access raw sources.
 
-## 4. Allowed dependencies
-اسناد normative و فایل‌های CFG-001..011.
+## 5. Allowed dependencies
 
-## 5. Forbidden dependencies and behaviors
-ادعای implementation/acceptance، ثبت secret، یا تکرار متن متناقض قانون اساسی.
+- Normative Engineering Constitution 2026.
+- PH-01 Capability Acceptance Matrix.
+- Approved ADRs and the canonical cross-domain contracts owned by 03-contracts.
+- Verified platform identity contract from 04-platform.
+- Standard library/runtime facilities only through declared ports/adapters where required.
 
-## 6. Inputs and outputs
-ورودی: domain metadata و specification inventory. خروجی: navigation و responsibility map.
+## 6. Forbidden dependencies
 
-## 7. Contracts and invariants
-README فقط index؛ field definitions در CFG-010 و source/lifecycle policies در فایل‌های اختصاصی قرار می‌گیرند.
-- Schema and contract changes require versioning, compatibility analysis and review.
-- No implicit default or fallback may weaken mandatory safety controls.
+- Configuration must not import domain internals from other domains.
+- Configuration must not own MT5 window/process identity, visual interaction, chart semantics, market data, drawing ownership or analysis decisions.
+- No circular dependency; no domain-to-domain access to raw configuration sources.
+- No unapproved secret provider, arbitrary file path, ambient environment access or implicit fallback.
 
-## 8. Error and uncertainty behavior
-هیچ secret، sample credential یا مقدار حساس در README.
-- Errors are typed, deterministic and redacted. Missing mandatory configuration blocks dependent startup/use.
-- Preserve FAIL, BLOCKED, OPEN and NOT PROVEN as distinct states.
+## 7. Canonical field ownership
 
-## 9. Security and privacy
-بدون runtime state؛ لینک‌ها باید معتبر و نسخه‌دار باشند.
-- Apply least privilege, data minimization, safe diagnostics and dependency provenance.
-- Never place secret material in source control, configuration snapshots, logs or test artifacts.
+CFG-010 is the only owner of the product configuration-field registry. Each registered field must define a stable ID/name, owner, purpose, exact type, requiredness, explicit default/no-default, bounds/units, allowed sources, precedence/merge semantics, sensitivity/redaction, mutability, platform/profile applicability, schema version, deprecation/migration policy, error code and acceptance tests.
 
-## 10. State ownership and concurrency
-§§3–10, 16, 22–27, 37–40؛ CAP-QUAL-001؛ G-TRACE
-- Published configuration and diagnostics are immutable snapshots.
-- Define synchronization, cancellation, timeout and shutdown semantics wherever applicable.
+The current normative sources do not contain a complete product-specific key inventory. Therefore actual key names, defaults, numeric limits and enum values remain OPEN; they must not be invented in this index or in consuming specifications.
 
-## 11. Lifecycle and resources
-- Configuration validation precedes dependent component startup.
-- Cleanup is deterministic, idempotent and observable; no unbounded watcher/task/retry loop.
-- Reload behavior is disabled unless an approved atomic snapshot policy explicitly enables it.
+## 8. Non-configurable safety invariants
 
-## 12. Requirement and CAP traceability
-- Engineering Constitution §§3–10, 16, 22–27, 37–40 as applicable.
-- Cross-cutting gates: G-SAFE, G-PRIVACY, G-LIFECYCLE and G-TRACE.
-- Primary CAPs: CAP-QUAL-001 and CAP-OPS-001; secret/security controls additionally support applicable safety CAPs.
+Configuration sources and profiles cannot override:
+- `automated_order_execution = false`;
+- `human_confirmation_required = true`;
+- denial of buy, sell, close, modify, new-order, one-click and equivalent order actions.
 
-## 13. Required tests
-Git diff، rendered markdown، link-check report و commit SHA.
-Also test malformed values, boundaries, deterministic output, immutability and failure redaction where relevant. Skipped/xfail/disabled tests do not pass a gate.
+These invariants are enforced by the Safety/Interaction boundary. A configuration test alone does not prove runtime enforcement; PH-01 G-SAFE and relevant interaction tests must do so.
 
-## 14. Acceptance evidence
-مقایسه با documentation structure در Django/Pydantic؛ قبولی: README index دقیق و non-normative.
-Evidence must bind to exact commit, build, schema/profile version, environment, source hash, procedure, expected/actual result, artifact hash and verifier.
+## 9. Platform and Python compatibility
 
-## 15. Release gates
-- Invalid, ambiguous or unauthorized configuration must not become silently usable.
-- All profiles preserve safety invariants.
-- No secrets or unapproved environment values may leak.
-- Missing target/platform compatibility evidence remains NOT PROVEN.
+- Windows is the primary MT5 UI runtime target; exact supported Windows/Python/native dependency combinations require a verified matrix.
+- Linux/macOS support is capability-specific and must not imply MT5 UI support without adapter and target evidence.
+- Android is future-reserved and disabled.
+- Constitution §4 proposes Python >=3.12,<3.15 with CI on 3.12/3.13/3.14. The project owner's stated minimum target is 3.13 with future stable releases. This conflict requires an approved ADR and CI matrix; neither policy is silently overridden here.
 
-## 16. Dependency and change control
-- Configuration keys and schemas are versioned; removals/renames require migration/deprecation policy.
-- New source types, secret providers or reload mechanisms require security review and ADR.
-- Do not modify main or merge a PR without explicit repository-owner approval.
+## 10. State, concurrency and lifecycle
 
-## 17. Benchmark comparison
-undefined
-This is a domain-specific comparison baseline, not a ranking claim. Pass requires deterministic, typed, auditable, secure behavior and independent review.
+Published configuration is immutable and generation-bound. A candidate is not visible until all source, schema, profile and security checks pass. Failure or cancellation before publication leaves the current generation unchanged. Runtime reload is DISABLED unless CFG-007 receives an approved ADR and target-level conformance evidence. Resource budgets and timeouts remain OPEN until workload measurements are approved.
 
-## 18. Open decisions
-- Approve authoritative Python minimum/supported-version policy.
-- Approve exact config format, schema versioning, path policy, reload policy and resource bounds where normative sources leave them OPEN.
-- Android remains architecture-reserved and disabled until a separately approved phase.
+## 11. Security and privacy
 
-## 19. Status
-**Specification:** Drafted for review.  
+Apply least privilege, exact allowlists, path containment, bounded parsing, secret-reference-only configuration, redacted diagnostics and data minimization. Never include secret material in source control, snapshots, logs, screenshots, telemetry or test artifacts. Provider outage or authorization failure must not trigger an implicit fallback.
+
+## 12. Normative traceability and CAP mapping
+
+- Engineering Constitution §4: Python compatibility policy.
+- Engineering Constitution §27: typed/validated configuration, deterministic source handling, no secrets in sample config, immutable runtime config and designed reload lifecycle.
+- PH-01 §2 gates: G-SAFE, G-LIFECYCLE, G-PRIVACY and G-TRACE as applicable.
+- CAP-OPS-001: actual configuration resource lifecycle, cancellation, timeout and cleanup.
+- CAP-QUAL-001: reproducible build/CI, quality/security checks and architecture enforcement.
+- CAP-VAL-001: independent, commit-bound acceptance evidence.
+- PH-01 does not define a dedicated Configuration CAP. Do not invent one. CAP-INT-001/002 are interaction capabilities and are not direct Configuration CAPs.
+
+## 13. Domain-wide acceptance
+
+Acceptance requires:
+1. Complete CFG-010 field registry with zero missing mandatory metadata and zero duplicate IDs/keys.
+2. Approved ADRs for source precedence, environment allowlist, file format/path policy, numeric resource ceilings, secret provider, platform/runtime matrix, Python policy and reload behavior.
+3. Contract tests for all source combinations, type/bounds, conflicts, profiles, secrets, unknown keys, errors, immutability and lifecycle.
+4. Proof that invalid/ambiguous mandatory configuration fails closed before MT5 interaction is enabled.
+5. Proof that all safety invariants remain non-configurable across every source/profile.
+6. Architecture report proving no prohibited source access or dependency cycle.
+7. Test/evidence artifacts bound to exact commit, schema version, environment, tool versions and independent verifier.
+
+A document title, file count, benchmark comparison or test-file existence is not acceptance evidence. Any missing mandatory item means NOT PROVEN and BLOCKED.
+
+## 14. Benchmark comparison (non-ranking)
+
+Relevant practice references: Pydantic for typed validation and explicit field constraints; Django for deployment configuration boundaries; CPython/packaging guidance for interpreter compatibility; OpenTelemetry Python for resource lifecycle and diagnostics. This is a domain-specific review rubric, not a claim of equivalence, superiority or global ranking.
+
+## 15. Open decisions
+
+- Complete product-specific configuration key registry.
+- Source classes, trust tiers, precedence and merge rules.
+- Environment namespace and exact allowlist.
+- File format, encoding, canonical roots, path/symlink policy and numeric parser limits.
+- Numeric ceilings and deadlines based on target workload.
+- Approved secret provider(s), caller identity, expiry, rotation and revocation semantics.
+- Exact supported OS/Python/native dependency matrix.
+- Runtime profile IDs and capability matrix.
+- Whether reload is enabled; rollback and consumer-generation compatibility.
+- ADR resolving Python minimum-version and future-stable-version policy.
+
+## 16. Review status
+
+**Specification:** Domain index and ownership boundary corrected.  
 **Implementation:** NOT IMPLEMENTED.  
 **Acceptance:** NOT PROVEN.  
-**Release:** BLOCKED until all applicable mandatory gates PASS.
+**Release:** BLOCKED.  
+**Change scope:** Existing `02-configuration` branch only; no new branch, no main change, no merge.

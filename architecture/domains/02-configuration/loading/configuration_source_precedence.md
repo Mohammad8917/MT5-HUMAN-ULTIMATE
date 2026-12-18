@@ -28,10 +28,9 @@ precedence ضمنی، merge عمیق مبهم، duplicate key با نتیجه غ
 ## 6. Inputs and outputs
 ورودی: مجموعه منابع و اولویت مصوب. خروجی: resolved values به‌همراه winning source و conflict report.
 
-## 7. Configuration and data contracts
-برای هر key، type، merge strategy، allowed sources و overrideability تعیین شود؛ secret refs قواعد جداگانه دارند.
-- Every field must define type, required/optional status, default, bounds, source precedence, mutability and sensitivity classification.
-- Unknown or conflicting values must follow explicit policy; never silently coerce invalid input.
+## 7. File-specific contract
+
+This file defines only its owned file-loading behavior. The canonical field inventory and field metadata are owned by CFG-010. ## 20. Source precedence decision and acceptance contract
 
 ## 8. Error and uncertainty behavior
 کم‌اعتمادترین منبع نباید safety/security controls را override کند؛ source values حساس redact شوند.
@@ -53,18 +52,43 @@ resolution deterministic و بدون mutable shared merge state؛ snapshot ات�
 - Startup failure is fail-closed; shutdown releases file handles, watchers and subscriptions deterministically.
 - Runtime reload is prohibited unless a separate approved policy defines atomic publication, rollback and consumer consistency.
 
-## 12. Requirement and CAP traceability
-- Engineering Constitution §§3–10, 16, 22–27, 37–40 as applicable.
-- Cross-cutting gates: G-SAFE, G-PRIVACY, G-LIFECYCLE, G-TRACE.
-- CAP links: CAP-QUAL-001 and CAP-OPS-001; safety-relevant profile rules also link CAP-INT-001/CAP-INT-002.
+## 12. Normative traceability and CAP mapping
 
-## 13. Required tests
-resolved config manifest با source lineage، hash و conflict decisions.
-Also require malformed input, boundary values, deterministic resolution, immutable snapshot and error-redaction tests where applicable. No test may weaken safety policy.
+- Engineering Constitution §27 requires a single typed/validated schema, deterministic documented source handling, no secrets in sample config and immutable runtime configuration; §4 governs Python compatibility.
+- PH-01 §2 gates: G-SAFE, G-LIFECYCLE, G-PRIVACY and G-TRACE as applicable.
+- CAP-OPS-001: lifecycle, cancellation, timeout, failure and cleanup at the actual loader/resource boundary.
+- CAP-QUAL-001: reproducible build/CI and enforced architecture/quality gates.
+- CAP-VAL-001: independent, commit-bound acceptance evidence.
+- PH-01 defines no dedicated Configuration CAP. Do not invent one. CAP-INT-001/002 are interaction capabilities and are not direct Configuration CAPs.
 
-## 14. Acceptance evidence
-مقایسه با Django configuration precedence و Pydantic Settings sources؛ قبولی: precedence explicit و قابل ممیزی.
-Evidence must bind to exact commit, build, schema/profile version, environment, source hash, test procedure, expected/actual result, artifact hash and verifier.
+## 13. Required file-specific tests
+
+## 20. Source precedence decision and acceptance contract
+
+The current normative sources require one schema and deterministic, documented precedence (Engineering Constitution §27), but do not define the product's source classes or their priority order. Therefore no priority order is approved by this document.
+
+**Binding interim rule**
+- CFG-010 is the only owner of the field registry. Each field must declare its permitted source classes and merge policy there.
+- A source not explicitly registered for a field is rejected.
+- If two eligible sources provide semantically different values for a field and no approved precedence rule exists, resolution fails closed with a typed conflict; it MUST NOT select the last file, environment order, alphabetical order or process-dependent winner.
+- Equal canonical values may be accepted only if the resolver records all contributing source identities and applies a deterministic canonicalization rule.
+- Safety invariants and protected policy are never overridable by ordinary configuration precedence.
+- Merge is prohibited by default. A field may opt into a merge strategy only when its schema defines ordering, duplicate handling, null/empty semantics and deterministic output.
+
+**Required acceptance assertions**
+1. Every field's allowed sources and precedence are present in the CFG-010 registry; zero unregistered source reads.
+2. Test every approved source pair for absent, equal and conflicting values.
+3. Repeated resolution of identical inputs produces byte-for-byte equivalent canonical output and identical provenance.
+4. Reordering source enumeration does not change the result.
+5. A lower-trust source cannot override a protected safety/security invariant.
+6. Duplicate keys, ambiguous merges and unsupported source classes produce typed failures, not silent precedence.
+7. A resolved manifest records schema version, source IDs/hashes, selected value provenance and conflict decisions without exposing secret values.
+
+**Open decision:** exact source classes, trust tiers, priority order and any per-field merge strategy require an ADR.
+
+## 14. Objective acceptance evidence
+
+Acceptance is based on the exact assertions in §13, a reviewed ADR for every unresolved policy, test output bound to the exact commit/schema version, and independent validation under CAP-VAL-001. A benchmark reference or prose-only claim is insufficient. Any unresolved mandatory input, resource bound or source policy leaves Acceptance = NOT PROVEN and Release = BLOCKED.
 
 ## 15. Release gates
 - Invalid or ambiguous mandatory configuration must never silently become a usable default.
@@ -77,9 +101,9 @@ Evidence must bind to exact commit, build, schema/profile version, environment, 
 - New source types or secret providers require dependency/security review and ADR.
 - Do not modify main or merge a PR without explicit repository-owner approval.
 
-## 17. Benchmark comparison
-undefined
-Use Pydantic Settings, Django configuration and secure platform configuration as domain references; this is not a ranking claim. Pass requires deterministic, typed, auditable and secure behavior.
+## 17. Benchmark comparison (non-ranking)
+
+Compare the relevant practices with Pydantic Settings (typed source parsing), Django (configuration lifecycle) and secure platform configuration patterns. This is a domain-specific review rubric, not a claim of equivalence or ranking. Acceptance is determined only by §13 and independent evidence.
 
 ## 18. Open decisions
 - Approve authoritative Python minimum/supported-version policy.

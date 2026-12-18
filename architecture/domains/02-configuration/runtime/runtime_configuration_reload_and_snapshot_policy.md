@@ -43,7 +43,6 @@ publish اتمیک؛ readers pin به generation؛ concurrent reload serialize �
 - Never place secret material in source control, configuration snapshots, logs or test artifacts.
 
 ## 10. State ownership and concurrency
-§§8–10, 25–27, 38–40؛ G-LIFECYCLE؛ G-PRIVACY؛ G-SAFE
 - Published configuration and diagnostics are immutable snapshots.
 - Define synchronization, cancellation, timeout and shutdown semantics wherever applicable.
 

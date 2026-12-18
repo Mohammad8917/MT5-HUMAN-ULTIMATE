@@ -16,7 +16,7 @@
 
 ## 3. Ownership and consumers
 - Exclusive owner: Contracts — Results.
-- Allowed consumers: Validation، release governance، domain owners و reporting..
+- Allowed consumers: Validation، release governance، domain owners و reporting.
 - No consumer may import this owner's private implementation.
 
 ## 4. Allowed dependencies

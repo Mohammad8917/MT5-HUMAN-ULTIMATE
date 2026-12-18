@@ -55,13 +55,13 @@ publish اتمیک؛ مصرف‌کنندگان snapshot ثابت می‌گیرن
 - Apply least privilege, path restrictions, allowlists, bounded parsing and data minimization.
 
 ## 10. State ownership and concurrency
-- Published configuration is immutable and generation-bound.
-- Concurrent readers use a stable snapshot; updates are atomic and cannot mutate a snapshot already in use.
+
+CFG-002 is the sole owner of the startup lifecycle state machine. Concurrent startup requests must join one identified initialization attempt or receive a typed ALREADY_INITIALIZING/CONFLICT result; they must not run competing publishers. The composition root coordinates dependencies, while CFG-002 governs legal state transitions. Published generations are immutable; readers pin one generation and never observe a candidate under construction.
 
 ## 11. Lifecycle and resources
-- Configuration is loaded and validated before dependent services start.
-- Startup failure is fail-closed; shutdown releases file handles, watchers and subscriptions deterministically.
-- Runtime reload is prohibited unless a separate approved policy defines atomic publication, rollback and consumer consistency.
+
+Startup acquires only resources declared by the dependency graph and records each successful acquisition for reverse-order cleanup. Failure at any stage triggers bounded rollback of resources already acquired; cleanup failures are preserved as secondary failures and never mask the primary startup failure. Shutdown is idempotent and safe from every partial-startup state. Numeric deadlines remain OPEN until workload evidence and an ADR approve them.
+
 
 ## 12. Normative traceability and CAP mapping
 

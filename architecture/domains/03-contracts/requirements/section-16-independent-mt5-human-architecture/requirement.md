@@ -52,7 +52,17 @@ lifecycle مشاهده/تعامل باید در قراردادهای مستقل 
 - Deprecated IDs remain resolvable through supersedes/migration records.
 
 ## 12. Requirement and CAP mapping
-§16, §§2, 17, 24, 31–35, 40–41؛ CAP-OBS/CAP-CHART/CAP-INT/CAP-DRAW؛ G-SAFE
+
+- Engineering Constitution §16 is the normative product boundary; related sections are referenced only where they define supporting constraints.
+- Exact PH-01 CAP traceability for this requirement:
+  - CAP-OBS-001 and CAP-OBS-002: verified terminal/window identity and fresh visual capture.
+  - CAP-VIS-001: visual assessment/OCR provenance, calibration and abstention.
+  - CAP-CHART-001 and CAP-CHART-002: chart identity, viewport and coordinate transforms.
+  - CAP-INT-001 and CAP-INT-002: authorization/allowlist and post-action verification.
+  - CAP-DRAW-001: system-owned drawing identity/lifecycle.
+  - CAP-VAL-001: independent traceable acceptance.
+- Cross-cutting gates: G-SAFE, G-IDENTITY, G-FRESHNESS, G-PROVENANCE, G-OWNERSHIP, G-AUTH, G-VERIFY, G-PRIVACY and G-TRACE.
+- These links describe traceability only; none is marked PASS by the existence of this document.
 
 ## 13. Capability mapping
 CAP-OBS-001, CAP-OBS-002, CAP-CHART-001, CAP-CHART-002, CAP-INT-001, CAP-INT-002, CAP-DRAW-001, CAP-VAL-001

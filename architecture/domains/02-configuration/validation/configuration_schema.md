@@ -63,7 +63,6 @@ schema immutable per version؛ migrations pure/deterministic و بدون side ef
 - Never place secret material in source control, configuration snapshots, logs or test artifacts.
 
 ## 10. State ownership and concurrency
-§§3–7, 16, 25–26, 38–40؛ G-PRIVACY؛ G-TRACE
 - Published configuration and diagnostics are immutable snapshots.
 - Define synchronization, cancellation, timeout and shutdown semantics wherever applicable.
 

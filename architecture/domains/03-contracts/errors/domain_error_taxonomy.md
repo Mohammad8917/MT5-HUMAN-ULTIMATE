@@ -9,7 +9,8 @@
 **Contract stability:** Public contract; schema versioning and compatibility policy are mandatory.
 
 ## 1. Single responsibility
-تعریف taxonomy پایدار برای validation, conflict, unavailable, stale, unauthorized, timeout, cancellation, integrity و unexpected failure.
+
+تعریف envelope مشترک و پایدار برای طبقه‌بندی خطاهای validation، conflict، unavailable، stale، unauthorized، timeout، cancellation، integrity و unexpected failure.
 
 ## 2. Non-responsibilities
 ساخت exceptionهای اختصاصی در همه دامنه‌ها یا تصمیم‌گیری retry در caller.
@@ -29,15 +30,28 @@ stable identifiers، result status و observability context primitives.
 ورودی: failure condition. خروجی: typed DomainError با stable code، category، safe context و retryability hint.
 
 ## 7. Contract schema and invariants
-error_code، category، severity، operation_id، correlation_id، safe_message، cause reference، retryability، affected resource و partial outcome.
-- Required/optional fields, units, coordinate/time semantics, nullability and enum evolution must be explicit in the eventual schema.
-- Unknown fields and unknown enum values follow a documented forward-compatibility policy; they must never be silently interpreted as a permissive default.
-- No contract grants execution authority.
+
+The public DomainError is an immutable classification record. It describes a failure; it is not an operation result, recovery report or acceptance verdict.
+
+Required fields:
+- `error_id`: stable identifier for this occurrence.
+- `error_code`: stable registered code; consumers branch on code, never on message text.
+- `category`: one of VALIDATION, CONFLICT, UNAVAILABLE, STALE, UNAUTHORIZED, TIMEOUT, CANCELLED, INTEGRITY or UNEXPECTED.
+- `severity`: one of INFO, WARNING, ERROR or CRITICAL; severity does not replace category.
+- `operation_id` and optional `resource_id`: stable references to the affected operation/resource.
+- `correlation_id`: causal diagnostic linkage only.
+- `safe_message`: bounded, redacted human-readable summary; not a machine protocol.
+- `cause_ref`: optional safe reference/category for the underlying cause; never serialize raw exception repr/traceback by default.
+- `retry_disposition`: NEVER, CONDITIONAL or NOT_APPLICABLE. CONDITIONAL is a hint only; caller policy must define bounded attempts, deadline and idempotency.
+- `effect_state`: NONE, PARTIAL or UNKNOWN when the error is associated with an operation that may have side effects.
+- `occurred_at`: timezone-aware UTC instant.
+- `field_path`/safe context: optional, bounded and redacted.
+
+Cancellation is represented distinctly from an ordinary failure. An unknown side-effect state must never be downgraded to a normal retryable failure.
 
 ## 8. Errors and uncertainty
-error code پایدار؛ UNKNOWN outcome متمایز؛ retryability فقط hint و هرگز مجوز retry نامحدود نیست.
-- Invalid, missing, stale or conflicting data returns typed contract failure or explicit UNKNOWN/ABSTAIN state.
-- FAIL, BLOCKED, OPEN and NOT PROVEN remain distinct acceptance states.
+
+Malformed/missing code, unknown required category, invalid timestamp or unsafe context is rejected at the boundary. Unknown causes remain UNKNOWN. A retry disposition never authorizes an automatic or unbounded retry; the operation owner must validate idempotency, freshness, deadline and current state.
 
 ## 9. Security and privacy
 redact secrets/PII، safe cause serialization، log injection resistance.
@@ -55,11 +69,22 @@ immutable error value؛ concurrent aggregation deterministic؛ cancellation جد
 - Additive changes require compatibility tests for old/new producers and consumers.
 
 ## 12. Requirement and CAP traceability
-§§6, 8, 10, 26–27, 30, 40؛ G-LIFECYCLE/G-PRIVACY/G-TRACE
+
+- Engineering Constitution §§8, 10, 16, 25–27, 38–41 as applicable.
+- PH-01 G-LIFECYCLE, G-PRIVACY and G-TRACE.
+- CAP-OPS-001 covers propagation of timeout/cancellation and resource recovery; CAP-QUAL-001 covers schema/contract test enforcement; CAP-VAL-001 covers independent acceptance.
+- CTR-004 owns failure classification only. CTR-024 owns operation outcome; CTR-031 owns operational failure reporting; CTR-023 owns acceptance verdict.
 
 ## 13. Required tests
-taxonomy completeness، serialization، stable code compatibility، redaction، cancellation/timeout distinction و partial failure tests.
-Include producer/consumer contract tests, serialization round-trip, malformed payloads, boundary values, compatibility matrix, fuzz/property tests where applicable and negative authorization tests.
+
+1. Validate the complete category/severity/retry-disposition enums; reject unknown required values.
+2. Assert error_code uniqueness and registry resolution; changing a message must not change the code.
+3. Prove cancellation and timeout are distinguishable from validation failure.
+4. Prove retry disposition is only a hint and cannot trigger a retry by itself.
+5. Test effect_state NONE/PARTIAL/UNKNOWN propagation and ensure UNKNOWN is never represented as safe-to-retry.
+6. Inject secret, PII, credential, private path and raw exception canaries; prove none cross the public diagnostic boundary.
+7. Test deterministic serialization, malformed payloads, size/depth limits and version compatibility.
+8. Verify error aggregation and logging preserve correlation without exposing sensitive data.
 
 ## 14. Acceptance evidence
 error schema version، mapping table، test report و sample sanitized records.
@@ -77,8 +102,8 @@ Evidence must identify exact schema version/hash, producer and consumer versions
 - Do not modify main or merge a PR without explicit repository-owner approval.
 
 ## 17. Benchmark comparison
-مقایسه با error contracts در FastAPI و structured telemetry در OpenTelemetry؛ قبولی: errors typed، stable، redacted و قابل ردیابی.
-Compare schema quality and validation discipline with Pydantic/FastAPI and lifecycle/observability practices with relevant reference projects. This is not a ranking claim; pass requires deterministic schema, compatibility and independently reproducible tests.
+
+Compare typed error classification with Pydantic/FastAPI validation errors and OpenTelemetry error conventions. This is a review rubric, not a ranking claim; acceptance requires stable codes, explicit side-effect uncertainty and independently reproducible tests.
 
 ## 18. Open decisions
 - Exact serialization format, schema registry/version policy and compatibility window require approval if not fixed by normative sources.

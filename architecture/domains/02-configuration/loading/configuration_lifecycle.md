@@ -28,10 +28,21 @@ validated configuration snapshot contract و lifecycle orchestration.
 ## 6. Inputs and outputs
 ورودی: source documents و profile. خروجی: immutable versioned snapshot یا startup failure.
 
-## 7. Configuration and data contracts
-snapshot باید generation/version، source provenance، schema version و creation time داشته باشد.
-- Every field must define type, required/optional status, default, bounds, source precedence, mutability and sensitivity classification.
-- Unknown or conflicting values must follow explicit policy; never silently coerce invalid input.
+## 7. Configuration lifecycle state machine
+
+The lifecycle owner is CFG-002. The canonical states are:
+- UNINITIALIZED: no configuration source has been captured.
+- SOURCES_CAPTURED: only approved source snapshots and source identities have been captured.
+- PARSED: all registered documents parsed without executing content.
+- VALIDATED: every field conforms to one pinned CFG-010 schema version.
+- RESOLVED: source precedence, profile and secret references have been resolved under their owning CFG policies.
+- PUBLISHED: one complete immutable generation is atomically visible to consumers.
+- FAILED: any mandatory stage failed; no new generation is published.
+- STOPPING/STOPPED: dependent consumers have stopped or released their configuration leases and resources.
+
+Only the forward sequence above may publish a generation. Any failure or cancellation before PUBLISHED transitions the candidate to FAILED and leaves the previously published generation unchanged. There is no PARTIALLY_VALID or DEGRADED publication state for mandatory configuration.
+
+The composition root owns orchestration. CFG-002 owns lifecycle semantics; CFG-007 owns snapshot generation, reader leases and any future reload behavior. Domain consumers receive only a validated immutable snapshot and cannot trigger loading or mutate it.
 
 ## 8. Error and uncertainty behavior
 مقادیر secret فقط reference؛ خطاهای config نباید value حساس را log کنند.
@@ -53,18 +64,31 @@ publish اتمیک؛ مصرف‌کنندگان snapshot ثابت می‌گیرن
 - Startup failure is fail-closed; shutdown releases file handles, watchers and subscriptions deterministically.
 - Runtime reload is prohibited unless a separate approved policy defines atomic publication, rollback and consumer consistency.
 
-## 12. Requirement and CAP traceability
-- Engineering Constitution §§3–10, 16, 22–27, 37–40 as applicable.
-- Cross-cutting gates: G-SAFE, G-PRIVACY, G-LIFECYCLE, G-TRACE.
-- CAP links: CAP-QUAL-001 and CAP-OPS-001; safety-relevant profile rules also link CAP-INT-001/CAP-INT-002.
+## 12. Normative traceability and CAP mapping
 
-## 13. Required tests
-snapshot metadata، lifecycle trace، config hash و exact environment/test report.
-Also require malformed input, boundary values, deterministic resolution, immutable snapshot and error-redaction tests where applicable. No test may weaken safety policy.
+- Engineering Constitution §27 requires validated single-schema configuration, immutable runtime state, designed reload lifecycle and deterministic shutdown; §4 defines Python compatibility policy.
+- PH-01 §2 gates: G-SAFE, G-LIFECYCLE, G-PRIVACY and G-TRACE as applicable.
+- CAP-OPS-001: startup validation before interaction, cancellation/timeout propagation, deterministic shutdown and resource cleanup.
+- CAP-QUAL-001: reproducible CI and enforced architecture/quality gates.
+- CAP-VAL-001: independent, commit-bound acceptance evidence.
+- PH-01 defines no dedicated Configuration CAP. CAP-INT-001/002 are interaction capabilities and are not direct configuration acceptance CAPs.
 
-## 14. Acceptance evidence
-مقایسه با Django settings lifecycle و Pydantic Settings؛ قبولی: config immutable، versioned و lifecycle deterministic.
-Evidence must bind to exact commit, build, schema/profile version, environment, source hash, test procedure, expected/actual result, artifact hash and verifier.
+## 13. Required lifecycle acceptance tests
+
+1. Verify every permitted state transition; reject every skipped, reversed or repeated invalid transition.
+2. Inject failure at source capture, parse, schema validation, precedence resolution, profile resolution and secret resolution; assert state FAILED and zero partial publication.
+3. Prove missing/invalid mandatory configuration blocks application readiness before any MT5 interaction is enabled.
+4. Cancel during every blocking stage; assert cancellation propagates, resources close and no orphan task/handle remains.
+5. Start with a valid generation, then fail a candidate load; assert the existing generation and all pinned readers remain unchanged.
+6. Verify published snapshots are immutable and include schema version, generation, profile identity and source provenance.
+7. Verify shutdown from every partial-startup state is deterministic, idempotent and bounded by an approved timeout; the numeric timeout remains OPEN until workload evidence/ADR.
+8. Verify no secret value is present in lifecycle events, logs, traces or failure reports.
+9. Run concurrency/fault tests at actual resource boundaries; mock-only tests do not prove OS/provider lifecycle behavior.
+10. Ensure every state transition and test result is traceable to a requirement, contract, exact commit and evidence artifact.
+
+## 14. Objective acceptance evidence
+
+Acceptance requires a reviewed lifecycle state-transition table, resource ownership mapping, passing transition/fault/cancellation/concurrency tests, proof that invalid configuration prevents interaction startup, and commit-bound reports independently reviewed under CAP-VAL-001. Any untested transition, partial publication, orphan resource or missing timeout/shutdown decision keeps Acceptance = NOT PROVEN and Release = BLOCKED.
 
 ## 15. Release gates
 - Invalid or ambiguous mandatory configuration must never silently become a usable default.
@@ -77,17 +101,30 @@ Evidence must bind to exact commit, build, schema/profile version, environment, 
 - New source types or secret providers require dependency/security review and ADR.
 - Do not modify main or merge a PR without explicit repository-owner approval.
 
-## 17. Benchmark comparison
-undefined
-Use Pydantic Settings, Django configuration and secure platform configuration as domain references; this is not a ranking claim. Pass requires deterministic, typed, auditable and secure behavior.
+## 17. Benchmark comparison (non-ranking)
 
-## 18. Open decisions
-- Approve authoritative Python minimum/supported-version policy.
-- Approve config file format, schema versioning, exact path policy, reload policy and numeric resource bounds where not already normative.
-- Android remains architecture-reserved and disabled until a separately approved phase.
+Compare the lifecycle boundary with Django's application configuration/startup discipline, Pydantic's immutable validated settings patterns and the resource-lifecycle expectations in OpenTelemetry Python. This is a domain-specific review rubric, not an equivalence or ranking claim. Acceptance is determined only by §13 and independent evidence.
+
+## 18. Open decisions and blockers
+
+- Exact resource acquisition and reader-lease mechanism for each supported runtime.
+- Numeric startup/shutdown/cancellation deadlines and resource ceilings; establish from target workload and approve through ADR.
+- Whether any production reload is enabled; default remains DISABLED under CFG-007.
+- Rollback/last-known-good behavior and compatibility of old/new consumer generations.
+- Approved source classes, source precedence, schema field inventory, platform/profile registry and secret provider as defined by CFG-001/003/004/005/006/008/010.
+- Python support conflict between Constitution §4 (>=3.12,<3.15 proposed) and the project owner's >=3.13 target; resolve through ADR and CI matrix.
 
 ## 19. Status
 **Specification:** Drafted for review.  
 **Implementation:** NOT IMPLEMENTED.  
 **Acceptance:** NOT PROVEN.  
 **Release:** BLOCKED until all applicable mandatory gates PASS.
+
+
+## 20. Review status
+
+**Specification:** Lifecycle states and failure semantics clarified; target-specific resource budgets and provider details remain OPEN.  
+**Implementation:** NOT IMPLEMENTED.  
+**Acceptance:** NOT PROVEN.  
+**Release:** BLOCKED.  
+**Supersession:** This section supersedes earlier generic lifecycle and acceptance wording in this file.

@@ -15,7 +15,7 @@
 
 ## 3. Ownership and consumers
 - Exclusive owner: Contracts — Requirements Traceability.
-- Allowed consumers: تمام domain owners و architecture validation..
+- Allowed consumers: تمام domain owners و architecture validation.
 - This file is a traceability derivative; it cannot weaken or replace its normative source.
 
 ## 4. Allowed dependencies

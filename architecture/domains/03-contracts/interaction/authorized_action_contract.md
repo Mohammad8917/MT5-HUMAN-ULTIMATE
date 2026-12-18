@@ -8,10 +8,12 @@
 **Normative sources:** Engineering Constitution 2026; PH-01 CAP Matrix; approved ADRs.
 
 ## 1. Single responsibility
-تعریف درخواست اقدام بصری محدود، هدف مشخص، authorization reference، preconditions و postcondition verification reference؛ بدون سفارش.
+
+تعریف envelope برای یک اقدام بصری غیرمعاملاتی در MT5 با هدف مشخص، preconditions، مجوز انسانی یک‌بارمصرف و postcondition verification.
 
 ## 2. Explicit exclusions
-اجرا یا اعطای مجوز، طراحی UI automation، معامله یا تغییر حساب.
+
+اجرای اقدام، صدور/اعتبارسنجی مجوز، طراحی UI automation، معامله، تغییر حساب یا تبدیل command عمومی به action بصری.
 
 ## 3. Ownership and consumers
 - Exclusive owner: Contracts — Interaction/Safety boundary.
@@ -28,14 +30,36 @@ stable IDs، chart snapshot، authorization evidence و operation result.
 ورودی: proposed allowed visual action و approval reference. خروجی: typed action envelope برای interaction owner.
 
 ## 7. Contract schema and invariants
-action ID، allowlisted action enum، target terminal/window/chart identity، expected state/generation، approval ID/scope/expiry و verification requirement.
-- Types, units, bounds, nullability, version and serialization semantics must be explicit.
-- Contracts carry data/authority only within their declared scope; no implicit privilege.
+
+CTR-012 is the only public contract that represents a proposed MT5 visual interaction. The enum is a closed allowlist; unknown values and aliases are denied.
+
+**Allowed action enum (exact identifiers):**
+- `switch_symbol`
+- `switch_timeframe`
+- `zoom_in`
+- `zoom_out`
+- `scroll`
+
+**Forbidden action intent (including aliases and semantic equivalents):**
+- `buy`, `sell`, `close`, `modify`, `new_order`, `one_click`
+- Any order placement, position/account change, trading command, macro or arbitrary input sequence.
+
+Required members:
+- `action_id`: stable operation identity.
+- `action_type`: exact allowlisted enum value; no free-form action name.
+- `target_terminal_id`, `target_window_id`, and chart identity where relevant: bound to verified current identity.
+- `expected_generation`: chart/window/viewport generation required by the action.
+- `parameters`: action-specific typed parameters only; no generic command payload or raw adapter handle.
+- `approval_ref`: one-operation human approval, scoped to action type, target, parameters and expiry.
+- `precondition_evidence_ref`: fresh evidence supporting the target and preconditions.
+- `postcondition_spec`: observable condition that must be checked after the action.
+- `deadline` and `correlation_id`: bounded execution and audit linkage.
+
+The contract carries an approval reference, not authority. Safety must validate current approval, target identity, scope, expiry and action allowlist immediately before input. `automated_order_execution=false` and `human_confirmation_required=true` are non-configurable invariants. No consent is inferred from silence, prior approval or a stale capture.
 
 ## 8. Errors and uncertainty
-missing/expired/mismatched approval، stale identity، forbidden enum یا unknown precondition => DENY/ABSTAIN.
-- Invalid, stale, unauthorized or unverifiable data must yield explicit typed outcomes.
-- FAIL, BLOCKED, OPEN and NOT PROVEN are distinct and must not be collapsed.
+
+Missing/expired/replayed/mismatched approval, stale target/generation, unknown enum/alias, invalid parameters, failed precondition or unrecognized UI state => DENY/ABSTAIN before platform input. If input may have occurred but postcondition cannot be verified, operation outcome is UNKNOWN and dependent actions stop.
 
 ## 9. Security and privacy
 human approval must be explicit, scoped, one-operation, time-limited؛ audit metadata بدون credential.
@@ -53,13 +77,25 @@ immutable request; one-shot authorization; replay protection via nonce/operation
 - Replay and retry behavior must be explicitly specified; no unbounded retry.
 
 ## 12. Requirement and CAP traceability
-- Engineering Constitution §§2, 8, 10, 16, 24–27, 35, 40–41 as applicable.
-- Cross-cutting gates: G-SAFE, G-IDENTITY, G-AUTH, G-VERIFY, G-PRIVACY, G-TRACE.
-- CAP links: §§2, 10, 16, 24, 26, 30, 35, 40–41؛ CAP-INT-001/002؛ G-SAFE/G-IDENTITY/G-AUTH/G-VERIFY.
+
+- Engineering Constitution §16 and PH-01 CAP-INT-001/002.
+- PH-01 gates: G-SAFE, G-IDENTITY, G-AUTH, G-VERIFY, G-FRESHNESS, G-PRIVACY and G-TRACE.
+- CAP-INT-001 directly validates authorization, allowlist and prohibited-action denial.
+- CAP-INT-002 directly validates fault-injected postcondition verification and stop behavior.
+- CAP-OPS-001 applies to action deadline, cancellation, recovery and resource cleanup.
+- No other contract may broaden the allowlist or bypass CTR-012.
 
 ## 13. Required tests
-allowlist exhaustive tests، forbidden action unreachable tests، expired/replayed approval، wrong target، stale generation، no implicit consent.
-Include schema/serialization, boundary, negative authorization, idempotency, concurrency and compatibility tests as applicable.
+
+1. Exhaustively test every allowed enum and every forbidden action/alias; unknown values must be rejected.
+2. Assert buy/sell/close/modify/new_order/one_click and equivalent payloads cause zero platform input calls.
+3. Reject missing, expired, revoked, replayed, wrong-target, wrong-parameter and wrong-scope approvals.
+4. Race approval expiry/revocation and target/window/chart generation changes against authorization; stale or mismatched state must deny.
+5. Prove one approval authorizes exactly one action and cannot be replayed or widened.
+6. Verify fresh precondition evidence is bound to the exact terminal/window/chart and action parameters.
+7. Fault-inject timeout, focus loss, unexpected dialog, partial input and missing postcondition; unknown outcome must stop further actions.
+8. Prove no order/position/account-changing equivalent is expressible through action enum, parameters or aliases.
+9. Run target-level Windows/MT5 conformance; mocks alone do not prove UI behavior.
 
 ## 14. Acceptance evidence
 authorization audit event، request hash، target identity evidence، pre/post captures و test artifacts.
@@ -76,8 +112,8 @@ Evidence must bind to exact contract version/hash, producer/consumer versions, c
 - Do not modify main or merge a PR without explicit repository-owner approval.
 
 ## 17. Benchmark comparison
-مقایسه با capability-security contracts و FastAPI typed request validation؛ قبولی: fail-closed, human-confirmed, no order semantics.
-Compare typed contract design with Pydantic/FastAPI and observability conventions with OpenTelemetry; this is not a ranking claim. Pass requires deterministic schemas and reproducible independent tests.
+
+Compare only scoped capability authorization and typed request validation patterns. This is not a claim of equivalent UI automation or a ranking. Acceptance is determined by the exhaustive deny/allow tests and real target evidence in §13.
 
 ## 18. Open decisions
 - Exact serialization format, schema registry and compatibility window require approval where not fixed by normative sources.

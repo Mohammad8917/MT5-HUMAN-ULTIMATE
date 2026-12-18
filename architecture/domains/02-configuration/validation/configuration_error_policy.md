@@ -43,13 +43,13 @@ aggregation deterministic و thread-safe؛ diagnostics immutable پس از تو�
 - Never place secret material in source control, configuration snapshots, logs or test artifacts.
 
 ## 10. State ownership and concurrency
-- Published configuration and diagnostics are immutable snapshots.
-- Define synchronization, cancellation, timeout and shutdown semantics wherever applicable.
+
+Error classification is stateless and deterministic. Each validation attempt owns its bounded error collection; no mutable global "last error" or shared accumulator is allowed. Once emitted, the public error envelope is immutable. Concurrent failures retain their own operation/correlation identifiers; aggregation order is deterministic within one validation result and never depends on thread scheduling.
 
 ## 11. Lifecycle and resources
-- Configuration validation precedes dependent component startup.
-- Cleanup is deterministic, idempotent and observable; no unbounded watcher/task/retry loop.
-- Reload behavior is disabled unless an approved atomic snapshot policy explicitly enables it.
+
+Error records are created only at a defined failure boundary and are passed to the approved diagnostic/observability consumer. Raw exceptions and source payloads remain within their protected owner boundary and are not retained indefinitely. Aggregation stops at the approved maximum and emits an explicit truncation state; the numeric maximum remains OPEN pending resource measurements and ADR approval.
+
 
 ## 12. Normative traceability and CAP mapping
 

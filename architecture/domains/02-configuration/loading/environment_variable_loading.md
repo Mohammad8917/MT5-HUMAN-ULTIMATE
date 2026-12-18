@@ -16,7 +16,7 @@
 
 ## 3. Ownership and consumers
 - Exclusive owner: Configuration Loading.
-- Allowed consumers: bootstrap و secret-reference resolver فقط از مسیرهای مصوب..
+- Allowed consumers: bootstrap و secret-reference resolver فقط از مسیرهای مصوب.
 - Consumers receive validated immutable configuration only; they cannot access raw source loaders.
 
 ## 4. Allowed dependencies
@@ -28,9 +28,9 @@ ambient environment access در دامنه‌ها، arbitrary key injection، ca
 ## 6. Inputs and outputs
 ورودی: allowlist و environment snapshot. خروجی: typed config entries با source provenance یا validation errors.
 
-## 7. File-specific contract
+## 7. Owned contract boundary
 
-This file defines only its owned file-loading behavior. The canonical field inventory and field metadata are owned by CFG-010. ## 20. Environment allowlist decision and acceptance contract
+This file owns the environment-variable boundary only. No ambient reads are permitted; exact variable names and field mappings must be registered in CFG-010. The current normative sources do not approve a namespace or prefix.
 
 ## 8. Error and uncertainty behavior
 هرگز environment کامل log نشود؛ secrets فقط از secure reference mechanism؛ sanitize error output.

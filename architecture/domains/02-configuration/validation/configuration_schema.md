@@ -63,13 +63,13 @@ schema immutable per version؛ migrations pure/deterministic و بدون side ef
 - Never place secret material in source control, configuration snapshots, logs or test artifacts.
 
 ## 10. State ownership and concurrency
-- Published configuration and diagnostics are immutable snapshots.
-- Define synchronization, cancellation, timeout and shutdown semantics wherever applicable.
+
+The schema registry is immutable and versioned. One validation operation pins exactly one schema version from input capture through result creation; registry promotion cannot alter an in-flight validation. Validators are pure with respect to the input model and do not mutate caller-owned mappings. Concurrent validations against the same schema version produce equivalent typed results and deterministic diagnostics.
 
 ## 11. Lifecycle and resources
-- Configuration validation precedes dependent component startup.
-- Cleanup is deterministic, idempotent and observable; no unbounded watcher/task/retry loop.
-- Reload behavior is disabled unless an approved atomic snapshot policy explicitly enables it.
+
+Schema versions are loaded/registered at controlled application initialization and retained while referenced by active configuration generations. A schema version cannot be removed while a published snapshot or supported migration path depends on it. Registry size, validation depth, input bytes and error count are bounded by approved workload-derived limits; no unbounded schema/plugin discovery is permitted.
+
 
 ## 12. Normative traceability and CAP mapping
 

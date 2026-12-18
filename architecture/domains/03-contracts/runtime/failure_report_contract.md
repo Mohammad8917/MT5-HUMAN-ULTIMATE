@@ -8,7 +8,8 @@
 **Normative sources:** Engineering Constitution 2026; PH-01 CAP Matrix; approved ADRs.
 
 ## 1. Single responsibility
-تعریف failure report قابل ردیابی برای خطای runtime، partial completion، dependency failure، timeout و recovery.
+
+تعریف گزارش append-only و قابل ردیابی از رخداد شکست، اثرات جزئی، resource state و recovery؛ بدون جایگزینی error taxonomy یا operation result.
 
 ## 2. Explicit exclusions
 تولید log backend یا retry orchestration.
@@ -28,14 +29,27 @@ domain error taxonomy، operation result، trace context و evidence reference.
 ورودی: failure event و operation context. خروجی: immutable FailureReport.
 
 ## 7. Contract schema and invariants
-failure_id، operation_id، domain/component، error code، phase، occurred_at، dependency state، partial effects، recovery state و evidence refs.
-- Field types, bounds, state transitions, timestamps and completion semantics must be explicit.
-- No resource or operation may be treated as successful solely because no exception was observed.
+
+CTR-031 is an operational incident/failure record. It references, but does not duplicate, CTR-004 DomainError and CTR-024 OperationResult.
+
+Required fields:
+- `failure_id`: stable report identity.
+- `operation_id` and `component_id`: affected operation and owner component.
+- `error_ref`: CTR-004 classification reference.
+- `operation_result_ref`: CTR-024 final/partial/unknown outcome when available.
+- `phase`: registered lifecycle phase where failure occurred.
+- `occurred_at`: timezone-aware UTC instant.
+- `resource_refs`: CTR-032 resources affected, if any.
+- `partial_effect_refs`: explicit evidence of known side effects; never inferred from an exception alone.
+- `recovery_state`: NOT_ATTEMPTED, IN_PROGRESS, VERIFIED_RECOVERED, FAILED or UNKNOWN.
+- `recovery_evidence_refs`: required for VERIFIED_RECOVERED.
+- `correlation_id` and `provenance_ref`: causal/evidence linkage.
+
+Failure reports are append-only per incident. A new recovery attempt adds a linked record/version; it does not overwrite the original failure. VERIFIED_RECOVERED requires independent observation of the recovery postcondition. A retry or restart attempt alone is not proof of recovery.
 
 ## 8. Errors and uncertainty
-cause unknown باید unknown بماند؛ partial state و recovery pending جدا ثبت شوند.
-- Preserve UNKNOWN, partial completion, timeout, cancellation and cleanup failure as distinct outcomes.
-- FAIL, BLOCKED, OPEN and NOT PROVEN remain distinct acceptance states.
+
+Unknown cause remains UNKNOWN. Missing postcondition, incomplete cleanup, lost acknowledgement or unverified recovery cannot be converted to VERIFIED_RECOVERED. Do not serialize raw exception repr, secrets, credentials or sensitive paths.
 
 ## 9. Security and privacy
 redaction، data minimization و audit scope.
@@ -53,13 +67,22 @@ append-only reports؛ concurrent failure aggregation deterministic؛ cancellatio
 - Breaking changes require consumer impact review, migration and deprecation window.
 
 ## 12. Requirement and CAP traceability
-- Engineering Constitution §§8, 10, 16, 24–27, 35, 40 as applicable.
-- Cross-cutting gates: G-IDENTITY, G-AUTH, G-LIFECYCLE, G-PRIVACY and G-TRACE.
-- Primary CAP links: §§6, 8, 10, 25–27, 40؛ CAP-OPS-001؛ G-LIFECYCLE/G-PROVENANCE.
+
+- Engineering Constitution §§8, 10, 16, 24–27, 35, 38–41.
+- PH-01 G-IDENTITY, G-LIFECYCLE, G-PRIVACY, G-PROVENANCE and G-TRACE.
+- CAP-OPS-001 covers fault handling, recovery, cancellation and cleanup; CAP-VAL-001 applies when the failure report is used as acceptance evidence.
+- CTR-004 owns error classification; CTR-024 owns operation outcome; CTR-031 owns incident/failure chronology and recovery evidence.
 
 ## 13. Required tests
-fault injection، partial completion، chained causes، redaction، duplicate reports، cancellation/timeout و recovery-not-proven tests.
-Include state-machine, fault-injection, concurrency, timeout, cancellation, leak, compatibility and negative-path tests as applicable.
+
+1. Require error_ref and operation identity; link to CTR-004 and CTR-024 where their records exist.
+2. Test known cause versus unknown cause; no guessed cause may be emitted.
+3. Test NONE/PARTIAL/UNKNOWN side-effect states and preserve them in the report.
+4. Verify recovery_state VERIFIED_RECOVERED requires current postcondition evidence.
+5. Inject recovery attempt without verified postcondition; status must remain IN_PROGRESS/UNKNOWN.
+6. Verify append-only history across repeated failures/recovery attempts.
+7. Redact secret/PII/private-path canaries from all public fields and artifacts.
+8. Test UTC timestamp, correlation linkage, schema compatibility and fault-injection behavior.
 
 ## 14. Acceptance evidence
 failure report artifact، trace IDs، exact commit/environment و post-recovery evidence.
@@ -76,8 +99,8 @@ Evidence must bind to contract version/hash, exact commit/build/environment, tar
 - Do not modify main or merge a PR without explicit repository-owner approval.
 
 ## 17. Benchmark comparison
-مقایسه با structured error reporting در OpenTelemetry و FastAPI؛ قبولی: failure قابل بازسازی و recovery اثبات‌پذیر.
-Compare lifecycle rigor with Python resource management, SQLAlchemy session lifecycle and OpenTelemetry runtime conventions as relevant. This is not a ranking claim; pass requires deterministic and independently reproducible tests.
+
+Compare failure chronology with structured incident reporting and OpenTelemetry error events. This is not a ranking claim; acceptance requires append-only history, explicit effect state and independently verified recovery.
 
 ## 18. Open decisions
 - Exact timeout/resource budgets require target workload measurements and approval; do not guess.

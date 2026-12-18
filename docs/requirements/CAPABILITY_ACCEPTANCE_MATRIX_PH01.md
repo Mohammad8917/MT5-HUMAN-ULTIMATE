@@ -591,7 +591,7 @@ The contract IDs above are the intended traceability links. If a contract does n
 ### CAP-INTEL-002 — Level 4 market structure and rule-based zones
 
 **Owner:** `feature/intelligence`  
-**Consumers:** `feature/mt5-tools`, `feature/validation`  
+**Consumers:** `feature/analysis-tools`, `feature/validation`  
 **Criticality:** P1; mandatory for final Level 4 acceptance.
 
 **Acceptance assertions**
@@ -620,7 +620,7 @@ The contract IDs above are the intended traceability links. If a contract does n
 ### CAP-INTEL-003 — Level 4 multi-timeframe analysis and synthesis
 
 **Owner:** `feature/intelligence`  
-**Consumers:** `feature/mt5-tools`, approved presentation/diagnostics, `feature/validation`  
+**Consumers:** `feature/analysis-tools`, approved presentation/diagnostics, `feature/validation`  
 **Criticality:** P1; mandatory for final Level 4 acceptance.
 
 **Acceptance assertions**
@@ -647,7 +647,7 @@ The contract IDs above are the intended traceability links. If a contract does n
 ### CAP-INTEL-004 — Evidence confluence, conflict and alternative interpretations
 
 **Owner:** `feature/intelligence`  
-**Consumers:** `feature/mt5-tools`, approved presentation/diagnostics, `feature/validation`  
+**Consumers:** `feature/analysis-tools`, approved presentation/diagnostics, `feature/validation`  
 **Criticality:** P1; mandatory for final Level 4 acceptance.
 
 **Acceptance assertions**

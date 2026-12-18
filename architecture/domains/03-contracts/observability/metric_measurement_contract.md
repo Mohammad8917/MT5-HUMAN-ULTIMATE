@@ -16,7 +16,7 @@
 
 ## 3. Ownership and consumers
 - Exclusive owner: Contracts — Observability.
-- Allowed consumers: تمام domains و metrics exporters..
+- Allowed consumers: تمام domains و metrics exporters.
 - This schema is backend-neutral; concrete exporters remain outside the contract domain.
 
 ## 4. Allowed dependencies

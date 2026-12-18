@@ -15,7 +15,7 @@
 
 ## 3. Ownership and consumers
 - Exclusive owner: Contracts — Messages.
-- Allowed consumers: Application، query handlers، reporting و Validation..
+- Allowed consumers: Application، query handlers، reporting و Validation.
 - Consumers use this public contract only; no direct import of owner internals.
 
 ## 4. Allowed dependencies

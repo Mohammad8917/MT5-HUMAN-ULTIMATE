@@ -8,10 +8,12 @@
 **Normative sources:** Engineering Constitution 2026; PH-01 CAP Matrix; approved ADRs.
 
 ## 1. Single responsibility
-تعریف bounded work item با deadline، cancellation، concurrency/resource budget و completion semantics.
+
+تعریف قرارداد یک work item محدود از نظر deadline، cancellation، concurrency، queue/resource budget و completion؛ مستقل از resource lease.
 
 ## 2. Explicit exclusions
-پیاده‌سازی thread pool، task scheduler یا انتخاب runtime backend.
+
+پیاده‌سازی scheduler/thread pool، مالکیت OS resource یا هماهنگی global shutdown.
 
 ## 3. Ownership and consumers
 - Exclusive owner: Contracts — Runtime.
@@ -28,14 +30,26 @@ unbounded queue, unbounded concurrency, detached task, retry forever یا blocki
 ورودی: work request و budget. خروجی: work handle و completion/cancel result.
 
 ## 7. Contract schema and invariants
-work_id، owner، deadline، cancellation scope، max concurrency/queue policy، resource budget و result reference.
-- Field types, units, bounds, nullability, version and serialization semantics must be explicit.
-- Contracts are immutable value boundaries; state mutation remains in the owning domain.
+
+CTR-025 governs one unit of work. It does not own the resources acquired by that work; those follow CTR-032. Application-wide graceful stop follows CTR-034.
+
+Required members:
+- `work_id` and `owner_id`: stable identity and accountable owner.
+- `work_type`: registered work type, not arbitrary executable string.
+- `issued_at`: timezone-aware UTC instant.
+- `deadline_utc`: optional absolute UTC deadline for cross-process exchange.
+- `budget`: bounded duration/attempt/concurrency/queue budget; runtime elapsed duration is measured monotonically.
+- `cancellation_scope`: operation-local cancellation identity and propagation boundary.
+- `idempotency_scope`: explicit key/scope/retention when duplicate execution is possible.
+- `completion_ref`: CTR-024 OperationResult.
+- `resource_lease_refs`: optional CTR-032 leases acquired by this work.
+- `correlation_id`: diagnostic linkage only.
+
+Work lifecycle: ACCEPTED -> RUNNING -> (SUCCEEDED | FAILED | PARTIAL | CANCELLED | TIMED_OUT | UNKNOWN). Invalid transitions are rejected. Cancellation is cooperative request; it does not prove that effects are absent. No detached task, unbounded retry or implicit queue is allowed.
 
 ## 8. Errors and uncertainty
-budget exceeded، cancellation race، dependency timeout و worker failure باید explicit outcome داشته باشند.
-- Invalid, missing, stale or unverifiable data must not be coerced into success.
-- FAIL, BLOCKED, OPEN and NOT PROVEN remain distinct.
+
+Budget exhaustion, timeout, cancellation race, worker loss or unknown side effects must yield an explicit CTR-024 outcome. A timeout does not imply cancellation completed; an acknowledgement does not imply cleanup succeeded.
 
 ## 9. Security and privacy
 least privilege per worker؛ task context نباید secret را ناخواسته propagate کند.
@@ -53,13 +67,23 @@ bounded queue/concurrency؛ structured task lifetime؛ cancellation cooperative 
 - Lifecycle completion and resource cleanup must be observable where applicable.
 
 ## 12. Requirement and CAP traceability
-- Engineering Constitution §§8, 10, 12, 16, 25–29, 38–41 as applicable.
-- Cross-cutting gates: G-LIFECYCLE, G-PRIVACY, G-PROVENANCE and G-TRACE.
-- Primary CAP links: §§8, 10, 26–27, 40؛ CAP-OPS-001؛ G-LIFECYCLE.
+
+- Engineering Constitution §§8, 10, 12, 16, 25–29, 38–41; §27 requires lifecycle and bounded shutdown.
+- PH-01 G-LIFECYCLE, G-PRIVACY and G-TRACE.
+- CAP-OPS-001 directly covers bounded work, timeout/cancellation propagation and resource cleanup.
+- CTR-025 owns work-item budget; CTR-032 owns resource lease; CTR-034 owns coordinated shutdown.
 
 ## 13. Required tests
-queue bounds، saturation/backpressure، deadline، cancellation race، worker crash، shutdown and leak tests.
-Include schema, boundary, serialization, compatibility, negative-path, concurrency and fault-injection tests as applicable.
+
+1. Test every allowed work-state transition and reject illegal transitions.
+2. Test queue and concurrency saturation; prove no unbounded growth and verify explicit backpressure/rejection behavior.
+3. Test deadline expiry before start, during execution and during cleanup; distinguish timeout from cancellation completion.
+4. Inject cancellation at every await/blocking boundary; prove propagation and no orphan task.
+5. Inject worker crash, lost acknowledgement and partial side effects; map to PARTIAL/UNKNOWN rather than false success.
+6. Verify idempotency key scope and duplicate behavior; no exactly-once claim.
+7. Verify elapsed duration uses monotonic time and persisted timestamps use aware UTC.
+8. Test shutdown interaction: no new work after shutdown begins; accepted work follows the approved drain/cancel policy.
+9. Measure resource/queue ceilings on target workload; numeric values remain OPEN until approved.
 
 ## 14. Acceptance evidence
 runtime metrics، task lifecycle traces، fault injection و target resource evidence.
@@ -75,8 +99,8 @@ Evidence must identify exact schema version/hash, producer/consumer versions, co
 - Do not modify main or merge a PR without explicit repository-owner approval.
 
 ## 17. Benchmark comparison
-مقایسه با structured concurrency/resource management patterns؛ قبولی: bounded, cancellable, observable work.
-Compare contract rigor with Pydantic/FastAPI, persistence boundaries with SQLAlchemy and runtime telemetry with OpenTelemetry as relevant. This is not a ranking claim; pass requires deterministic and independently reproducible tests.
+
+Compare structured-concurrency and bounded-work principles with Python runtime/resource-management practice and OpenTelemetry lifecycle conventions. This is not a ranking claim; acceptance requires bounded queues, cancellation and fault evidence.
 
 ## 18. Open decisions
 - Exact serialization, persistence consistency, runtime budgets and retention values remain subject to approved ADR/measurement where not fixed by normative sources.

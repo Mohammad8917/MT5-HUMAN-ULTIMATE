@@ -17,7 +17,7 @@
 
 ## 3. Ownership and consumers
 - Exclusive owner: Contracts — Evidence.
-- Allowed consumers: Vision، Market Data، Market Structure، Intelligence، Persistence و Validation..
+- Allowed consumers: Vision، Market Data، Market Structure، Intelligence، Persistence و Validation.
 - Consumers use only this contract; no consumer may depend on owner internals.
 
 ## 4. Allowed dependencies

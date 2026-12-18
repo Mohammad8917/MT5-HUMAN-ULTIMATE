@@ -84,17 +84,17 @@ Each public contract document must use the completeness criteria appropriate to 
 - **Catalog/ownership documents** (including CTR-035) must maintain a complete inventory, unique ownership boundary, dependency rules and status; they are not data schemas or requirement-traceability substitutes.
 
 For each serialized data-contract field, the schema table must define:
-- canonical field name and stable field ID;
-- exact primitive/structured type and serialization representation;
-- required/optional status and nullability;
-- units, coordinate/time frame and precision where relevant;
-- bounds, allowed enum members and unknown-value behavior;
-- default or explicit no-default rule;
-- sensitivity classification, redaction and access scope;
-- owner, producer and authorized consumers;
-- immutability and state/lifecycle semantics;
-- schema version, compatibility/deprecation/migration rule;
-- error behavior and positive/negative/boundary tests.
+  - canonical field name and stable field ID;
+  - exact primitive/structured type and serialization representation;
+  - required/optional status and nullability;
+  - units, coordinate/time frame and precision where relevant;
+  - bounds, allowed enum members and unknown-value behavior;
+  - default or explicit no-default rule;
+  - sensitivity classification, redaction and access scope;
+  - owner, producer and authorized consumers;
+  - immutability and state/lifecycle semantics;
+  - schema version, compatibility/deprecation/migration rule;
+  - error behavior and positive/negative/boundary tests.
 
 A field listed only in prose is not a complete schema. Blank/TBD/OPEN metadata is a blocker for implementation of that field. Numeric limits must be measured against the target workload and approved; they must not be invented to make a document appear complete.
 

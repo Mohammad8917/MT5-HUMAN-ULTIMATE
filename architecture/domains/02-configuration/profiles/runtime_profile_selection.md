@@ -16,7 +16,7 @@
 
 ## 3. Ownership and consumers
 - Exclusive owner: Configuration Profiles.
-- Allowed consumers: bootstrap، CI و application composition..
+- Allowed consumers: bootstrap، CI و application composition.
 - Consumers receive validated immutable configuration only; they cannot access raw source loaders.
 
 ## 4. Allowed dependencies
@@ -28,9 +28,9 @@ debug backdoor، safety disable flag، profile auto-detection مبهم و test-o
 ## 6. Inputs and outputs
 ورودی: explicit deployment profile و environment constraints. خروجی: immutable runtime policy snapshot.
 
-## 7. Owned policy contract
+## 7. Owned contract boundary
 
-### Runtime profile registry and acceptance contract
+This file owns explicit deployment/runtime posture selection, not platform identity. A runtime profile cannot weaken any safety, privacy, authorization or evidence invariant; canonical profile IDs remain subject to approval.
 
 ## 8. Error and uncertainty behavior
 تمام profileها SAFE-001..SAFE-007 را حفظ می‌کنند؛ automated_order_execution=false و human_confirmation_required=true در همه حالات.

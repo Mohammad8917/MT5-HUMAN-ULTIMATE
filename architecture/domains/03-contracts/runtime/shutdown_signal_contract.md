@@ -8,10 +8,12 @@
 **Normative sources:** Engineering Constitution 2026; PH-01 CAP Matrix; approved ADRs.
 
 ## 1. Single responsibility
-تعریف سیگنال shutdown/cancellation با reason، deadline، propagation و completion acknowledgment برای توقف ایمن اجزا.
+
+تعریف درخواست هماهنگ و idempotent توقف یک runtime scope با reason، deadline، monotonic phase و component acknowledgments.
 
 ## 2. Explicit exclusions
-ارسال OS signal، orchestrator یا force-kill resource.
+
+لغو یک work item منفرد، force-kill OS process، آزادسازی مستقیم resource یا تضمین cleanup بدون acknowledgment.
 
 ## 3. Ownership and consumers
 - Exclusive owner: Contracts — Runtime.
@@ -28,14 +30,24 @@ silent cancellation، unbounded shutdown، swallowing cleanup errors یا accept
 ورودی: shutdown request/reason/deadline. خروجی: immutable signal و component acknowledgments.
 
 ## 7. Contract schema and invariants
-shutdown_id، reason، initiated_at، deadline، scope، phase و completion/cleanup status.
-- Field types, bounds, state transitions, timestamps and completion semantics must be explicit.
-- No resource or operation may be treated as successful solely because no exception was observed.
+
+CTR-034 is a coordinated shutdown broadcast. It is not the per-work cancellation scope in CTR-025 and does not itself close resources owned under CTR-032.
+
+Required members:
+- `shutdown_id`: stable shutdown request identity.
+- `scope_id`: exact runtime/application/component scope.
+- `reason`: registered shutdown reason code.
+- `initiated_at`: timezone-aware UTC instant.
+- `deadline_utc`: optional absolute UTC deadline; elapsed waits use monotonic clock.
+- `phase`: REQUESTED, QUIESCING, DRAINING, STOPPING, COMPLETE, TIMED_OUT or UNKNOWN.
+- `component_acknowledgements`: per-component state, timestamp and cleanup/evidence reference.
+- `correlation_id`: causal diagnostic linkage.
+
+Phase is monotonic. Once REQUESTED is accepted, new work is rejected. Components stop intake, drain or cancel bounded work according to the approved policy, release owned resources, and report acknowledgements. COMPLETE requires every mandatory component to acknowledge completion and all required resource cleanup to be verified. Missing acknowledgements at deadline produce TIMED_OUT/UNKNOWN, never COMPLETE.
 
 ## 8. Errors and uncertainty
-deadline exceeded و incomplete cleanup باید UNKNOWN/FAILED گزارش شود؛ success فقط با acknowledgments لازم.
-- Preserve UNKNOWN, partial completion, timeout, cancellation and cleanup failure as distinct outcomes.
-- FAIL, BLOCKED, OPEN and NOT PROVEN remain distinct acceptance states.
+
+Repeated identical shutdown requests are idempotent. Conflicting scope/deadline requests are rejected or merged only under a documented policy. Timeout, cancellation, component failure and cleanup failure remain distinct; no force-kill or cleanup success is implied.
 
 ## 9. Security and privacy
 signal metadata نباید secret/PII داشته باشد؛ logs redacted.
@@ -53,13 +65,22 @@ idempotent broadcast، monotonic phase transitions، bounded waits، cancellatio
 - Breaking changes require consumer impact review, migration and deprecation window.
 
 ## 12. Requirement and CAP traceability
-- Engineering Constitution §§8, 10, 16, 24–27, 35, 40 as applicable.
-- Cross-cutting gates: G-IDENTITY, G-AUTH, G-LIFECYCLE, G-PRIVACY and G-TRACE.
-- Primary CAP links: §§8, 10, 26–27, 40؛ CAP-OPS-001؛ G-LIFECYCLE.
+
+- Engineering Constitution §§8, 10, 16, 24–27, 35, 40; §27 explicitly requires stopping capture loops, subscriptions, workers, connections and temporary files.
+- PH-01 G-LIFECYCLE and G-TRACE.
+- CAP-OPS-001 directly covers shutdown, cancellation, bounded waits and resource cleanup.
+- CTR-025 owns per-work cancellation; CTR-032 owns resource close state; CTR-034 owns coordinated stop request/acknowledgment.
 
 ## 13. Required tests
-repeated signal، concurrent shutdown callers، blocked worker, deadline expiry، cleanup failure, new-work rejection and leak tests.
-Include state-machine, fault-injection, concurrency, timeout, cancellation, leak, compatibility and negative-path tests as applicable.
+
+1. Test monotonic phase progression and reject backward/illegal transitions.
+2. Verify new work is rejected immediately after shutdown request acceptance.
+3. Verify repeated identical requests are idempotent and conflicting requests follow an explicit policy.
+4. Inject blocked workers, slow consumers, active subscriptions and open resources; require per-component acknowledgements.
+5. At deadline, missing acknowledgements produce TIMED_OUT/UNKNOWN, never COMPLETE.
+6. Prove COMPLETE requires all mandatory resources closed and all required cleanup verified.
+7. Test cancellation propagation and bounded drain; numeric deadline remains OPEN until target workload approval.
+8. Test crash/restart recovery without reusing stale approval, target identity or resource handles.
 
 ## 14. Acceptance evidence
 shutdown trace, acknowledgments, resource leak report, exact build/environment.
@@ -76,8 +97,8 @@ Evidence must bind to contract version/hash, exact commit/build/environment, tar
 - Do not modify main or merge a PR without explicit repository-owner approval.
 
 ## 17. Benchmark comparison
-مقایسه با structured concurrency and graceful shutdown patterns؛ قبولی: shutdown bounded, observable and repeatable.
-Compare lifecycle rigor with Python resource management, SQLAlchemy session lifecycle and OpenTelemetry runtime conventions as relevant. This is not a ranking claim; pass requires deterministic and independently reproducible tests.
+
+Compare graceful shutdown with structured concurrency and resource-lifecycle patterns. This is not a ranking claim; acceptance requires bounded, acknowledged, idempotent and fault-tested shutdown.
 
 ## 18. Open decisions
 - Exact timeout/resource budgets require target workload measurements and approval; do not guess.

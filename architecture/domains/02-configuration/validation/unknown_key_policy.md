@@ -43,7 +43,6 @@ validation deterministic و pure؛ بدون state mutation.
 - Never place secret material in source control, configuration snapshots, logs or test artifacts.
 
 ## 10. State ownership and concurrency
-§§5, 7, 10, 26, 28, 38–40؛ G-PRIVACY؛ G-TRACE
 - Published configuration and diagnostics are immutable snapshots.
 - Define synchronization, cancellation, timeout and shutdown semantics wherever applicable.
 

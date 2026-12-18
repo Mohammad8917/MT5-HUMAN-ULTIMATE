@@ -1,7 +1,7 @@
 # MT5-HUMAN-NEXT — Engineering Constitution 2026
 
-**وضعیت:** نسخه 0.6.4؛ خط‌پایه حاکم مهندسی، با تصویب صریح مالک پروژه در 2026-12-17 (محتوای مصوب در SHA `55005b5c393190ab280eaee6669ca4a565fba0e1`). این تصویب به‌معنای تأیید قابلیت اجرایی، بسته‌شدن تصمیم‌های باز، یا مجوز شروع پیاده‌سازی نیست. شامل مدیریت بصری ابزارهای ترسیمی و اندیکاتورهای بومی MT5؛ هیچ معامله‌ای در نسخه فعلی اجرا نمی‌شود. ممیزی و اثبات runtime همچنان الزامی است  
-**نسخه سند:** 0.6.4  
+**وضعیت:** نسخه 0.6.5؛ خط‌پایه حاکم مهندسی، با تصویب صریح مالک پروژه در 2026-12-17 (محتوای مصوب در SHA `55005b5c393190ab280eaee6669ca4a565fba0e1`). این تصویب به‌معنای تأیید قابلیت اجرایی، بسته‌شدن تصمیم‌های باز، یا مجوز شروع پیاده‌سازی نیست. شامل مدیریت بصری ابزارهای ترسیمی و اندیکاتورهای بومی MT5؛ هیچ معامله‌ای در نسخه فعلی اجرا نمی‌شود. ممیزی و اثبات runtime همچنان الزامی است  
+**نسخه سند:** 0.6.5  
 **تاریخ:** 2026-12-17  
 **مخزن مقصد:** `Mohammad8917/MT5-HUMAN-ULTIMATE`  
 **شاخهٔ مرجع در مخزن مقصد:** `docs/transfer-aligned-level4-document-set-2026-12-17`  
@@ -373,6 +373,7 @@ PR فقط زمانی قابل پذیرش است که همه موارد زیر ب
 - 0.6.2 — حداقل پذیرش تحلیل نمودار به Level 4 ارتقا یافت؛ ساختار بازار، BOS/CHoCH، liquidity، OB/FVG، MTF، confluence، volume/auction capability، overlayهای پیشرفته، CAPها و قراردادهای بین‌حوزه‌ای با دروازه‌های مستقل و بدون ادعای پیاده‌سازی تعریف شدند.
 - 0.6.3 — نسخهٔ شاخهٔ موازی live-baseline شامل اصلاحات نگارشی/سیاست Python بود، اما به‌دلیل نداشتن بخش الزام‌آور Level 4 و اختلاف در محتوای مرجع، به‌عنوان خط‌پایه canonical پذیرفته نشد.
 - 0.6.4 — همگرایی کنترل‌شدهٔ محتوای معتبر؛ حفظ بخش 41 سطح چهار، رفع تناقض نسخه/پیش‌نویس، و تفکیک انتشار پایدار زبان Python 3.15 از وضعیت evaluation-only سازگاری محصول.
+- 0.6.5 — تفکیک مالکیت کاتالوگ/اندیکاتورها از چرخه عمر ترسیمات؛ انتقال مالکیت drawing lifecycle به `feature/drawing` و هم‌ترازی PH-01 و نقشه مراحل بدون تغییر در معیارهای پذیرش Level 4.
 
 ---
 
@@ -444,20 +445,22 @@ MT5-HUMAN-NEXT/
 │       │   ├── vision/             # OCR and computer-vision engines
 │       │   ├── persistence/        # database and evidence repositories
 │       │   └── integrations/       # FUTURE: Telegram, Email
-│       ├── charts/                 # CORE: chart recognition, viewport, coordinates, drawing
+│       ├── charts/                 # CORE: chart identity, viewport, geometry and coordinates
 │       │   ├── recognition/
 │       │   ├── coordinates/
 │       │   ├── viewport/
-│       │   ├── objects/
-│       │   ├── drawing/
-│       │   ├── tool_catalog/
-│       │   ├── object_lifecycle/
 │       │   └── verification/
-│       ├── indicators/             # CORE: native MT5 indicator catalog and lifecycle
-│       │   ├── catalog/
+│       ├── analysis_tools/         # CORE: native MT5 tool/indicator catalog and suitability
+│       │   ├── tool_catalog/
+│       │   ├── indicator_catalog/
 │       │   ├── selection/
 │       │   ├── configuration/
-│       │   ├── lifecycle/
+│       │   └── availability/
+│       ├── drawing/                # CORE: system-owned drawing objects and overlay lifecycle
+│       │   ├── objects/
+│       │   ├── anchors/
+│       │   ├── styles/
+│       │   ├── object_lifecycle/
 │       │   └── verification/
 │       ├── intelligence/           # CORE: visual perception and descriptive reasoning
 │       │   ├── perception/
@@ -1512,7 +1515,7 @@ Volume Profile و VWAP فقط پس از اثبات منبع، معنای محا�
 
 ### 41.5 مرز مالکیت
 
-`feature/intelligence` مالک معنا و rulebook تحلیل، MTF، confluence و abstention است؛ `feature/chart-engine` مالک هویت/viewport/geometry است؛ `feature/mt5-tools` مالک کاتالوگ بومی، suitability و overlay/indicator lifecycle است؛ `feature/mt5-interaction` مالک authorization، اجرای UI و post-action verification است؛ `feature/vision` مالک visual observation و provenance است؛ `feature/validation` مالک ارزیابی مستقل است. این الزام هیچ package، branch یا dependency جدیدی را خودکار مجاز نمی‌کند.
+`feature/intelligence` مالک معنا و rulebook تحلیل، MTF، confluence و abstention است؛ `feature/chart-engine` مالک هویت/viewport/geometry است؛ `feature/analysis-tools` مالک inventory و کاتالوگ بومی MT5، اندیکاتورها، پارامترها، suitability و وضعیت دسترس‌پذیری ابزارها است؛ `feature/drawing` مالک semantics، identity/ownership، anchors/styles و چرخه عمر drawing objectها و overlayها است؛ `feature/mt5-interaction` مالک authorization، اجرای UI و post-action verification است؛ `feature/vision` مالک visual observation و provenance است؛ `feature/validation` مالک ارزیابی مستقل است. `feature/drawing` برای ابزار بومی و پارامترهای آن فقط از قراردادهای `feature/analysis-tools` استفاده می‌کند؛ هیچ‌یک مالکیت هندسه چارت یا اجرای UI را تصاحب نمی‌کند. این الزام هیچ package، branch یا dependency جدیدی را خودکار مجاز نمی‌کند.
 
 ### 41.6 اصل نهایی
 

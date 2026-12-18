@@ -28,10 +28,9 @@ silently ignore، arbitrary extension، typo-as-valid، case ambiguity و unknow
 ## 6. Inputs and outputs
 ورودی: parsed keys و schema. خروجی: accepted/deprecated/rejected diagnostics با path و source.
 
-## 7. Contracts and invariants
-هر key status و lifecycle مشخص داشته باشد؛ extension namespace باید owner و schema مستقل داشته باشد.
-- Schema and contract changes require versioning, compatibility analysis and review.
-- No implicit default or fallback may weaken mandatory safety controls.
+## 7. Owned contract and invariants
+
+## 20. Unknown-key decision and acceptance contract
 
 ## 8. Error and uncertainty behavior
 کلید ناشناخته نباید policy امنیتی را override کند؛ diagnostics مقادیر حساس را نمایش ندهد.
@@ -53,18 +52,43 @@ validation deterministic و pure؛ بدون state mutation.
 - Cleanup is deterministic, idempotent and observable; no unbounded watcher/task/retry loop.
 - Reload behavior is disabled unless an approved atomic snapshot policy explicitly enables it.
 
-## 12. Requirement and CAP traceability
-- Engineering Constitution §§3–10, 16, 22–27, 37–40 as applicable.
-- Cross-cutting gates: G-SAFE, G-PRIVACY, G-LIFECYCLE and G-TRACE.
-- Primary CAPs: CAP-QUAL-001 and CAP-OPS-001; secret/security controls additionally support applicable safety CAPs.
+## 12. Normative traceability and CAP mapping
 
-## 13. Required tests
-sanitized diagnostics، schema version، config fixture hashes و CI report.
-Also test malformed values, boundaries, deterministic output, immutability and failure redaction where relevant. Skipped/xfail/disabled tests do not pass a gate.
+- Engineering Constitution §27 defines the product configuration boundary; §4 defines Python compatibility policy.
+- PH-01 §2 gates: G-SAFE, G-LIFECYCLE, G-PRIVACY and G-TRACE as applicable.
+- CAP-OPS-001 covers actual resource lifecycle, cancellation, timeout and cleanup.
+- CAP-QUAL-001 covers reproducible CI, security/quality checks and enforced architecture boundaries.
+- CAP-VAL-001 covers independent, commit-bound acceptance.
+- PH-01 contains no dedicated Configuration CAP. CAP-INT-001/002 are interaction capabilities and are not direct configuration acceptance CAPs.
 
-## 14. Acceptance evidence
-مقایسه با Pydantic extra-field policies؛ قبولی: no silent ignore، strict defaults و extensionهای صریح.
-Evidence must bind to exact commit, build, schema/profile version, environment, source hash, procedure, expected/actual result, artifact hash and verifier.
+## 13. Required security/validation tests
+
+## 20. Unknown-key decision and acceptance contract
+
+**Default policy: reject unknown application configuration keys.** This is a fail-closed validation rule, not a configurable permissive mode.
+
+**Binding behavior**
+- A key is known only when present in the active, versioned CFG-010 registry or in an explicitly registered extension namespace with its own owner and schema.
+- No wildcard extension namespace, arbitrary plugin key, silent ignore or typo correction is permitted.
+- Deprecated keys must be registered with a deprecation version, replacement key (if any), warning/error transition and removal version. A deprecated key is not silently treated as its replacement.
+- If both old and replacement keys are present, behavior is defined by a reviewed migration rule; absent such a rule, reject the conflict.
+- Canonical key matching rules must be explicit. Case/Unicode-normalization collisions are rejected; the parser must not choose a winner based on input order.
+- Unknown keys must never override a known key, safety invariant or protected policy.
+- Extension namespaces are disabled unless an ADR registers the namespace, owner, schema, version and tests.
+
+**Required acceptance assertions**
+1. Every accepted key resolves to exactly one CFG-010 field or registered extension field.
+2. A typo, unknown key, case collision, Unicode-normalization collision and unregistered namespace are rejected.
+3. Reordering keys does not change validation outcome or diagnostic order.
+4. Deprecated keys produce the exact registered transition behavior; simultaneous old/new keys without migration policy fail.
+5. Unknown keys cannot influence resolved values or bypass safety constraints.
+6. Error output identifies a safe key path and remediation but never echoes sensitive values.
+
+**Open decisions:** canonical key character/normalization grammar, deprecation support window and extension namespace registration policy. These must be settled with CFG-010 and the 03-contracts error/schema envelope.
+
+## 14. Objective acceptance evidence
+
+Acceptance requires every assertion in §13, an approved decision for all OPEN items, conformance with the canonical 03-contracts envelope, test artifacts bound to the exact commit/schema version, and independent validation under CAP-VAL-001. A benchmark reference or prose-only claim is insufficient. Until all mandatory evidence is present, Acceptance = NOT PROVEN and Release = BLOCKED.
 
 ## 15. Release gates
 - Invalid, ambiguous or unauthorized configuration must not become silently usable.
@@ -77,9 +101,9 @@ Evidence must bind to exact commit, build, schema/profile version, environment, 
 - New source types, secret providers or reload mechanisms require security review and ADR.
 - Do not modify main or merge a PR without explicit repository-owner approval.
 
-## 17. Benchmark comparison
-undefined
-This is a domain-specific comparison baseline, not a ranking claim. Pass requires deterministic, typed, auditable, secure behavior and independent review.
+## 17. Benchmark comparison (non-ranking)
+
+Compare only the relevant practices with Pydantic's typed validation/error behavior, Django's deployment/security configuration boundaries and established secret-management principles. This is a domain-specific review rubric, not an equivalence or ranking claim. Acceptance is determined only by §13 and independent evidence.
 
 ## 18. Open decisions
 - Approve authoritative Python minimum/supported-version policy.
@@ -91,3 +115,12 @@ This is a domain-specific comparison baseline, not a ranking claim. Pass require
 **Implementation:** NOT IMPLEMENTED.  
 **Acceptance:** NOT PROVEN.  
 **Release:** BLOCKED until all applicable mandatory gates PASS.
+
+
+## 20. Review status
+
+**Specification:** Contract and failure behavior clarified; provider/namespace decisions remain OPEN.  
+**Implementation:** NOT IMPLEMENTED.  
+**Acceptance:** NOT PROVEN.  
+**Release:** BLOCKED.  
+**Supersession:** This section supersedes earlier generic policy and acceptance wording in this file.

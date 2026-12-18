@@ -43,13 +43,13 @@ File acquisition is limited to approved roots and registered parsers. This file 
 - Apply least privilege, path restrictions, allowlists, bounded parsing and data minimization.
 
 ## 10. State ownership and concurrency
-- Published configuration is immutable and generation-bound.
-- Concurrent readers use a stable snapshot; updates are atomic and cannot mutate a snapshot already in use.
+
+Each file-read operation owns its own file handle, parser instance and bounded input buffer. No parser or mutable document object is shared between concurrent loads. The loader captures the opened-file identity and the exact byte snapshot used for parsing; a path change between validation and open must not redirect the read. A concurrent writer that invalidates the approved file identity/metadata causes a typed load failure; it must not produce a mixed or partially read document.
 
 ## 11. Lifecycle and resources
-- Configuration is loaded and validated before dependent services start.
-- Startup failure is fail-closed; shutdown releases file handles, watchers and subscriptions deterministically.
-- Runtime reload is prohibited unless a separate approved policy defines atomic publication, rollback and consumer consistency.
+
+The loader opens resources only after root/path/type checks, reads within the approved byte budget, and closes the handle on success, parse failure, timeout and cancellation. No file watcher is owned here. Temporary buffers and parser state are operation-scoped and released before returning the raw parsed document or typed error. No partially parsed document is published.
+
 
 ## 12. Normative traceability and CAP mapping
 

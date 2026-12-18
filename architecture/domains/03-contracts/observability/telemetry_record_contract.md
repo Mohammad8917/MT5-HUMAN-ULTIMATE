@@ -16,7 +16,7 @@
 
 ## 3. Ownership and consumers
 - Exclusive owner: Contracts — Observability.
-- Allowed consumers: all domains, exporters, telemetry pipeline و validation..
+- Allowed consumers: all domains, exporters, telemetry pipeline و validation.
 - This schema is backend-neutral; concrete exporters remain outside the contract domain.
 
 ## 4. Allowed dependencies

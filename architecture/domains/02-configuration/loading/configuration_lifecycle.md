@@ -6,7 +6,7 @@
 **Owner:** Configuration Lifecycle  
 **Consumers:** composition root، application startup/shutdown و domain configuration consumers.  
 **Normative sources:** Engineering Constitution 2026; PH-01 CAP Matrix; approved ADRs.  
-**Python policy:** minimum-version and future stable-version matrix remain OPEN until one authoritative ADR and CI matrix are approved.
+**Python policy:** ADR-PLAT-001 (04-platform, commit `c0cb2001889d8e28347b13fa36e17b25ba6b7a90`) records the product minimum as Python 3.13; Python 3.12 is not supported. Later stable minor releases remain evaluation-only until the full compatibility matrix passes. Constitution §§4 and 19 and CI/configuration metadata still require cross-domain harmonization; runtime compatibility is NOT PROVEN.
 
 ## 1. Single responsibility
 تعریف چرخهٔ load→parse→validate→resolve→publish→retire و تضمین snapshot معتبر برای مصرف‌کنندگان.

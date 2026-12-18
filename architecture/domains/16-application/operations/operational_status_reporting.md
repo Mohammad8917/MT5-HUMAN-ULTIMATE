@@ -26,7 +26,7 @@ Application coordinates published contracts only; resource owners retain impleme
 ## Traceability
 - **41-item requirements:** Sections 27 (operations/support), 17 (product), 25 (evidence/time), 35 (product boundaries), as applicable.
 - **CAPs:** CAP-OPS-001, CAP-DATA-001 and CAP-VAL-001 where applicable.
-- **Contracts:** CT-ENG-001, CT-DATA-001 and approved lifecycle/diagnostic contracts in 03-contracts.
+- **Contracts:** CT-ENG-001, CTR-016 (health status), CTR-023 (acceptance verdict vocabulary) and CT-DATA-001 for persisted status evidence where applicable.
 
 ## Required verification
 State-machine and contract tests; concurrent start/stop; cancellation, timeout, crash and restart injection; resource leak checks; redaction/privacy; adapter integration.

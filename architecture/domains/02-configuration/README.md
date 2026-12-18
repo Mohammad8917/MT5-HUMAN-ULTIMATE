@@ -85,7 +85,7 @@ These invariants are enforced by the Safety/Interaction boundary. A configuratio
 - Windows is the primary MT5 UI runtime target; exact supported Windows/Python/native dependency combinations require a verified matrix.
 - Linux/macOS support is capability-specific and must not imply MT5 UI support without adapter and target evidence.
 - Android is future-reserved and disabled.
-- ADR-PLAT-001 (04-platform) records the approved product policy: Python >=3.13; Python 3.12 is unsupported; later stable minor releases are evaluation-only until the full mandatory matrix passes. The Constitution §§4 and 19 still require harmonization in their owning documentation scope. Configuration metadata, lock constraints and CI matrices must be aligned with the ADR. No runtime compatibility claim is accepted until exact OS/Python/dependency tuples pass the required evidence matrix.
+- ADR-PLAT-001 (04-platform) records the approved product policy: Python >=3.13; Python 3.12 is unsupported; later stable minor releases are evaluation-only until the full mandatory matrix passes. Constitution §§4 and 19 have been harmonized with this decision in the owning `01-foundation` branch. Configuration metadata, lock constraints and CI matrices in this domain must still be aligned with the ADR. No runtime compatibility claim is accepted until exact OS/Python/dependency tuples pass the required evidence matrix.
 
 ## 10. State, concurrency and lifecycle
 
@@ -109,7 +109,7 @@ Apply least privilege, exact allowlists, path containment, bounded parsing, secr
 
 Acceptance requires:
 1. Complete CFG-010 field registry with zero missing mandatory metadata and zero duplicate IDs/keys.
-2. Approved ADRs for source precedence, environment allowlist, file format/path policy, numeric resource ceilings, secret provider, platform/runtime matrix and reload behavior. Python minimum policy is recorded in ADR-PLAT-001; Constitution harmonization and metadata/lock/CI alignment remain mandatory.
+2. Approved ADRs for source precedence, environment allowlist, file format/path policy, numeric resource ceilings, secret provider, platform/runtime matrix and reload behavior. Python minimum policy is recorded in ADR-PLAT-001 and Constitution §§4 and 19 are harmonized; metadata/lock/CI alignment and runtime compatibility evidence remain mandatory.
 3. Contract tests for all source combinations, type/bounds, conflicts, profiles, secrets, unknown keys, errors, immutability and lifecycle.
 4. Proof that invalid/ambiguous mandatory configuration fails closed before MT5 interaction is enabled.
 5. Proof that all safety invariants remain non-configurable across every source/profile.
@@ -133,7 +133,7 @@ Relevant practice references: Pydantic for typed validation and explicit field c
 - Exact supported OS/Python/native dependency matrix.
 - Runtime profile IDs and capability matrix.
 - Whether reload is enabled; rollback and consumer-generation compatibility.
-- Cross-domain completion of ADR-PLAT-001: harmonize Constitution §§4 and 19 in their owning scope, align metadata/lock/CI in 02-configuration and attach runtime compatibility evidence for each claimed stable Python minor.
+- Cross-domain completion of ADR-PLAT-001: align metadata/lock/CI in 02-configuration and attach runtime compatibility evidence for each claimed stable Python minor.
 
 ## 16. Review status
 

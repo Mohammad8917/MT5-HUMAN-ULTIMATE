@@ -23,8 +23,9 @@ Allowed: explicit data classification and resource contracts from owning domains
 
 ## 5. Inputs and outputs
 
-Inputs: data inventory/classification, purpose and scope, retention/export request, authorization reference, recipient/destination policy and redaction rules/version. Outputs: immutable ALLOW/DENY decision, minimized/redacted payload specification, reason codes, audit reference and retention/disposal obligations. Missing purpose, scope or approval yields DENY.
+Inputs: observed object candidate and stable object ID if available; current chart identity and geometry generation; source frame/evidence hash and freshness; object metadata and visible properties; ownership evidence linking the object to a system-created operation; prior system registry record; proposed mutation, deletion, style, visibility or cleanup request.
 
+Outputs: immutable USER_OWNED verdict with supporting evidence and reason code, plus mandatory PROTECT/NO_MUTATION disposition. This protection applies even if the object is visually similar to a system drawing or appears stale/invalid. If ownership proof is absent, conflicting or unverifiable, classify UNKNOWN and apply the stricter protection policy. No override or cleanup exception is emitted by this contract.
 ## 6. Contract and invariants
 
 Capabilities: CAP-DRAW-001; CAP-INT-001/002; CT-DRAW-001; CT-INT-001/003. Normative sources: Engineering Constitution 2026 §§7, 35, 40 and 41; PH-01 Capability Acceptance Matrix; approved privacy/security requirements. User-owned objects must never be modified or deleted by automated cleanup or recovery.

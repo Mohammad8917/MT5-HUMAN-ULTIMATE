@@ -9,7 +9,8 @@
 **Contract stability:** Public contract; schema versioning and compatibility policy are mandatory.
 
 ## 1. Single responsibility
-تعریف payload مستقل از UI برای پیشنهاد تحلیل توصیفی، شواهد مبنا، scope، uncertainty و تصمیم abstain؛ بدون اختیار اجرا یا توصیه معامله.
+
+تعریف پیشنهاد تحلیل توصیفی و قابل بازبینی بر پایه شواهد بصری تازه، با scope زمانی، rulebook version، uncertainty و abstention؛ بدون توصیه معامله یا اختیار اجرا.
 
 ## 2. Non-responsibilities
 اجرای تحلیل، تولید سیگنال buy/sell، صدور مجوز تعامل یا نگهداری state بازار.
@@ -29,15 +30,25 @@ primitiveهای شناسه/زمان/نتیجه، Evidence Reference و Chart Sna
 ورودی: تحلیل ساخت‌یافته و evidence references. خروجی: AnalysisProposal versioned و immutable با scope و limitations.
 
 ## 7. Contract schema and invariants
-proposal_id، symbol/timeframe، chart/evidence generation، rulebook version، events/zones، alternatives، confidence components، abstention reason و source references؛ هیچ order field وجود ندارد.
-- Required/optional fields, units, coordinate/time semantics, nullability and enum evolution must be explicit in the eventual schema.
-- Unknown fields and unknown enum values follow a documented forward-compatibility policy; they must never be silently interpreted as a permissive default.
-- No contract grants execution authority.
+
+Required members:
+- `proposal_id`: stable proposal identity.
+- `symbol`, `timeframe` and `chart_generation`: exact analysis scope from a verified CTR-002 snapshot.
+- `evidence_refs` and `provenance_refs`: source frames and derivation chain for every material claim.
+- `rulebook_id` and `rulebook_version`: exact approved descriptive-analysis rules.
+- `observed_facts`: evidence-backed facts distinct from interpretations.
+- `candidate_zones`: typed candidate regions with anchors, status, invalidation and evidence; Order Block/FVG remain candidates until independently validated.
+- `timeframe_findings`: independent findings per timeframe; no hidden aggregation of unobserved data.
+- `confluence_and_conflict`: explicit support and contradiction references.
+- `confidence_components`: named components with scale/calibration metadata; no uncalibrated probability claim.
+- `limitations` and `abstention_reason`: mandatory when evidence is incomplete, stale or conflicting.
+- `created_at`: timezone-aware UTC instant.
+
+The proposal is descriptive only. It must not contain BUY/SELL/entry/exit/position-size/order fields, execute commands, or grant authorization. No external market data, hidden candles, tick history or off-viewport facts may be claimed unless a separate approved evidence source exists (none is assumed here).
 
 ## 8. Errors and uncertainty
-invalid/stale evidence، conflicting timeframe، unsupported semantics و missing provenance باید typed rejection یا abstention بسازند.
-- Invalid, missing, stale or conflicting data returns typed contract failure or explicit UNKNOWN/ABSTAIN state.
-- FAIL, BLOCKED, OPEN and NOT PROVEN remain distinct acceptance states.
+
+Missing/stale evidence, look-ahead risk, timeframe conflict, uncalibrated confidence, unsupported pattern semantics or contradictory observations must produce ABSTAIN/UNKNOWN or a typed rejection. No forced classification or silent confidence coercion.
 
 ## 9. Security and privacy
 مقادیر حساب/credential در قرارداد ممنوع؛ evidence references حداقل داده لازم را افشا کنند.
@@ -55,11 +66,23 @@ immutable value object؛ no shared mutable collections؛ serialization determini
 - Additive changes require compatibility tests for old/new producers and consumers.
 
 ## 12. Requirement and CAP traceability
-§§10, 16, 25, 30, 32, 40–41؛ CAP-INTEL-001..004؛ G-PROVENANCE؛ G-TRACE
+
+- Engineering Constitution §§10, 16, 25–29, 30, 32, 40–41.
+- PH-01 G-FRESHNESS, G-PROVENANCE, G-VERIFY and G-TRACE.
+- CAP-INTEL-001..004 directly govern descriptive market-structure/intelligence capabilities; CAP-VAL-001 governs independent acceptance.
+- CTR-001 defines proposal payload only; Market Structure/Intelligence own the rules and calculations; CTR-012 owns any separately authorized visual action.
 
 ## 13. Required tests
-schema validation، round-trip، unknown fields، stale generation، contradictory evidence، abstention و no-trading-field tests.
-Include producer/consumer contract tests, serialization round-trip, malformed payloads, boundary values, compatibility matrix, fuzz/property tests where applicable and negative authorization tests.
+
+1. Require every material fact/zone to link to source evidence and provenance.
+2. Reject mismatched symbol/timeframe/chart generation and stale source evidence.
+3. Test no-look-ahead and viewport-boundary rules using independently labeled fixtures.
+4. Verify candidate zones are not silently promoted to confirmed facts.
+5. Verify per-timeframe findings remain separate and MTF synthesis records conflicts/limitations.
+6. Test confidence metadata; uncalibrated values cannot be described as probability or used as calibrated thresholds.
+7. Prove the schema contains no trading recommendation, order, position or execution authority fields.
+8. Test abstention for incomplete, contradictory, unreadable and unsupported evidence.
+9. Verify deterministic serialization, rulebook version and complete provenance.
 
 ## 14. Acceptance evidence
 schema version/hash، golden payloads، producer/consumer contract test results و evidence links.
@@ -77,8 +100,8 @@ Evidence must identify exact schema version/hash, producer and consumer versions
 - Do not modify main or merge a PR without explicit repository-owner approval.
 
 ## 17. Benchmark comparison
-مقایسه با Pydantic/FastAPI schema contracts؛ قبولی: typed, versioned, provenance-complete و فاقد execution semantics.
-Compare schema quality and validation discipline with Pydantic/FastAPI and lifecycle/observability practices with relevant reference projects. This is not a ranking claim; pass requires deterministic schema, compatibility and independently reproducible tests.
+
+Compare typed evidence-backed proposal models with Pydantic and domain rule traceability with reproducible analysis pipelines. This is not a ranking claim; acceptance requires independent fixtures, abstention and no-trading-field tests.
 
 ## 18. Open decisions
 - Exact serialization format, schema registry/version policy and compatibility window require approval if not fixed by normative sources.

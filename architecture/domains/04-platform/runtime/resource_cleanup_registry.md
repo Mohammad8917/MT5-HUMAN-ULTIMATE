@@ -34,7 +34,7 @@ Registry operations are synchronized or snapshot-based. Concurrent register/unre
 Scope close prevents new registrations, snapshots entries, executes reverse dependency order and emits a final report. Registry itself is bounded and released after scope completion.
 
 ## Traceability
-Constitution §§6–10, 8, 22–24, 26–30, 40. Supporting CAPs: CAP-OPS-001, CAP-QUAL-001, CAP-VAL-001.
+Constitution §§6–10, 22–24, 26–30, 40. Supporting CAPs: CAP-OPS-001, CAP-QUAL-001, CAP-VAL-001.
 
 ## Tests
 Idempotent unregister; duplicate token; dependency order; cycle rejection; concurrent registration; cleanup exception; timeout; reentrancy; independent cleanup continuation; owner-scope isolation; no callback after closed scope.

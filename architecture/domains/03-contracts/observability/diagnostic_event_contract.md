@@ -8,7 +8,8 @@
 **Normative sources:** Engineering Constitution 2026; PH-01 CAP Matrix; approved ADRs.
 
 ## 1. Single responsibility
-تعریف رویداد تشخیصی ساختاریافته برای وضعیت، warning، failure و recovery بدون وابستگی به backend telemetry.
+
+تعریف معنای یک رخداد تشخیصی immutable برای وضعیت، warning، failure یا recovery؛ مستقل از log/telemetry backend و UI.
 
 ## 2. Explicit exclusions
 نوشتن log، نمایش UI یا ذخیره telemetry backend.
@@ -27,15 +28,27 @@ free-form-only diagnostic، secret/PII، high-cardinality uncontrolled fields ی
 ## 6. Inputs and outputs
 ورودی: diagnostic occurrence. خروجی: immutable DiagnosticEvent.
 
-## 7. Contract schema and invariants
-event ID، code، severity، component/domain، occurred_at، correlation/trace IDs، safe attributes و evidence refs.
-- Types, units, bounds, nullability, version and serialization semantics must be explicit.
-- Contracts carry data/authority only within their declared scope; no implicit privilege.
+## 7. Schema and invariants
+
+CTR-015 defines the semantic diagnostic occurrence. CTR-018 defines a log representation of a diagnostic; CTR-019 wraps typed telemetry references.
+
+Required fields:
+- `diagnostic_id`: stable event identity.
+- `diagnostic_code`: registered code; consumers must not parse free-form message text.
+- `severity`: INFO, WARNING, ERROR or CRITICAL.
+- `component_id` and `domain_id`: registered source identity.
+- `occurred_at`: timezone-aware UTC instant.
+- `correlation_id` and optional `trace_context_ref`: causal context only.
+- `message_template_id`: stable template identity; rendered message is not a machine protocol.
+- `attributes`: bounded, typed and classified attributes; no arbitrary object dump.
+- `evidence_refs`: optional CTR-009 references.
+- `privacy_class` and `redaction_state`: required handling metadata.
+
+A diagnostic event describes an occurrence; it does not assert that a component is healthy, a capability is ready or an operation succeeded. Diagnostic codes and severities are registered and versioned. Numeric attribute count/size limits remain OPEN pending workload/privacy review.
 
 ## 8. Errors and uncertainty
-unknown severity/code و malformed attributes reject یا map به explicit unknown؛ never silently drop.
-- Invalid, stale, unauthorized or unverifiable data must yield explicit typed outcomes.
-- FAIL, BLOCKED, OPEN and NOT PROVEN are distinct and must not be collapsed.
+
+Unknown diagnostic code/severity, invalid timestamp, unsafe attribute or unredacted sensitive value is rejected or mapped to an explicit sanitized unknown diagnostic; it must not be silently dropped.
 
 ## 9. Security and privacy
 redaction، classification، bounded attribute count/size، log injection resistance.
@@ -53,13 +66,22 @@ immutable event; async transport backpressure/drop semantics defined by adapter;
 - Replay and retry behavior must be explicitly specified; no unbounded retry.
 
 ## 12. Requirement and CAP traceability
-- Engineering Constitution §§2, 8, 10, 16, 24–27, 35, 40–41 as applicable.
-- Cross-cutting gates: G-SAFE, G-IDENTITY, G-AUTH, G-VERIFY, G-PRIVACY, G-TRACE.
-- CAP links: §§10, 25–27, 40؛ CAP-OPS-001/CAP-QUAL-001؛ G-PRIVACY/G-LIFECYCLE.
+
+- Engineering Constitution §§7–10, 25–27, 38–41.
+- PH-01 G-PRIVACY, G-LIFECYCLE and G-TRACE.
+- CAP-OPS-001 covers diagnostic resource/lifecycle behavior; CAP-QUAL-001 covers schema/privacy CI checks; CAP-VAL-001 covers independent acceptance.
+- CTR-015 owns diagnostic semantics; CTR-018 owns log record representation; CTR-019 owns signal reference envelope.
 
 ## 13. Required tests
-schema validation، redaction، high-cardinality bounds، duplicate event IDs، dropped-event accounting و serialization.
-Include schema/serialization, boundary, negative authorization, idempotency, concurrency and compatibility tests as applicable.
+
+1. Validate diagnostic code and severity against registries; reject unknown mandatory values.
+2. Verify occurred_at is timezone-aware UTC.
+3. Reject oversized/unregistered attributes and arbitrary object serialization.
+4. Inject secret/PII/path/log-injection canaries; prove redaction before public export.
+5. Verify diagnostic event does not imply health/readiness/success.
+6. Verify correlation/trace references are syntactically valid but not treated as authorization.
+7. Test duplicate diagnostic IDs, deterministic serialization and schema compatibility.
+8. Test bounded output and explicit dropped-event accounting at adapter boundary.
 
 ## 14. Acceptance evidence
 sanitized event fixtures، schema hash، adapter conformance و loss metrics.
@@ -76,8 +98,8 @@ Evidence must bind to exact contract version/hash, producer/consumer versions, c
 - Do not modify main or merge a PR without explicit repository-owner approval.
 
 ## 17. Benchmark comparison
-مقایسه با OpenTelemetry semantic conventions؛ قبولی: structured, bounded, privacy-safe diagnostics.
-Compare typed contract design with Pydantic/FastAPI and observability conventions with OpenTelemetry; this is not a ranking claim. Pass requires deterministic schemas and reproducible independent tests.
+
+Compare semantic diagnostics with OpenTelemetry event/exception conventions. This is not a ranking claim; acceptance requires stable codes, redaction and bounded attributes.
 
 ## 18. Open decisions
 - Exact serialization format, schema registry and compatibility window require approval where not fixed by normative sources.

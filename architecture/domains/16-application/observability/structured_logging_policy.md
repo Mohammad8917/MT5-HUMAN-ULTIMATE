@@ -18,7 +18,7 @@ Log state transitions, policy denials, lifecycle failures and material workflow 
 Log storage/export access follows least privilege, retention, integrity and deletion policy. Rate-limit repeated faults without hiding first/last occurrence or aggregate counts. Logging failure must not make an unsafe action permissible.
 
 ## CAP and contract traceability
-CAP-OPS-001, CAP-QUAL-001, CAP-VAL-001; CT-018 structured log event, CT-ENG-001 and privacy/redaction contracts.
+CAP-OPS-001, CAP-QUAL-001, CAP-VAL-001; CTR-018 structured log event, CT-ENG-001 and privacy/redaction contracts.
 
 ## Mandatory boundaries
 Application coordinates published contracts only; it does not own low-level telemetry or adapters. No MT5 Python API, MQL5 bridge, external market data, order execution or trading recommendation. automated_order_execution=false and human_confirmation_required=true. Prohibited order actions and aliases remain unreachable. Unknown state fails closed. Bounded resources, explicit lifecycle/cancellation/correlation, immutable snapshots and privacy minimization are required.

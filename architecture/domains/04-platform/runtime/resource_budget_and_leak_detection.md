@@ -34,7 +34,7 @@ Measurements are timestamped snapshots. Concurrent counters must be thread-safe 
 Monitoring starts/stops with its owner; sampling is bounded and does not keep the application alive. Leak reports retain only the minimum metadata required for diagnosis.
 
 ## Traceability
-Constitution §§6–10, 8, 22–24, 26–30, 40. Supporting CAPs: CAP-OPS-001, CAP-QUAL-001, CAP-VAL-001, CAP-OBS-002 where capture buffers are measured.
+Constitution §§6–10, 22–24, 26–30, 40. Supporting CAPs: CAP-OPS-001, CAP-QUAL-001, CAP-VAL-001, CAP-OBS-002 where capture buffers are measured.
 
 ## Tests
 Budget boundaries; sustained load; slow consumer; memory plateau; handle/thread/process count; repeated start/stop; metric cardinality; missing metrics; sampling overhead; false-positive leak; ownerless resource detection.

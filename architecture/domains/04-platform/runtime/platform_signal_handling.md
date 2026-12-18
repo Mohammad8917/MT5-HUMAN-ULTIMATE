@@ -34,7 +34,7 @@ Signal notification is thread-safe according to the platform API contract. State
 Registration/unregistration is owner-scoped. Shutdown request propagates cancellation and deadlines; resource owners perform cleanup in dependency order. A second signal may shorten the deadline but must not trigger unsafe duplicate cleanup.
 
 ## Traceability
-Constitution §§1, 6–10, 8, 22–24, 26–30, 40. Supporting CAPs: CAP-OPS-001, CAP-QUAL-001, CAP-VAL-001.
+Constitution §§1, 6–10, 22–24, 26–30, 40. Supporting CAPs: CAP-OPS-001, CAP-QUAL-001, CAP-VAL-001.
 
 ## Tests
 Signal receipt; duplicate/rapid signals; unsupported source; handler failure; shutdown during capture/input; cancellation propagation; deadline escalation; forced termination simulation; no blocking work in handler; clean unregistration.

@@ -8,7 +8,8 @@
 **Normative sources:** Engineering Constitution 2026; PH-01 CAP Matrix; approved ADRs.
 
 ## 1. Single responsibility
-تعریف شناسه‌های opaque، یکتا، قابل serialization و مستقل از محل اجرا برای entity/evidence/operation و correlation.
+
+تعریف primitive قرارداد شناسه opaque، typed و versionable با uniqueness scope و parsing/canonicalization rules؛ بدون انتخاب الگوریتم تولید.
 
 ## 2. Explicit exclusions
 تولید شناسه‌های وابسته به business meaning یا افشای شناسه‌های حساب/سیستم‌عامل.
@@ -28,14 +29,26 @@ primitive type definitions و cryptographic/random source port در implementati
 ورودی: identifier request یا serialized ID. خروجی: typed ID معتبر و immutable.
 
 ## 7. Contract schema and invariants
-namespace/type prefix، encoding، uniqueness scope، version، parsing rules و comparison semantics باید ثابت و مستند باشند.
-- Types, units, bounds, nullability, version and serialization semantics must be explicit.
-- Contracts carry data/authority only within their declared scope; no implicit privilege.
+
+Required members/semantics:
+- `identifier_type`: registered namespace/type discriminator; IDs from different types are not interchangeable.
+- `identifier_value`: opaque encoded value; consumers must not parse business meaning from it.
+- `format_version`: identifier format version, distinct from the owning entity schema version.
+- `uniqueness_scope`: explicit scope (for example entity type, tenant-free application scope or operation scope); no global uniqueness is claimed unless explicitly proven.
+- `canonical_form`: exact case/encoding/normalization and comparison semantics.
+- `created_at`: optional timezone-aware UTC creation instant when the owning contract needs it; time is not part of identity unless explicitly declared.
+
+Invariants:
+- IDs must not contain credentials, secrets, account numbers or personal data.
+- IDs must not be derived from mutable business fields or display labels.
+- A process-local counter is not globally unique.
+- Parsing is strict; malformed, wrong-type or non-canonical IDs are rejected.
+- Collision behavior must fail safely; no silent reassignment or aliasing.
+- The concrete generator/algorithm, entropy requirements and collision probability target remain OPEN pending a security-reviewed ADR and platform evidence.
 
 ## 8. Errors and uncertainty
-شناسه‌ها نباید secret یا PII باشند؛ enumeration risk ارزیابی شود.
-- Invalid, stale, unauthorized or unverifiable data must yield explicit typed outcomes.
-- FAIL, BLOCKED, OPEN and NOT PROVEN are distinct and must not be collapsed.
+
+Unknown namespace/version, invalid encoding, wrong type, normalization collision or out-of-scope ID => typed rejection. IDs are identifiers only and never grant authorization or access.
 
 ## 9. Security and privacy
 تولید thread-safe و collision policy explicit؛ monotonicity فقط اگر requirement دارد.
@@ -53,13 +66,21 @@ namespace/type prefix، encoding، uniqueness scope، version، parsing rules و
 - Replay and retry behavior must be explicitly specified; no unbounded retry.
 
 ## 12. Requirement and CAP traceability
-- Engineering Constitution §§2, 8, 10, 16, 24–27, 35, 40–41 as applicable.
-- Cross-cutting gates: G-SAFE, G-IDENTITY, G-AUTH, G-VERIFY, G-PRIVACY, G-TRACE.
-- CAP links: CAP-QUAL-001, CAP-DATA-001, CAP-VAL-001.
+
+- Engineering Constitution §§2, 8, 10, 16, 24–27, 35, 38–41.
+- PH-01 G-IDENTITY, G-PRIVACY and G-TRACE.
+- CAP-QUAL-001 supports deterministic schema/architecture checks; CAP-VAL-001 supports independent acceptance.
+- CAP-DATA-001 applies only to data identity/storage assertions where directly mapped; no universal uniqueness claim is made.
 
 ## 13. Required tests
-schema spec، generated ID vectors، test results و exact implementation/runtime evidence.
-Include schema/serialization, boundary, negative authorization, idempotency, concurrency and compatibility tests as applicable.
+
+1. Test strict parse/serialize round-trip for every registered identifier type/version.
+2. Reject malformed, wrong-type, non-canonical, case/Unicode-normalization collision and unknown-version values.
+3. Test concurrent generation and collision handling on each supported platform/runtime.
+4. Verify no identifier contains or derives from PII, credentials, account identifiers or mutable display labels.
+5. Prove uniqueness only within the declared scope; test collisions and scope boundaries.
+6. Verify IDs are not treated as authorization credentials.
+7. Test compatibility/migration for any format-version change and preserve old ID resolvability where required.
 
 ## 14. Acceptance evidence
 مقایسه با identifier models در SQLAlchemy/Pydantic؛ قبولی: typed, opaque, stable و scope روشن.
@@ -76,8 +97,8 @@ Evidence must bind to exact contract version/hash, producer/consumer versions, c
 - Do not modify main or merge a PR without explicit repository-owner approval.
 
 ## 17. Benchmark comparison
-undefined
-Compare typed contract design with Pydantic/FastAPI and observability conventions with OpenTelemetry; this is not a ranking claim. Pass requires deterministic schemas and reproducible independent tests.
+
+Compare typed identity boundaries with Pydantic and SQLAlchemy identity-map practices. This is not a ranking claim; acceptance requires explicit scope, strict parsing and measured collision safety.
 
 ## 18. Open decisions
 - Exact serialization format, schema registry and compatibility window require approval where not fixed by normative sources.

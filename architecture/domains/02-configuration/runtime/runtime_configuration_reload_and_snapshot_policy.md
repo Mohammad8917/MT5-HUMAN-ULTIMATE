@@ -28,10 +28,9 @@ mutate-in-place، reload جزئی غیراتمی، mixed-generation reads، publ
 ## 6. Inputs and outputs
 ورودی: validated candidate config و current generation. خروجی: published immutable snapshot یا rejection با علت.
 
-## 7. Contracts and invariants
-هر snapshot شامل generation، schema version، source hashes، profile، created_at و compatibility status باشد؛ consumer lease semantics مشخص شود.
-- Schema and contract changes require versioning, compatibility analysis and review.
-- No implicit default or fallback may weaken mandatory safety controls.
+## 7. Owned policy contract
+
+## 20. Snapshot publication and reload acceptance contract
 
 ## 8. Error and uncertainty behavior
 مقادیر حساس در diff و snapshot diagnostics redact شوند؛ reload باید policy safety را حفظ کند.
@@ -53,18 +52,56 @@ publish اتمیک؛ readers pin به generation؛ concurrent reload serialize �
 - Cleanup is deterministic, idempotent and observable; no unbounded watcher/task/retry loop.
 - Reload behavior is disabled unless an approved atomic snapshot policy explicitly enables it.
 
-## 12. Requirement and CAP traceability
-- Engineering Constitution §§3–10, 16, 22–27, 37–40 as applicable.
-- Cross-cutting gates: G-SAFE, G-PRIVACY, G-LIFECYCLE and G-TRACE.
-- Primary CAPs: CAP-QUAL-001 and CAP-OPS-001; secret/security controls additionally support applicable safety CAPs.
+## 12. Normative traceability and CAP mapping
 
-## 13. Required tests
-snapshot hashes، generation transition trace، concurrency test results و target lifecycle evidence.
-Also test malformed values, boundaries, deterministic output, immutability and failure redaction where relevant. Skipped/xfail/disabled tests do not pass a gate.
+- Engineering Constitution §4 (Python compatibility) and §27 (configuration schema, immutable runtime config, reload and operational lifecycle).
+- PH-01 §2 gates: G-SAFE, G-LIFECYCLE, G-PRIVACY and G-TRACE as applicable.
+- CAP-OPS-001: resource lifecycle, cancellation, timeout, recovery and cleanup.
+- CAP-QUAL-001: reproducible compatibility/CI and enforced architecture gates.
+- CAP-VAL-001: independent, commit-bound acceptance evidence.
+- PH-01 defines no dedicated Configuration CAP. CAP-INT-001/002 are interaction capabilities, not direct configuration acceptance CAPs.
 
-## 14. Acceptance evidence
-مقایسه با immutable settings patterns در Pydantic و lifecycle در Django؛ قبولی: هیچ consumer snapshot نیمه‌کاره یا mixed generation نبیند.
-Evidence must bind to exact commit, build, schema/profile version, environment, source hash, procedure, expected/actual result, artifact hash and verifier.
+## 13. Required profile/lifecycle acceptance tests
+
+## 20. Snapshot publication and reload acceptance contract
+
+**Default policy: runtime reload is DISABLED.** This follows Engineering Constitution §27: runtime configuration is immutable and reload is permitted only with a designed lifecycle. No watcher or implicit hot reload is authorized by this specification.
+
+**Snapshot lifecycle**
+1. Read candidate sources under the approved CFG-001/003/004 policies.
+2. Parse and validate the entire candidate against one pinned CFG-010 schema version.
+3. Resolve profile and secret references without publishing partial state.
+4. Verify all safety invariants and consumer compatibility.
+5. Construct a new immutable snapshot with monotonically increasing generation, schema/profile versions, creation timestamp and source provenance.
+6. Publish atomically at one composition-root boundary.
+7. New consumers pin the new generation; existing consumers retain their original immutable generation until their declared operation/lease ends.
+8. Retire the old generation only after all permitted readers release it.
+9. Any failure before publication leaves the current generation unchanged and records a redacted typed failure.
+
+**Reload remains prohibited** for safety-critical fields, platform identity, authorization policy and any field whose consumer compatibility/transition semantics are not explicitly approved. No reload is enabled merely because a file watcher detects a change.
+
+**Open decisions**
+- Whether reload is ever enabled in production.
+- Consumer lease/maximum retention semantics and generation exhaustion behavior.
+- Whether rollback to last-known-good is allowed, and how secret rotation/revocation interacts with pinned generations.
+- Atomic publication primitive per supported runtime and its cancellation/shutdown behavior.
+- Numeric reload deadline, memory ceiling and maximum retained generations; these require workload measurements and ADR approval.
+
+**Required acceptance assertions**
+1. With reload disabled, source changes have no effect until controlled restart.
+2. Candidate validation failure leaves the current generation and all readers unchanged.
+3. Concurrent readers observe exactly one complete generation; mixed-generation reads are impossible.
+4. Concurrent reload requests are serialized or rejected deterministically; no lost update or unbounded queue.
+5. Cancellation at every lifecycle stage releases resources and never publishes a partial candidate.
+6. Old snapshots are not retired while an authorized reader still holds a lease; all leases eventually release under the approved bounded policy.
+7. Secret revocation/rotation and rollback tests prove no stale credential is silently reused.
+8. Fault injection around validation, publication and retirement leaves a recoverable, auditable state.
+
+A successful unit test of an in-memory fake is insufficient for atomicity claims; adapter/runtime conformance evidence is required.
+
+## 14. Objective acceptance evidence
+
+Acceptance requires the exact assertions in §13, a reviewed decision for every OPEN item, target/runtime compatibility evidence where applicable, and independent validation under CAP-VAL-001. A benchmark reference or prose-only claim is insufficient. Until all mandatory evidence is present, Acceptance = NOT PROVEN and Release = BLOCKED.
 
 ## 15. Release gates
 - Invalid, ambiguous or unauthorized configuration must not become silently usable.
@@ -77,9 +114,9 @@ Evidence must bind to exact commit, build, schema/profile version, environment, 
 - New source types, secret providers or reload mechanisms require security review and ADR.
 - Do not modify main or merge a PR without explicit repository-owner approval.
 
-## 17. Benchmark comparison
-undefined
-This is a domain-specific comparison baseline, not a ranking claim. Pass requires deterministic, typed, auditable, secure behavior and independent review.
+## 17. Benchmark comparison (non-ranking)
+
+Compare the relevant practices with CPython's platform/version support discipline, Django's deployment configuration boundaries and Pydantic's typed immutable settings patterns. This is a domain-specific review rubric, not an equivalence or ranking claim. Acceptance is determined only by §13 and independent evidence.
 
 ## 18. Open decisions
 - Approve authoritative Python minimum/supported-version policy.
@@ -91,3 +128,12 @@ This is a domain-specific comparison baseline, not a ranking claim. Pass require
 **Implementation:** NOT IMPLEMENTED.  
 **Acceptance:** NOT PROVEN.  
 **Release:** BLOCKED until all applicable mandatory gates PASS.
+
+
+## 20. Review status
+
+**Specification:** Policy boundaries clarified; target-specific compatibility and unresolved decisions remain OPEN.  
+**Implementation:** NOT IMPLEMENTED.  
+**Acceptance:** NOT PROVEN.  
+**Release:** BLOCKED.  
+**Supersession:** This section supersedes earlier generic policy and acceptance wording in this file.

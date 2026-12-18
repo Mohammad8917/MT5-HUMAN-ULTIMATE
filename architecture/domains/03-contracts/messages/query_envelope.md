@@ -28,14 +28,27 @@ side effect، implicit mutation، unbounded query، cross-domain internal access
 ورودی: typed query. خروجی: immutable query envelope و result reference.
 
 ## 7. Contract schema and invariants
-query_id، type/version، requester scope، issued_at، deadline، freshness policy، pagination/bounds و correlation ID.
-- Types, units, bounds, nullability, version and serialization semantics must be explicit.
-- Contracts carry data/authority only within their declared scope; no implicit privilege.
+
+CTR-014 is a read-only request envelope. It cannot express a state-changing command, UI action or implicit authorization.
+
+Required members:
+- `query_id`: stable query identity.
+- `query_type` and `schema_version`: registered query type and payload schema.
+- `requester_ref` and `scope_ref`: authenticated requester reference and explicit data scope.
+- `issued_at`: timezone-aware UTC instant.
+- `deadline_utc`: optional absolute UTC deadline; elapsed runtime timeout uses a monotonic clock.
+- `freshness_policy_ref`: explicit maximum-age/source-generation policy; no implicit “latest” guarantee.
+- `consistency_requirement`: declared snapshot/read consistency level; unsupported levels are rejected.
+- `page_request`: optional bounded page size and opaque continuation cursor bound to query type, filters, sort and schema version.
+- `correlation_id`: causal diagnostic linkage only.
+- `cancellation_scope`: optional cancellation identity.
+- `result_ref`: typed result reference; the actual domain result schema remains owned by the producing domain.
+
+A query must be side-effect free. It cannot create, modify or delete state, initiate MT5 input, or bypass a safety gate. Empty result, stale result, unavailable source, timeout and query failure are distinct outcomes. Pagination is bounded; cursor reuse with different filters/scope is rejected.
 
 ## 8. Errors and uncertainty
-invalid scope، stale data، timeout و unsupported query typed result می‌گیرند؛ empty result با failure اشتباه نشود.
-- Invalid, stale, unauthorized or unverifiable data must yield explicit typed outcomes.
-- FAIL, BLOCKED, OPEN and NOT PROVEN are distinct and must not be collapsed.
+
+Invalid scope, unauthorized requester, expired deadline, stale source, unsupported consistency, malformed cursor or unknown query schema yields a typed rejection/UNKNOWN result. An empty result is not a failure; stale or unavailable data is never represented as fresh. A query envelope cannot authorize a command or visual action.
 
 ## 9. Security and privacy
 least-privilege read scope، data minimization و redacted filters.
@@ -53,13 +66,24 @@ query cancellable؛ bounded execution/pagination؛ consistent snapshot semantics
 - Replay and retry behavior must be explicitly specified; no unbounded retry.
 
 ## 12. Requirement and CAP traceability
-- Engineering Constitution §§2, 8, 10, 16, 24–27, 35, 40–41 as applicable.
-- Cross-cutting gates: G-SAFE, G-IDENTITY, G-AUTH, G-VERIFY, G-PRIVACY, G-TRACE.
-- CAP links: §§8, 10, 16, 25–27, 40؛ CAP-OPS-001؛ G-FRESHNESS/G-PRIVACY.
+
+- Engineering Constitution §§2, 8, 10, 16, 24–27, 35, 38–41 as applicable.
+- PH-01 G-IDENTITY, G-FRESHNESS, G-PRIVACY, G-LIFECYCLE and G-TRACE.
+- CAP-OPS-001 covers bounded query lifecycle, cancellation and timeout; CAP-QUAL-001 covers schema/architecture tests; CAP-VAL-001 covers independent acceptance.
+- CTR-014 owns query request metadata only; domain owners own query semantics and result payloads. CTR-013/012 are separate state-changing/visual-action boundaries.
 
 ## 13. Required tests
-read-only side-effect tests، pagination bounds، cancellation، deadline، freshness expiry، access denial و schema compatibility.
-Include schema/serialization, boundary, negative authorization, idempotency, concurrency and compatibility tests as applicable.
+
+1. Verify every query type is registered and payload validates against the exact schema version.
+2. Prove query handlers are read-only: no state mutation, file write, UI input or order/action side effect.
+3. Test requester/scope authorization and cross-scope data denial.
+4. Test deadline expiry before and during query; cancellation must propagate and release resources.
+5. Test freshness expiry, stale source generation and conflicting snapshots; stale data cannot be labeled fresh.
+6. Test empty result separately from failure, unavailable source, timeout and UNKNOWN.
+7. Test page size at approved maximum and maximum+1; numeric limit remains OPEN until workload approval.
+8. Test cursor binding to query type, filters, scope, sort and schema version; reject cursor reuse with changed query.
+9. Test consistency requirement support and reject unsupported levels.
+10. Verify UTC timestamps, monotonic timeout measurement, serialization and compatibility.
 
 ## 14. Acceptance evidence
 query schema, execution trace, snapshot identity و integration test evidence.
@@ -76,8 +100,8 @@ Evidence must bind to exact contract version/hash, producer/consumer versions, c
 - Do not modify main or merge a PR without explicit repository-owner approval.
 
 ## 17. Benchmark comparison
-مقایسه با FastAPI query schemas و SQLAlchemy read consistency؛ قبولی: bounded, read-only و freshness-explicit.
-Compare typed contract design with Pydantic/FastAPI and observability conventions with OpenTelemetry; this is not a ranking claim. Pass requires deterministic schemas and reproducible independent tests.
+
+Compare typed read-only request semantics with Pydantic/FastAPI and read consistency/pagination boundaries with SQLAlchemy. This is not a ranking claim; acceptance requires side-effect-free, bounded, freshness-explicit and independently reproducible query contracts.
 
 ## 18. Open decisions
 - Exact serialization format, schema registry and compatibility window require approval where not fixed by normative sources.

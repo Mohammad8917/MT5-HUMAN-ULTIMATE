@@ -8,7 +8,8 @@
 **Normative sources:** Engineering Constitution 2026; PH-01 CAP Matrix; approved ADRs.
 
 ## 1. Single responsibility
-تعریف result type یکنواخت برای موفقیت، شکست، partial completion، cancellation و outcome نامعلوم در operationهای دامنه‌ای.
+
+تعریف نتیجه نهایی یک operation اجرایی با وضعیت اثر جانبی، postcondition verification و عدم قطعیت؛ مستقل از acceptance verdict.
 
 ## 2. Explicit exclusions
 اجرای عملیات، تصمیم retry خودکار یا پنهان‌کردن side effect.
@@ -28,14 +29,33 @@ boolean-only result، exception swallowing، partial success as success یا UNK
 ورودی: operation execution outcome. خروجی: typed OperationResult.
 
 ## 7. Contract schema and invariants
-operation_id، status، value/reference، error، started/finished timestamps، partial effects، postcondition evidence و retryability hint.
-- Field types, units, bounds, nullability, version and serialization semantics must be explicit.
-- Contracts are immutable value boundaries; state mutation remains in the owning domain.
+
+CTR-024 reports what happened during one operation. It does not decide whether a capability or release is accepted; that is CTR-023.
+
+Required fields:
+- `operation_id`: stable operation identity.
+- `contract_version`: schema version for this result.
+- `status`: one of SUCCEEDED, REJECTED, FAILED, PARTIAL, CANCELLED, TIMED_OUT or UNKNOWN.
+- `effect_state`: NONE, COMPLETE, PARTIAL or UNKNOWN.
+- `started_at` and `finished_at`: timezone-aware UTC instants; elapsed duration is measured with a monotonic clock and is not substituted for wall-clock timestamps.
+- `error_ref`: required for FAILED/TIMED_OUT where a classified error exists; references CTR-004.
+- `value_ref`: optional typed result reference; never arbitrary object serialization.
+- `postcondition_status`: VERIFIED, FAILED, NOT_REQUIRED or UNKNOWN.
+- `postcondition_evidence_ref`: required when success depends on observable postconditions.
+- `retry_hint`: informational only; never authorization to retry.
+- `correlation_id`: causal linkage.
+
+Status invariants:
+- SUCCEEDED requires effect_state=COMPLETE and postcondition_status=VERIFIED, unless the operation schema explicitly declares no external postcondition.
+- REJECTED requires effect_state=NONE and proves execution did not begin.
+- FAILED requires a known final state; if effects are partial, use PARTIAL; if effect state is unknown, use UNKNOWN.
+- CANCELLED is valid only when cancellation completion and final effect state are known. Otherwise use UNKNOWN.
+- TIMED_OUT states deadline expiry and must still report effect_state; timeout does not imply no effect.
+- UNKNOWN is mandatory whenever the final side-effect state or postcondition cannot be verified.
 
 ## 8. Errors and uncertainty
-UNKNOWN outcome distinct؛ retryable فقط hint؛ partial effects و rollback status باید explicit باشند.
-- Invalid, missing, stale or unverifiable data must not be coerced into success.
-- FAIL, BLOCKED, OPEN and NOT PROVEN remain distinct.
+
+Missing/stale evidence, contradictory postconditions or unknown effect state must not become SUCCEEDED. A retry hint cannot authorize replay; the operation owner must prove idempotency, current target state and a fresh deadline before any new attempt.
 
 ## 9. Security and privacy
 safe result serialization و redaction؛ no credentials/secret payload.
@@ -53,13 +73,24 @@ immutable result; operation correlation and idempotency scope explicit.
 - Lifecycle completion and resource cleanup must be observable where applicable.
 
 ## 12. Requirement and CAP traceability
-- Engineering Constitution §§8, 10, 12, 16, 25–29, 38–41 as applicable.
-- Cross-cutting gates: G-LIFECYCLE, G-PRIVACY, G-PROVENANCE and G-TRACE.
-- Primary CAP links: §§6, 8, 10, 24–27, 30, 40؛ CAP-OPS-001/CAP-INT-002؛ G-VERIFY/G-LIFECYCLE.
+
+- Engineering Constitution §§8, 10, 16, 25–29, 38–41.
+- PH-01 G-VERIFY, G-LIFECYCLE, G-PROVENANCE and G-TRACE where relevant.
+- CAP-OPS-001 covers lifecycle, cancellation, timeout and recovery.
+- CAP-INT-002 is relevant only when this result reports a visual interaction postcondition; it is not a generic result-contract CAP.
+- CTR-004 owns error classification; CTR-031 owns failure report; CTR-023 owns acceptance verdict.
 
 ## 13. Required tests
-success/failure/partial/cancel/timeout/unknown matrix، serialization، no silent success، idempotency و postcondition tests.
-Include schema, boundary, serialization, compatibility, negative-path, concurrency and fault-injection tests as applicable.
+
+1. Exhaustively test all seven statuses and all four effect states, including invalid combinations.
+2. Assert SUCCEEDED cannot exist without required verified postconditions.
+3. Assert REJECTED means no operation side effect began.
+4. Inject cancellation before, during and after a side effect; classify CANCELLED only when final effect state is known, otherwise UNKNOWN.
+5. Inject timeout with no effect, partial effect and unknown effect; preserve the exact effect state.
+6. Inject missing/stale/contradictory postcondition evidence; prohibit false success.
+7. Verify error_ref resolves to CTR-004 and does not duplicate raw exception data.
+8. Test idempotency/replay and concurrency at the operation owner boundary; retry_hint alone must never trigger execution.
+9. Verify UTC timestamps, monotonic elapsed duration and schema compatibility.
 
 ## 14. Acceptance evidence
 operation trace، before/after evidence، error record و exact commit/environment.
@@ -75,8 +106,8 @@ Evidence must identify exact schema version/hash, producer/consumer versions, co
 - Do not modify main or merge a PR without explicit repository-owner approval.
 
 ## 17. Benchmark comparison
-مقایسه با Result/Either patterns و FastAPI response contracts؛ قبولی: outcome unambiguous and verifiable.
-Compare contract rigor with Pydantic/FastAPI, persistence boundaries with SQLAlchemy and runtime telemetry with OpenTelemetry as relevant. This is not a ranking claim; pass requires deterministic and independently reproducible tests.
+
+Compare result semantics with typed Result/Either patterns and FastAPI response contracts. This is not a ranking claim; acceptance requires exhaustive status/effect-state tests and no false success.
 
 ## 18. Open decisions
 - Exact serialization, persistence consistency, runtime budgets and retention values remain subject to approved ADR/measurement where not fixed by normative sources.

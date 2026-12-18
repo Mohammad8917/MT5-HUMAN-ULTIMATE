@@ -16,7 +16,7 @@
 
 ## 3. Ownership and consumers
 - Exclusive owner: Configuration Validation.
-- Allowed consumers: file/env loaders، profile resolver و application composition..
+- Allowed consumers: file/env loaders، profile resolver و application composition.
 - Consumers receive only validated immutable configuration or the specific reference/diagnostic contract owned here.
 
 ## 4. Allowed dependencies

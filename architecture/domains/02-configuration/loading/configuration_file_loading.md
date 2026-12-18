@@ -16,7 +16,7 @@
 
 ## 3. Ownership and consumers
 - Exclusive owner: Configuration Loading.
-- Allowed consumers: bootstrap/configuration composition و validation؛ دامنه‌ها فقط snapshot معتبر را مصرف می‌کنند..
+- Allowed consumers: bootstrap/configuration composition و validation؛ دامنه‌ها فقط snapshot معتبر را مصرف می‌کنند.
 - Consumers receive validated immutable configuration only; they cannot access raw source loaders.
 
 ## 4. Allowed dependencies
@@ -28,9 +28,9 @@ path traversal، اجرای YAML/JSON، arbitrary file access، import کد از
 ## 6. Inputs and outputs
 ورودی: مسیرهای مصوب و محدودیت خواندن. خروجی: raw configuration document با source metadata یا typed load error.
 
-## 7. File-specific contract
+## 7. Owned contract boundary
 
-This file defines only its owned file-loading behavior. The canonical field inventory and field metadata are owned by CFG-010. ## 20. File-loading decision and acceptance contract
+File acquisition is limited to approved roots and registered parsers. This file owns file/path/parse behavior only; canonical field metadata belongs exclusively to CFG-010. Format, encoding, roots and numeric parser limits remain OPEN until approved.
 
 ## 8. Error and uncertainty behavior
 مسیرها canonicalize و محدود شوند؛ محتوای فایل untrusted است؛ خطاها نباید مسیرهای حساس را افشا کنند.

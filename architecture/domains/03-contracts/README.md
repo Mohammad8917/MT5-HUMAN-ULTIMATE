@@ -76,7 +76,7 @@ CTR-035 is this catalog and ownership boundary. It is not a second schema regist
 
 ## 5. Mandatory schema completeness
 
-Every public contract must include a field-level schema table. For each field, the table must define:
+Every public data contract that defines a serialized message, record, request, response, event, identifier, evidence reference, result, lifecycle signal or other typed value must include a field-level schema table. Policy and requirement-traceability specifications (including CTR-026 through CTR-030) are not serialized data contracts and must instead provide a complete requirement-to-source-to-owner-to-evidence traceability matrix; they are not exempt from structured, machine-reviewable acceptance criteria. For each data-contract field, the table must define:
 - canonical field name and stable field ID;
 - exact primitive/structured type and serialization representation;
 - required/optional status and nullability;

@@ -28,10 +28,9 @@ exception swallow، error string مبهم، افشای secret/path، جمع‌آ
 ## 6. Inputs and outputs
 ورودی: parse/validation failures. خروجی: deterministic error collection با code، field path و remediation hint امن.
 
-## 7. Contracts and invariants
-error code پایدار، severity، source ID، field path، expected/actual type (redacted) و recoverability.
-- Schema and contract changes require versioning, compatibility analysis and review.
-- No implicit default or fallback may weaken mandatory safety controls.
+## 7. Owned contract and invariants
+
+## 20. Typed error model and acceptance contract
 
 ## 8. Error and uncertainty behavior
 redaction پیش‌فرض؛ عدم نمایش مقدار حساس یا مسیرهای private؛ log injection prevention.
@@ -53,18 +52,53 @@ aggregation deterministic و thread-safe؛ diagnostics immutable پس از تو�
 - Cleanup is deterministic, idempotent and observable; no unbounded watcher/task/retry loop.
 - Reload behavior is disabled unless an approved atomic snapshot policy explicitly enables it.
 
-## 12. Requirement and CAP traceability
-- Engineering Constitution §§3–10, 16, 22–27, 37–40 as applicable.
-- Cross-cutting gates: G-SAFE, G-PRIVACY, G-LIFECYCLE and G-TRACE.
-- Primary CAPs: CAP-QUAL-001 and CAP-OPS-001; secret/security controls additionally support applicable safety CAPs.
+## 12. Normative traceability and CAP mapping
 
-## 13. Required tests
-sanitized validation report، schema/tool versions، test report و source hash.
-Also test malformed values, boundaries, deterministic output, immutability and failure redaction where relevant. Skipped/xfail/disabled tests do not pass a gate.
+- Engineering Constitution §27 defines the product configuration boundary; §4 defines Python compatibility policy.
+- PH-01 §2 gates: G-SAFE, G-LIFECYCLE, G-PRIVACY and G-TRACE as applicable.
+- CAP-OPS-001 covers actual resource lifecycle, cancellation, timeout and cleanup.
+- CAP-QUAL-001 covers reproducible CI, security/quality checks and enforced architecture boundaries.
+- CAP-VAL-001 covers independent, commit-bound acceptance.
+- PH-01 contains no dedicated Configuration CAP. CAP-INT-001/002 are interaction capabilities and are not direct configuration acceptance CAPs.
 
-## 14. Acceptance evidence
-مقایسه با Pydantic validation errors و FastAPI error contracts؛ قبولی: errors typed، actionable و بدون data leakage.
-Evidence must bind to exact commit, build, schema/profile version, environment, source hash, procedure, expected/actual result, artifact hash and verifier.
+## 13. Required security/validation tests
+
+## 20. Typed error model and acceptance contract
+
+Every configuration failure must be represented by a stable typed error record, not an unstructured string. The canonical cross-domain error envelope is owned by 03-contracts; CFG-009 owns configuration-specific classification and safe presentation.
+
+**Required error fields**
+- stable error code and classification stage (source, path, decoding, parsing, precedence, schema, semantic validation, profile, secret resolution, resource limit or lifecycle);
+- severity and recoverability;
+- stable field ID when known, safe field path and source ID;
+- expected type/constraint in non-sensitive form;
+- remediation guidance that does not disclose secrets or private filesystem details;
+- correlation ID and schema/profile version;
+- redaction classification and originating cause category.
+
+Raw input values, secret values, complete environment dumps, credential-bearing paths and arbitrary exception repr/tracebacks MUST NOT cross the diagnostic boundary. Preserve the underlying exception only in a protected internal diagnostic channel if the approved observability policy permits it.
+
+**Aggregation behavior**
+- Validation order and error ordering must be deterministic for identical inputs.
+- Collect independent field errors only within an approved maximum error count; that numeric ceiling remains OPEN until workload/resource testing.
+- If the error ceiling is reached, emit an explicit truncation marker and fail; never silently drop remaining errors.
+- Infrastructure failure, cancellation and timeout are not reclassified as ordinary validation errors.
+- No error is converted into a default or successful configuration result.
+
+**Required acceptance assertions**
+1. Each failure stage emits the expected stable code/classification and safe field/source identity.
+2. Secret canaries and private-path canaries are absent from every public diagnostic surface.
+3. Identical inputs produce identical ordered diagnostics.
+4. Error aggregation at limit and limit+1 is bounded and explicitly reports truncation.
+5. Cancellation and timeout remain distinguishable from invalid user input.
+6. UI/CLI presentation preserves severity and remediation without changing the underlying error state.
+7. No malformed diagnostic input causes log injection or unbounded output.
+
+**Open decisions:** final error-code namespace and maximum aggregated error count must be aligned with the canonical 03-contracts error envelope and approved by ADR.
+
+## 14. Objective acceptance evidence
+
+Acceptance requires every assertion in §13, an approved decision for all OPEN items, conformance with the canonical 03-contracts envelope, test artifacts bound to the exact commit/schema version, and independent validation under CAP-VAL-001. A benchmark reference or prose-only claim is insufficient. Until all mandatory evidence is present, Acceptance = NOT PROVEN and Release = BLOCKED.
 
 ## 15. Release gates
 - Invalid, ambiguous or unauthorized configuration must not become silently usable.
@@ -77,9 +111,9 @@ Evidence must bind to exact commit, build, schema/profile version, environment, 
 - New source types, secret providers or reload mechanisms require security review and ADR.
 - Do not modify main or merge a PR without explicit repository-owner approval.
 
-## 17. Benchmark comparison
-undefined
-This is a domain-specific comparison baseline, not a ranking claim. Pass requires deterministic, typed, auditable, secure behavior and independent review.
+## 17. Benchmark comparison (non-ranking)
+
+Compare only the relevant practices with Pydantic's typed validation/error behavior, Django's deployment/security configuration boundaries and established secret-management principles. This is a domain-specific review rubric, not an equivalence or ranking claim. Acceptance is determined only by §13 and independent evidence.
 
 ## 18. Open decisions
 - Approve authoritative Python minimum/supported-version policy.
@@ -91,3 +125,12 @@ This is a domain-specific comparison baseline, not a ranking claim. Pass require
 **Implementation:** NOT IMPLEMENTED.  
 **Acceptance:** NOT PROVEN.  
 **Release:** BLOCKED until all applicable mandatory gates PASS.
+
+
+## 20. Review status
+
+**Specification:** Contract and failure behavior clarified; provider/namespace decisions remain OPEN.  
+**Implementation:** NOT IMPLEMENTED.  
+**Acceptance:** NOT PROVEN.  
+**Release:** BLOCKED.  
+**Supersession:** This section supersedes earlier generic policy and acceptance wording in this file.

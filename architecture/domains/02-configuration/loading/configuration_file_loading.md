@@ -43,7 +43,6 @@ File acquisition is limited to approved roots and registered parsers. This file 
 - Apply least privilege, path restrictions, allowlists, bounded parsing and data minimization.
 
 ## 10. State ownership and concurrency
-§§3, 5–9, 25–26, 39–40؛ G-PRIVACY؛ G-LIFECYCLE
 - Published configuration is immutable and generation-bound.
 - Concurrent readers use a stable snapshot; updates are atomic and cannot mutate a snapshot already in use.
 

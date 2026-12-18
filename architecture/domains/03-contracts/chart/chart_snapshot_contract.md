@@ -9,7 +9,8 @@
 **Contract stability:** Public contract; schema versioning and compatibility policy are mandatory.
 
 ## 1. Single responsibility
-انتقال snapshot قابل اتکای هویت چارت، نماد، timeframe، viewport، geometry و generation به مصرف‌کنندگان.
+
+تعریف snapshot تغییرناپذیر و evidence-bound از هویت چارت و viewport قابل مشاهده، شامل coordinate frame، geometry، generation و freshness.
 
 ## 2. Non-responsibilities
 تفسیر بازار، تبدیل مختصات در UI adapter یا نگهداری drawing lifecycle.
@@ -29,15 +30,26 @@ stable identifiers، time/price primitives، evidence references و typed result
 ورودی: verified chart observation. خروجی: ChartSnapshot با identity، geometry و freshness metadata.
 
 ## 7. Contract schema and invariants
-chart_id، terminal/window identity refs، symbol، timeframe، viewport bounds، pixel geometry, scale, coordinate-space version, generation, observed_at و evidence_id.
-- Required/optional fields, units, coordinate/time semantics, nullability and enum evolution must be explicit in the eventual schema.
-- Unknown fields and unknown enum values follow a documented forward-compatibility policy; they must never be silently interpreted as a permissive default.
-- No contract grants execution authority.
+
+Required members:
+- `chart_id`: stable chart identity.
+- `terminal_identity_ref` and `window_identity_ref`: verified target identity references; never raw HWND/PID as public authority.
+- `symbol` and `timeframe`: exact visible chart labels with verification state; ambiguity is UNKNOWN.
+- `viewport`: visible time/price bounds only; no claim about candles or data outside the captured viewport.
+- `chart_area_rect`: rectangle in a named coordinate frame.
+- `coordinate_space_id` and `coordinate_space_version`: exact origin, axis direction and unit semantics.
+- `pixel_geometry`: width/height in physical or logical pixels, with explicit DPI scale and conversion version.
+- `price_scale` and `time_scale`: explicit visible-axis mapping metadata; unsupported/ambiguous scale is UNKNOWN.
+- `generation`: monotonic chart/viewport generation for this target identity.
+- `observed_at`: timezone-aware UTC instant.
+- `evidence_ref`: CTR-009 source frame/reference.
+- `freshness_policy_ref`: policy defining expiry and invalidation.
+
+Any zoom, scroll, resize, DPI change, chart switch, symbol/timeframe change or target-window identity change invalidates prior coordinate mappings and increments/replaces generation. Snapshot is immutable; consumers cannot patch geometry. No external market data, hidden chart data or off-viewport values are implied.
 
 ## 8. Errors and uncertainty
-unknown/ambiguous identity، stale geometry، invalid bounds یا conflicting observation باید snapshot را invalid/unknown کند.
-- Invalid, missing, stale or conflicting data returns typed contract failure or explicit UNKNOWN/ABSTAIN state.
-- FAIL, BLOCKED, OPEN and NOT PROVEN remain distinct acceptance states.
+
+Unknown symbol/timeframe, ambiguous target identity, stale generation, unsupported coordinate transform, invalid axis scale or contradictory evidence makes the snapshot UNKNOWN/invalid. No coordinate action may use an expired or mismatched snapshot.
 
 ## 9. Security and privacy
 از account details و private terminal data اجتناب؛ raw screenshot فقط با Evidence Reference.
@@ -55,11 +67,23 @@ immutable snapshot؛ هر zoom/scroll/resize/DPI/symbol/timeframe change generat
 - Additive changes require compatibility tests for old/new producers and consumers.
 
 ## 12. Requirement and CAP traceability
-§§10, 16, 17, 25, 31, 33, 40–41؛ CAP-CHART-001/002؛ G-IDENTITY/G-FRESHNESS/G-PROVENANCE
+
+- Engineering Constitution §§10, 16, 17, 25, 31, 33, 40–41.
+- PH-01 G-IDENTITY, G-FRESHNESS, G-PROVENANCE and G-TRACE.
+- CAP-CHART-001/002 directly cover chart identity, viewport and coordinate mapping; CAP-OPS-001 covers capture/resource lifecycle.
+- The snapshot contract contains only visible UI-derived state; it does not assert hidden history or external market data.
 
 ## 13. Required tests
-schema/serialization، geometry bounds، generation invalidation، stale snapshot، symbol/timeframe mismatch و real target adapter conformance.
-Include producer/consumer contract tests, serialization round-trip, malformed payloads, boundary values, compatibility matrix, fuzz/property tests where applicable and negative authorization tests.
+
+1. Validate terminal/window identity references against fresh target evidence.
+2. Reject unknown/ambiguous symbol and timeframe; no guessed fallback.
+3. Validate viewport bounds and coordinate rectangle against the source frame dimensions.
+4. Test origin, axis direction, unit and DPI conversion; mismatched coordinate_space_version must reject mapping.
+5. Change zoom, scroll, resize, DPI, symbol, timeframe and window identity; prove previous generation/mapping is invalidated.
+6. Reject stale evidence and contradictory geometry.
+7. Prove no data outside visible viewport is represented as observed.
+8. Test serialization, schema version compatibility and exact frame-hash provenance.
+9. Run target-level Windows/MT5 capture conformance; mocks alone do not prove UI geometry.
 
 ## 14. Acceptance evidence
 snapshot fixtures با frame hash، terminal build، geometry metadata و exact commit.
@@ -77,8 +101,8 @@ Evidence must identify exact schema version/hash, producer and consumer versions
 - Do not modify main or merge a PR without explicit repository-owner approval.
 
 ## 17. Benchmark comparison
-مقایسه با typed API models در FastAPI/Pydantic؛ قبولی: geometry versioned و stale-safe.
-Compare schema quality and validation discipline with Pydantic/FastAPI and lifecycle/observability practices with relevant reference projects. This is not a ranking claim; pass requires deterministic schema, compatibility and independently reproducible tests.
+
+Compare typed snapshot validation with Pydantic and chart/coordinate evidence handling with the relevant platform/vision standards. This is not a ranking claim; acceptance requires target evidence, coordinate-frame tests and freshness invalidation.
 
 ## 18. Open decisions
 - Exact serialization format, schema registry/version policy and compatibility window require approval if not fixed by normative sources.

@@ -34,7 +34,7 @@ Shared state is immutable or synchronized. Task result publication and cancellat
 Start only after dependencies are ready; stop admission before shutdown; cancel/drain according to deadline; join/await workers; release executor resources; report incomplete tasks. Repeated start/stop is deterministic.
 
 ## Traceability
-Constitution §§5–10, 8, 22–24, 26–30, 40. Supporting CAPs: CAP-OPS-001, CAP-QUAL-001, CAP-VAL-001 and CAP-OBS-002 where capture workers are involved.
+Constitution §§5–10, 22–24, 26–30, 40. Supporting CAPs: CAP-OPS-001, CAP-QUAL-001, CAP-VAL-001 and CAP-OBS-002 where capture workers are involved.
 
 ## Tests
 Task state transitions; bounded admission; queue saturation; exception observation; cancellation; worker crash; thread affinity; shutdown while busy; repeated start/stop; no orphan task/thread; concurrent result publication; free-threaded evaluation separate from support.

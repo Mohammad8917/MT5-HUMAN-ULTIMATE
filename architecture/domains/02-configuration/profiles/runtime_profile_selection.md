@@ -28,10 +28,9 @@ debug backdoor، safety disable flag، profile auto-detection مبهم و test-o
 ## 6. Inputs and outputs
 ورودی: explicit deployment profile و environment constraints. خروجی: immutable runtime policy snapshot.
 
-## 7. Configuration and data contracts
-هر profile دارای purpose، allowed features، logging/privacy rules، resource limits و prohibited overrides است.
-- Every field must define type, required/optional status, default, bounds, source precedence, mutability and sensitivity classification.
-- Unknown or conflicting values must follow explicit policy; never silently coerce invalid input.
+## 7. Owned policy contract
+
+## 20. Runtime profile registry and acceptance contract
 
 ## 8. Error and uncertainty behavior
 تمام profileها SAFE-001..SAFE-007 را حفظ می‌کنند؛ automated_order_execution=false و human_confirmation_required=true در همه حالات.
@@ -53,18 +52,45 @@ profile در startup تثبیت می‌شود؛ تغییر نیازمند restar
 - Startup failure is fail-closed; shutdown releases file handles, watchers and subscriptions deterministically.
 - Runtime reload is prohibited unless a separate approved policy defines atomic publication, rollback and consumer consistency.
 
-## 12. Requirement and CAP traceability
-- Engineering Constitution §§3–10, 16, 22–27, 37–40 as applicable.
-- Cross-cutting gates: G-SAFE, G-PRIVACY, G-LIFECYCLE, G-TRACE.
-- CAP links: CAP-QUAL-001 and CAP-OPS-001; safety-relevant profile rules also link CAP-INT-001/CAP-INT-002.
+## 12. Normative traceability and CAP mapping
 
-## 13. Required tests
-profile ID، config hash، environment identity و CI matrix artifacts.
-Also require malformed input, boundary values, deterministic resolution, immutable snapshot and error-redaction tests where applicable. No test may weaken safety policy.
+- Engineering Constitution §4 (Python compatibility) and §27 (configuration schema, immutable runtime config, reload and operational lifecycle).
+- PH-01 §2 gates: G-SAFE, G-LIFECYCLE, G-PRIVACY and G-TRACE as applicable.
+- CAP-OPS-001: resource lifecycle, cancellation, timeout, recovery and cleanup.
+- CAP-QUAL-001: reproducible compatibility/CI and enforced architecture gates.
+- CAP-VAL-001: independent, commit-bound acceptance evidence.
+- PH-01 defines no dedicated Configuration CAP. CAP-INT-001/002 are interaction capabilities, not direct configuration acceptance CAPs.
 
-## 14. Acceptance evidence
-مقایسه با Django settings environments و secure deployment profiles؛ قبولی: هیچ profile مجاز به تضعیف safety نیست.
-Evidence must bind to exact commit, build, schema/profile version, environment, source hash, test procedure, expected/actual result, artifact hash and verifier.
+## 13. Required profile/lifecycle acceptance tests
+
+## 20. Runtime profile registry and acceptance contract
+
+Runtime profiles describe deployment/test posture; they are distinct from platform profiles in CFG-005. Names such as development, test and production are illustrative until the owner approves a canonical registry.
+
+**Binding behavior**
+- A runtime profile must be selected through one explicit, registered input. There is no implicit detection from username, working directory, debug state or arbitrary environment variables.
+- Missing, unknown or conflicting profile selection fails closed; the loader must not silently choose development or production.
+- Every profile inherits the same non-negotiable safety invariants: automated order execution remains false, human confirmation remains required, and prohibited order actions remain denied.
+- Profiles may tighten diagnostics, access or resource limits; no profile may weaken authorization, privacy, safety, evidence freshness or validation requirements.
+- Test fixtures and test-only adapters must be impossible to activate accidentally in a production runtime.
+- Profile definitions are immutable and versioned for the lifetime of a runtime session. A profile change requires controlled shutdown/restart unless CFG-007 has an approved, compatible transition.
+
+**Registry requirements**
+Each profile entry must define stable ID, purpose, permitted capabilities, prohibited capabilities, data/logging policy, resource budget, source policy, environment constraints, compatibility version, owner and test evidence. Any omitted mandatory field keeps that profile NOT APPROVED.
+
+**Required acceptance assertions**
+1. Unknown, absent or conflicting profile identifiers are rejected.
+2. No profile can enable an order action, disable human confirmation or bypass G-SAFE.
+3. Production cannot load test-only fixtures, credentials or adapters.
+4. Profile changes cannot mutate an already-published runtime snapshot.
+5. Every supported profile is tested against every supported platform combination it claims.
+6. Diagnostics report profile ID/version but never expose secrets or protected user data.
+
+**Open decisions:** canonical profile names, allowed feature matrix, deployment-specific budgets and the policy for selecting profiles in local/CI/installed environments.
+
+## 14. Objective acceptance evidence
+
+Acceptance requires the exact assertions in §13, a reviewed decision for every OPEN item, target/runtime compatibility evidence where applicable, and independent validation under CAP-VAL-001. A benchmark reference or prose-only claim is insufficient. Until all mandatory evidence is present, Acceptance = NOT PROVEN and Release = BLOCKED.
 
 ## 15. Release gates
 - Invalid or ambiguous mandatory configuration must never silently become a usable default.
@@ -77,9 +103,9 @@ Evidence must bind to exact commit, build, schema/profile version, environment, 
 - New source types or secret providers require dependency/security review and ADR.
 - Do not modify main or merge a PR without explicit repository-owner approval.
 
-## 17. Benchmark comparison
-undefined
-Use Pydantic Settings, Django configuration and secure platform configuration as domain references; this is not a ranking claim. Pass requires deterministic, typed, auditable and secure behavior.
+## 17. Benchmark comparison (non-ranking)
+
+Compare the relevant practices with CPython's platform/version support discipline, Django's deployment configuration boundaries and Pydantic's typed immutable settings patterns. This is a domain-specific review rubric, not an equivalence or ranking claim. Acceptance is determined only by §13 and independent evidence.
 
 ## 18. Open decisions
 - Approve authoritative Python minimum/supported-version policy.
@@ -91,3 +117,12 @@ Use Pydantic Settings, Django configuration and secure platform configuration as
 **Implementation:** NOT IMPLEMENTED.  
 **Acceptance:** NOT PROVEN.  
 **Release:** BLOCKED until all applicable mandatory gates PASS.
+
+
+## 20. Review status
+
+**Specification:** Policy boundaries clarified; target-specific compatibility and unresolved decisions remain OPEN.  
+**Implementation:** NOT IMPLEMENTED.  
+**Acceptance:** NOT PROVEN.  
+**Release:** BLOCKED.  
+**Supersession:** This section supersedes earlier generic policy and acceptance wording in this file.

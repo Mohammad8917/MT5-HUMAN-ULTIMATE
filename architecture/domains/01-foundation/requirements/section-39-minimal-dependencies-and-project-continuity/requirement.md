@@ -6,7 +6,7 @@
 **Owner:** Foundation Requirements Traceability  
 **Review:** Initial draft; independent review required  
 **Normative sources:** Engineering Constitution 2026; PH-01 Capability Acceptance Matrix; Advanced Market Structure and MTF Acceptance Standard.  
-**Python version decision:** OPEN pending a single approved ADR reconciling Constitution §§4 and 19 with requested minimum Python 3.13 and stable-future-version support.
+**Python policy decision:** RESOLVED by approved ADR-PLAT-001 in `04-platform`: minimum supported Python is 3.13; Python 3.12 is unsupported; later stable minor releases remain evaluation-only until the full mandatory compatibility matrix passes. Runtime compatibility remains NOT PROVEN until exact version/platform/dependency evidence is accepted.
 
 ## 1. Single responsibility
 نگاشت §39 به dependency evaluation، lock, ownership، maintenance risk و project continuity.
@@ -65,7 +65,7 @@ SBOM، lock hash، review و CI evidence.
 Tests assert observable behavior and invariants. Silently skipped, xfailed, disabled or filtered tests fail the gate. Mocks do not prove OS/MT5 runtime behavior.
 
 ## 15. Acceptance evidence
-Python baseline conflict remains OPEN pending ADR; do not encode contradictory requires-python.
+Python minimum-version policy is resolved by ADR-PLAT-001. The exact supported minor/patch, OS, architecture and dependency matrix, including corresponding `requires-python` upper bound and CI evidence, remains OPEN/NOT PROVEN until validated; do not advertise unvalidated versions as supported.
 Every evidence item identifies requirement/CAP, exact commit, build, configuration, dependency lock, environment, fixture/source identity, procedure, expected/actual result, artifact hash, timestamp and verifier.
 
 ## 16. Release gates
@@ -83,7 +83,7 @@ Every evidence item identifies requirement/CAP, exact commit, build, configurati
 This is a domain-specific comparison baseline, not a claim of ranking or equivalence. Acceptance requires measurable controls, reproducible tests and independent review.
 
 ## 19. Open decisions
-- Resolve the Python minimum/supported-version conflict through one approved ADR and CI matrix.
+- The Python minimum-version policy conflict is resolved by ADR-PLAT-001. The exact supported minor/patch, OS, architecture and dependency matrix, plus its CI and runtime evidence, remain OPEN/NOT PROVEN until validated.
 - Approve exact tool versions, numeric quality thresholds and retention values where normative sources leave them OPEN.
 
 ## 20. Status

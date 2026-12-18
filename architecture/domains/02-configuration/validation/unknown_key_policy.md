@@ -30,7 +30,7 @@ silently ignore، arbitrary extension، typo-as-valid، case ambiguity و unknow
 
 ## 7. Owned contract and invariants
 
-## 20. Unknown-key decision and acceptance contract
+### Unknown-key decision and acceptance contract
 
 ## 8. Error and uncertainty behavior
 کلید ناشناخته نباید policy امنیتی را override کند؛ diagnostics مقادیر حساس را نمایش ندهد.
@@ -63,7 +63,7 @@ validation deterministic و pure؛ بدون state mutation.
 
 ## 13. Required security/validation tests
 
-## 20. Unknown-key decision and acceptance contract
+### Unknown-key decision and acceptance contract
 
 **Default policy: reject unknown application configuration keys.** This is a fail-closed validation rule, not a configurable permissive mode.
 
@@ -117,7 +117,7 @@ Compare only the relevant practices with Pydantic's typed validation/error behav
 **Release:** BLOCKED until all applicable mandatory gates PASS.
 
 
-## 20. Review status
+### Review status
 
 **Specification:** Contract and failure behavior clarified; provider/namespace decisions remain OPEN.  
 **Implementation:** NOT IMPLEMENTED.  

@@ -356,7 +356,7 @@ The contract IDs above are the intended traceability links. If a contract does n
 ### CAP-DRAW-001 — System-owned drawing lifecycle
 
 **Owner:** `feature/drawing`  
-**Consumers:** Chart Engine, MT5 Interaction, Data Storage  
+**Consumers:** Analysis Tools (verified tool metadata), Chart Engine, MT5 Interaction, Data Storage  
 **Criticality:** P1.
 
 **Acceptance assertions**
@@ -673,7 +673,7 @@ The contract IDs above are the intended traceability links. If a contract does n
 
 **Owner:** `feature/drawing`  
 **Consumers:** `feature/mt5-interaction`, `feature/validation`  
-**Required provider:** `feature/chart-engine` through CT-CHART-002.  
+**Required providers:** `feature/intelligence` for accepted analysis proposals; `feature/analysis-tools` for verified native-tool catalog/parameters/suitability; `feature/chart-engine` for current geometry through CT-CHART-002.  
 **Criticality:** P1; mandatory for final Level 4 acceptance.
 
 **Acceptance assertions**

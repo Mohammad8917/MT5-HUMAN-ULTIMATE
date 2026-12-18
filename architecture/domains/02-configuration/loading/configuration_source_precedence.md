@@ -6,7 +6,7 @@
 **Owner:** Configuration Loading  
 **Consumers:** bootstrap و configuration audit/reporting.  
 **Normative sources:** Engineering Constitution 2026; PH-01 CAP Matrix; approved ADRs.  
-**Python policy:** minimum-version and future stable-version matrix remain OPEN until one authoritative ADR and CI matrix are approved.
+**Python policy:** ADR-PLAT-001 (04-platform, commit `c0cb2001889d8e28347b13fa36e17b25ba6b7a90`) records the product minimum as Python 3.13; Python 3.12 is not supported. Later stable minor releases remain evaluation-only until the full compatibility matrix passes. Constitution §§4 and 19 and CI/configuration metadata still require cross-domain harmonization; runtime compatibility is NOT PROVEN.
 
 ## 1. Single responsibility
 تعریف ترتیب قطعی و مستند منابع config، merge semantics، conflict detection و traceability مقدار نهایی تا منبع اصلی.
@@ -106,7 +106,7 @@ Acceptance is based on the exact assertions in §13, a reviewed ADR for every un
 Compare the relevant practices with Pydantic Settings (typed source parsing), Django (configuration lifecycle) and secure platform configuration patterns. This is a domain-specific review rubric, not a claim of equivalence or ranking. Acceptance is determined only by §13 and independent evidence.
 
 ## 18. Open decisions
-- Approve authoritative Python minimum/supported-version policy.
+- Harmonize Constitution §§4 and 19 with ADR-PLAT-001 in the owning documentation scope; align project metadata/lock constraints and CI matrices; attach full compatibility evidence before claiming any later stable Python minor.
 - Approve config file format, schema versioning, exact path policy, reload policy and numeric resource bounds where not already normative.
 - Android remains architecture-reserved and disabled until a separately approved phase.
 

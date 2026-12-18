@@ -8,7 +8,8 @@
 **Normative sources:** Engineering Constitution 2026; PH-01 CAP Matrix; approved ADRs.
 
 ## 1. Single responsibility
-تعریف وضعیت رسمی پذیرش capability و assertion با تفکیک verdict از lifecycle progress.
+
+تعریف verdict رسمی برای یک requirement/assertion/CAP در یک scope و commit مشخص؛ مستقل از operation outcome و progress.
 
 ## 2. Explicit exclusions
 تبدیل درصد پیشرفت به PASS یا تأیید مستقل به‌جای validation owner.
@@ -28,14 +29,29 @@ statusهای غیرمجاز، aggregate percentage override، PASS بدون evid
 ورودی: executed acceptance assertions و evidence records. خروجی: immutable AcceptanceVerdict.
 
 ## 7. Contract schema and invariants
-verdict enum PASS/FAIL/BLOCKED/OPEN/NOT PROVEN/NOT APPLICABLE/DEFERRED؛ scope، commit، CAP IDs، evidence refs، verifier و timestamp.
-- Field types, units, bounds, nullability, version and serialization semantics must be explicit.
-- Contracts are immutable value boundaries; state mutation remains in the owning domain.
+
+CTR-023 is an acceptance decision, not a runtime OperationResult. One verdict is bound to one declared scope, exact commit and evidence set.
+
+**Verdict enum:** PASS, FAIL, BLOCKED, OPEN, NOT_PROVEN, NOT_APPLICABLE.
+
+Required fields:
+- `verdict_id`: stable identity for this evaluation.
+- `scope_type` and `scope_id`: exact requirement, assertion, contract, CAP or release scope.
+- `verdict`: one value from the enum above.
+- `source_revision`: exact normative source/requirement version.
+- `target_commit`: exact commit under evaluation; no floating branch-name-only verdict.
+- `schema/contract_versions`: exact versions evaluated.
+- `evidence_refs`: one or more immutable references; PASS requires all mandatory evidence.
+- `verifier_identity` and `verified_at`: independent reviewer identity reference and timezone-aware UTC instant.
+- `rationale`: bounded explanation and explicit unresolved items.
+
+NOT_APPLICABLE requires an explicit scope exclusion, rationale and authorized owner approval. It cannot waive a mandatory safety or Level 4 CAP. DEFERRED is a planning disposition, not an acceptance verdict, and must not be encoded as PASS or N/A.
+
+Aggregation is gate-aware: any mandatory FAIL/BLOCKED/OPEN/NOT_PROVEN prevents the parent scope from PASS. Percentages, averages, branch-ahead counts or unrelated green CI cannot override a mandatory gate.
 
 ## 8. Errors and uncertainty
-missing evidence=NOT PROVEN؛ unavailable prerequisite=BLOCKED؛ incomplete criteria=OPEN؛ N/A requires explicit scope rationale and owner approval.
-- Invalid, missing, stale or unverifiable data must not be coerced into success.
-- FAIL, BLOCKED, OPEN and NOT PROVEN remain distinct.
+
+Missing evidence => NOT_PROVEN; unavailable prerequisite => BLOCKED; incomplete criteria/decision => OPEN; observed failed assertion => FAIL. PASS requires every applicable assertion and evidence item. N/A requires explicit approved scope rationale. DEFERRED belongs to roadmap state only.
 
 ## 9. Security and privacy
 evidence access control، immutable audit trail، no sensitive payload duplication.
@@ -53,13 +69,23 @@ verdict append-only per test run; concurrent verdict aggregation deterministic a
 - Lifecycle completion and resource cleanup must be observable where applicable.
 
 ## 12. Requirement and CAP traceability
+
 - Engineering Constitution §§8, 10, 12, 16, 25–29, 38–41 as applicable.
-- Cross-cutting gates: G-LIFECYCLE, G-PRIVACY, G-PROVENANCE and G-TRACE.
-- Primary CAP links: §§10, 12, 18, 21, 29, 40–41؛ CAP-VAL-001؛ G-TRACE.
+- PH-01 G-TRACE and all applicable cross-capability gates.
+- CAP-VAL-001 directly governs independent traceable acceptance; CAP-QUAL-001 supports reproducible CI/build evidence.
+- CTR-024 operation outcomes and CTR-031 failure reports may be evidence inputs but are not themselves acceptance verdicts.
 
 ## 13. Required tests
-state vocabulary, no percentage override, evidence completeness, stale commit mismatch, N/A approval و aggregation rules tests.
-Include schema, boundary, serialization, compatibility, negative-path, concurrency and fault-injection tests as applicable.
+
+1. Reject a verdict without exact scope, source revision and target commit.
+2. PASS fails if any mandatory assertion/evidence reference is missing, stale or mismatched to the target commit.
+3. FAIL/BLOCKED/OPEN/NOT_PROVEN remain distinct through aggregation.
+4. A mandatory child verdict other than PASS prevents parent PASS.
+5. N/A requires approved exclusion rationale and is rejected for mandatory safety/Level 4 CAPs.
+6. DEFERRED cannot be serialized as an acceptance verdict.
+7. Changing only a completion percentage or aggregate score cannot change a mandatory gate.
+8. Verify evidence reference integrity, verifier identity and UTC timestamp.
+9. Verdict records are append-only per evaluation; corrections create a superseding verdict with history.
 
 ## 14. Acceptance evidence
 signed/hashed verdict bundle، exact commit/build/environment، evidence references و independent verifier.
@@ -75,8 +101,8 @@ Evidence must identify exact schema version/hash, producer/consumer versions, co
 - Do not modify main or merge a PR without explicit repository-owner approval.
 
 ## 17. Benchmark comparison
-مقایسه با acceptance/evidence discipline در پروژه‌های بزرگ؛ قبولی: no false PASS and no averaging away blockers.
-Compare contract rigor with Pydantic/FastAPI, persistence boundaries with SQLAlchemy and runtime telemetry with OpenTelemetry as relevant. This is not a ranking claim; pass requires deterministic and independently reproducible tests.
+
+Compare acceptance evidence discipline with established engineering release-gate practice. This is a review rubric, not a ranking claim; acceptance requires exact-scope, commit-bound, independent evidence and gate-aware aggregation.
 
 ## 18. Open decisions
 - Exact serialization, persistence consistency, runtime budgets and retention values remain subject to approved ADR/measurement where not fixed by normative sources.

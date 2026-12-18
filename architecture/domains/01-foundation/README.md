@@ -22,7 +22,7 @@ Requirements and acceptance coverage must be linked to the three normative docum
 **Owner:** Foundation Architecture  
 **Review:** Initial draft; independent review required  
 **Normative sources:** Engineering Constitution 2026; PH-01 Capability Acceptance Matrix; Advanced Market Structure and MTF Acceptance Standard.  
-**Python version decision:** OPEN pending a single approved ADR reconciling Constitution §§4 and 19 with requested minimum Python 3.13 and stable-future-version support.
+**Python version decision:** APPROVED product policy in `04-platform` ADR-PLAT-001 (2026-12-18): minimum supported Python is 3.13; Python 3.12 is unsupported; each later stable minor is promoted only after its complete mandatory compatibility matrix passes. Runtime compatibility remains NOT PROVEN. Constitution §§4 and 19 remain inconsistent and must be harmonized by their owning documentation scope.
 
 ## 1. Single responsibility
 معرفی دامنه، مسئولیت‌های دقیق، فایل‌های تحت مالکیت، روابط مجاز، exclusions، وضعیت و راهنمای navigation؛ حفظ متن فعلی و تکمیل آن.
@@ -95,7 +95,6 @@ Every evidence item identifies requirement/CAP, exact commit, build, configurati
 - Do not modify main or merge a PR without explicit repository-owner approval.
 
 ## 18. Global benchmark comparison
-undefined
 This is a domain-specific comparison baseline, not a claim of ranking or equivalence. Acceptance requires measurable controls, reproducible tests and independent review.
 
 ## 19. Open decisions

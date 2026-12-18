@@ -16,7 +16,7 @@
 
 ## 3. Ownership and consumers
 - Exclusive owner: Configuration Validation.
-- Allowed consumers: configuration schema validator و migration tooling..
+- Allowed consumers: configuration schema validator و migration tooling.
 - Consumers receive only validated immutable configuration or the specific reference/diagnostic contract owned here.
 
 ## 4. Allowed dependencies
@@ -28,9 +28,9 @@ silently ignore، arbitrary extension، typo-as-valid، case ambiguity و unknow
 ## 6. Inputs and outputs
 ورودی: parsed keys و schema. خروجی: accepted/deprecated/rejected diagnostics با path و source.
 
-## 7. Owned contract and invariants
+## 7. Owned contract boundary
 
-### Unknown-key decision and acceptance contract
+This file owns unknown, deprecated and extension-key behavior. Unknown application keys are rejected by default; extensions require an explicitly registered owner and schema. CFG-010 remains the only canonical field registry.
 
 ## 8. Error and uncertainty behavior
 کلید ناشناخته نباید policy امنیتی را override کند؛ diagnostics مقادیر حساس را نمایش ندهد.

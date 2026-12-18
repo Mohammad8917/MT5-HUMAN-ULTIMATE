@@ -6,7 +6,7 @@
 **Owner:** Configuration Validation  
 **Consumers:** file/env loaders، profile resolver و application composition.  
 **Normative sources:** Engineering Constitution 2026; PH-01 CAP Matrix; approved ADRs.  
-**Python policy:** ADR-PLAT-001 (04-platform, commit `c0cb2001889d8e28347b13fa36e17b25ba6b7a90`) records the product minimum as Python 3.13; Python 3.12 is not supported. Later stable minor releases remain evaluation-only until the full compatibility matrix passes. Constitution §§4 and 19 and CI/configuration metadata still require cross-domain harmonization; runtime compatibility is NOT PROVEN.
+**Python policy:** ADR-PLAT-001 (04-platform) records the product minimum as Python 3.13; Python 3.12 is not supported. Later stable minor releases remain evaluation-only until the full compatibility matrix passes. Constitution §§4 and 19 have been harmonized with the ADR in `01-foundation`; configuration metadata/lock constraints and CI matrices still require alignment. Runtime compatibility is NOT PROVEN.
 
 ## 1. Single responsibility
 تعریف schema versioned و typed برای تنظیمات محصول، constraints، defaults، sensitivity، mutability و migration policy.
@@ -135,7 +135,7 @@ The following decisions are intentionally unresolved; no values may be invented 
 - Approved secret provider(s), caller authorization, retrieval timeout/expiry and rotation behavior (CFG-008).
 - Exact supported OS/runtime capability matrix (CFG-005/006).
 - Reload enablement, rollback/last-known-good behavior and consumer lease compatibility (CFG-007).
-- ADR-PLAT-001 records minimum Python 3.13; Python 3.12 is unsupported; later stable minors require full matrix evidence. Constitution §§4 and 19 harmonization, metadata/lock/CI alignment and runtime proof remain required.
+- ADR-PLAT-001 records minimum Python 3.13; Python 3.12 is unsupported; later stable minors require full matrix evidence. Constitution §§4 and 19 are harmonized in `01-foundation`; metadata/lock/CI alignment and runtime proof remain required.
 - Android remains future-reserved and disabled; it is not part of the current runtime support matrix.
 
 ## 19. Status
@@ -190,7 +190,7 @@ The normative sources prove that retention/deletion behavior must be configurabl
 
 - Secret values, credentials and tokens are never schema fields. An opaque secret reference is allowed only after CFG-008/provider authorization is approved.
 - Product safety invariants are not user-configurable fields and cannot be overridden by file, environment, profile, CLI, remote input or reload.
-- Python support policy is platform/build metadata, not a runtime product configuration field. ADR-PLAT-001 records Python >=3.13, but Constitution harmonization and CI/metadata evidence remain release blockers.
+- Python support policy is platform/build metadata, not a runtime product configuration field. ADR-PLAT-001 records Python >=3.13 and Constitution harmonization is complete; CI/metadata alignment and runtime compatibility evidence remain release blockers.
 - No current normative source authorizes a general plugin/extension registry or arbitrary dynamic configuration keys.
 
 ### 22.3 Cross-domain source defects observed (not silently repaired here)

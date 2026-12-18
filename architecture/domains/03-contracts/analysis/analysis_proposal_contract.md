@@ -17,7 +17,7 @@
 
 ## 3. Ownership and consumers
 - Exclusive owner: Contracts — Analysis.
-- Allowed consumers: Market Structure، Intelligence، Drawing proposal consumer، Application و Validation..
+- Allowed consumers: Market Structure، Intelligence، Drawing proposal consumer، Application و Validation.
 - Producers may create values only through the approved schema; consumers must not depend on private implementation details.
 
 ## 4. Allowed dependencies

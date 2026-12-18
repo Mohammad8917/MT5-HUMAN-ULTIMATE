@@ -43,13 +43,13 @@ publish اتمیک؛ readers pin به generation؛ concurrent reload serialize �
 - Never place secret material in source control, configuration snapshots, logs or test artifacts.
 
 ## 10. State ownership and concurrency
-- Published configuration and diagnostics are immutable snapshots.
-- Define synchronization, cancellation, timeout and shutdown semantics wherever applicable.
+
+CFG-007 owns the generation counter, atomic publication boundary and reader-lease semantics. A candidate is immutable after validation begins. Publication is one atomic swap; readers pin exactly one generation for the lifetime of their declared operation. Concurrent candidates are serialized or rejected under one deterministic policy; last-writer-wins and mixed-generation reads are forbidden. Generation and lease state must be bounded by an approved resource budget.
 
 ## 11. Lifecycle and resources
-- Configuration validation precedes dependent component startup.
-- Cleanup is deterministic, idempotent and observable; no unbounded watcher/task/retry loop.
-- Reload behavior is disabled unless an approved atomic snapshot policy explicitly enables it.
+
+A newly published generation does not immediately destroy the prior generation. Retirement waits for all valid reader leases to close, then releases generation-owned references and resources deterministically. Lease expiry, forced shutdown, maximum retained generations and rollback behavior remain OPEN until an ADR defines measurable bounds. With reload disabled, no watcher, polling task or reload queue may be created.
+
 
 ## 12. Normative traceability and CAP mapping
 

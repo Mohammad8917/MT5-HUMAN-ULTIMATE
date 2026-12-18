@@ -43,7 +43,6 @@ profile immutable و در طول session versioned؛ تعویض platform نیا�
 - Apply least privilege, path restrictions, allowlists, bounded parsing and data minimization.
 
 ## 10. State ownership and concurrency
-§§4, 9, 16, 22, 27, 37–40؛ CAP-QUAL-001؛ G-IDENTITY
 - Published configuration is immutable and generation-bound.
 - Concurrent readers use a stable snapshot; updates are atomic and cannot mutate a snapshot already in use.
 

@@ -17,7 +17,7 @@
 
 ## 3. Ownership and consumers
 - Exclusive owner: Contracts — Events.
-- Allowed consumers: Application، event adapterها، Observability و Validation..
+- Allowed consumers: Application، event adapterها، Observability و Validation.
 - Consumers use only this contract; no consumer may depend on owner internals.
 
 ## 4. Allowed dependencies

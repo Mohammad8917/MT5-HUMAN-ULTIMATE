@@ -8,7 +8,8 @@
 **Normative sources:** Engineering Constitution 2026; PH-01 CAP Matrix; approved ADRs.
 
 ## 1. Single responsibility
-تعریف مشاهده استخراج‌شده از فریم بصری با region، coordinate space، engine provenance، confidence semantics و uncertainty.
+
+تعریف یک observation ساختاریافته و evidence-bound از محتوای بصری، با region/coordinate frame، engine provenance، quality و uncertainty؛ بدون OCR/vision execution.
 
 ## 2. Explicit exclusions
 گرفتن screenshot، اجرای OCR/vision یا استنتاج بازار.
@@ -28,14 +29,23 @@ EvidenceReference، ProvenanceReference، ChartSnapshot، stable IDs و time pri
 ورودی: source evidence و observation payload. خروجی: VisualObservation typed و provenance-linked.
 
 ## 7. Contract schema and invariants
-observation_id، evidence_id، region، coordinate convention، observed_at، engine/model/version، preprocessing lineage، value/type، confidence semantics و uncertainty.
-- Field types, units, bounds, nullability, version and serialization semantics must be explicit.
-- Contracts are immutable value boundaries; state mutation remains in the owning domain.
+
+Required members:
+- `observation_id`: stable typed identity.
+- `evidence_ref`: CTR-009 reference to the exact source frame/artifact.
+- `region`: bounding rectangle/polygon in an explicitly named coordinate space and version; bounds must be inside source dimensions.
+- `observation_type` and `value`: registered typed observation; no arbitrary executable object.
+- `observed_at`: timezone-aware UTC instant.
+- `engine_id`, `engine_version` and `preprocessing_provenance_ref`: exact processing lineage.
+- `quality_state`: VALID, LOW_QUALITY, OCCLUDED, OUT_OF_BOUNDS, CONFLICTING or UNKNOWN.
+- `confidence_value` and `confidence_scale`: required together if a numeric confidence is emitted; scale/range and calibration status must be explicit.
+- `uncertainty_reason_codes`: registered reasons for ambiguity or abstention.
+
+Confidence is not a probability unless a calibration method, dataset, version and calibration evidence are supplied. OCR text is an observation, not guaranteed truth. Low-quality, occluded, conflicting or uncalibrated evidence cannot silently become a high-confidence fact. The contract does not own the engine or make market inferences.
 
 ## 8. Errors and uncertainty
-low-quality، occluded، conflicting، out-of-bounds یا unreadable input باید UNKNOWN/ABSTAIN بماند؛ OCR متن حقیقت قطعی نیست.
-- Invalid, missing, stale or unverifiable data must not be coerced into success.
-- FAIL, BLOCKED, OPEN and NOT PROVEN remain distinct.
+
+Out-of-bounds region, missing source evidence, mismatched coordinate version, unsupported engine version or conflicting observations yields UNKNOWN/ABSTAIN or typed failure. Numeric confidence thresholds remain OPEN until calibrated corpus evidence and owner approval exist.
 
 ## 9. Security and privacy
 raw frame access scoped؛ PII/credentials redacted؛ image size/format bounded.
@@ -53,13 +63,22 @@ immutable observation؛ engine execution resources در Vision owner؛ concurren
 - Lifecycle completion and resource cleanup must be observable where applicable.
 
 ## 12. Requirement and CAP traceability
-- Engineering Constitution §§8, 10, 12, 16, 25–29, 38–41 as applicable.
-- Cross-cutting gates: G-LIFECYCLE, G-PRIVACY, G-PROVENANCE and G-TRACE.
-- Primary CAP links: §§10, 16, 25, 30, 32, 40–41؛ CAP-VIS-001/CAP-CHART-001؛ G-PROVENANCE.
+
+- Engineering Constitution §§8, 10, 12, 16, 25–29, 38–41.
+- PH-01 G-FRESHNESS, G-PROVENANCE, G-PRIVACY and G-TRACE.
+- CAP-VIS-001 and CAP-CHART-001 apply where the observation is a vision/chart observation; CAP-OPS-001 covers processing resource lifecycle.
+- This contract defines the observation record only; Vision owns OCR/model execution and calibration evidence.
 
 ## 13. Required tests
-schema validation، coordinate bounds، OCR ambiguity، confidence calibration claims، malformed images، provenance completeness و deterministic fixture tests.
-Include schema, boundary, serialization, compatibility, negative-path, concurrency and fault-injection tests as applicable.
+
+1. Verify evidence reference, frame dimensions, coordinate-space identity/version and region containment.
+2. Reject out-of-bounds/negative/empty regions and malformed polygons.
+3. Verify engine/model and preprocessing version are recorded and linked through CTR-010.
+4. Test quality states VALID/LOW_QUALITY/OCCLUDED/OUT_OF_BOUNDS/CONFLICTING/UNKNOWN.
+5. Ensure uncalibrated confidence is never represented as a probability or used as a probability threshold.
+6. For calibrated confidence, require calibration dataset/version, metric and independent calibration report.
+7. Test conflicting OCR/vision observations and ensure UNKNOWN/ABSTAIN is preserved.
+8. Test privacy redaction, payload bounds, deterministic serialization and schema compatibility.
 
 ## 14. Acceptance evidence
 original evidence hash، engine/version، preprocessing manifest، region map و corpus/test report.
@@ -75,8 +94,8 @@ Evidence must identify exact schema version/hash, producer/consumer versions, co
 - Do not modify main or merge a PR without explicit repository-owner approval.
 
 ## 17. Benchmark comparison
-مقایسه با Pillow metadata discipline و Pydantic contracts؛ قبولی: every observation traceable and uncertainty-preserving.
-Compare contract rigor with Pydantic/FastAPI, persistence boundaries with SQLAlchemy and runtime telemetry with OpenTelemetry as relevant. This is not a ranking claim; pass requires deterministic and independently reproducible tests.
+
+Compare typed observation models with Pydantic and evidence lineage with OpenTelemetry/provenance practice. This is not a ranking claim; acceptance requires calibrated confidence claims, region validity and traceable source evidence.
 
 ## 18. Open decisions
 - Exact serialization, persistence consistency, runtime budgets and retention values remain subject to approved ADR/measurement where not fixed by normative sources.

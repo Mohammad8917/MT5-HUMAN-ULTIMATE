@@ -43,13 +43,13 @@ profile در startup تثبیت می‌شود؛ تغییر نیازمند restar
 - Apply least privilege, path restrictions, allowlists, bounded parsing and data minimization.
 
 ## 10. State ownership and concurrency
-- Published configuration is immutable and generation-bound.
-- Concurrent readers use a stable snapshot; updates are atomic and cannot mutate a snapshot already in use.
+
+The selected runtime profile is immutable for one application run and is pinned by profile ID, registry version and startup generation. Runtime consumers receive the same resolved policy snapshot; they cannot mutate or re-resolve it independently. Concurrent startup attempts must use the same explicit selection input or fail as a conflict. Profile changes require controlled shutdown/restart unless a separately approved CFG-007 transition explicitly permits them.
 
 ## 11. Lifecycle and resources
-- Configuration is loaded and validated before dependent services start.
-- Startup failure is fail-closed; shutdown releases file handles, watchers and subscriptions deterministically.
-- Runtime reload is prohibited unless a separate approved policy defines atomic publication, rollback and consumer consistency.
+
+CFG-006 owns profile selection only and acquires no long-lived platform or secret-provider resource. The composition root resolves the profile before dependent services start and records the selected profile/version in safe diagnostics. Shutdown does not mutate the profile snapshot; it releases only resources owned by the dependent services.
+
 
 ## 12. Normative traceability and CAP mapping
 

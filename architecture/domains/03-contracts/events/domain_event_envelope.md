@@ -9,10 +9,12 @@
 **Contract stability:** Public contract; schema versioning and compatibility policy are mandatory.
 
 ## 1. Single responsibility
-تعریف envelope مشترک برای انتشار رویدادهای fact-based بین دامنه‌ها با identity، causality، version و provenance.
 
-## 2. Non-responsibilities
-تعریف semantics رویدادهای تخصصی یا ایجاد message broker/infrastructure.
+تعریف معنای transport-neutral رویداد دامنه به‌عنوان fact تغییرناپذیر پس از ثبت موفق transition، شامل هویت، causality، زمان وقوع و provenance.
+
+## 2. Explicit exclusions
+
+تعریف serialization/wire format، broker، delivery guarantee یا business-specific event payload schema؛ این موارد در CTR-006 و adapter/domain owner قرار دارند.
 
 ## 3. Ownership and consumers
 - Exclusive owner: Contracts — Events.
@@ -29,10 +31,22 @@ stable identifiers، timestamp primitives، correlation/trace context و schema 
 ورودی: domain fact پس از commit/state transition. خروجی: immutable DomainEvent envelope.
 
 ## 7. Contract schema and invariants
-event_id، event_type، schema_version، occurred_at، producer_domain، aggregate_id/version، correlation_id، causation_id، payload ref و provenance.
-- Required/optional fields, units, coordinate/time semantics, nullability and enum evolution must be explicit in the eventual schema.
-- Unknown fields and unknown enum values follow a documented forward-compatibility policy; they must never be silently interpreted as a permissive default.
-- No contract grants execution authority.
+
+CTR-005 owns semantic meaning, not wire serialization. A DomainEvent represents a fact that has already occurred and is not a command or proposal.
+
+Required semantic members:
+- `event_id`: stable opaque event identifier; unique within the approved event identity scope.
+- `event_type`: registered event type identifier, not a free-form display name.
+- `schema_version`: version of the event payload schema, distinct from application/build version.
+- `producer_domain`: registered producer domain identity.
+- `aggregate_id` and `aggregate_version`: present when the event describes an aggregate transition; version is monotonic within that aggregate scope.
+- `occurred_at`: timezone-aware UTC instant when the domain fact occurred. Capture/processing/persistence times are separate metadata and must not overwrite it.
+- `correlation_id` and optional `causation_id`: causal linkage; neither is an authorization credential.
+- `payload_ref` or registered typed payload: domain-owned data only, with no adapter handle or private class.
+- `provenance_ref`: required when the event asserts an evidence-derived observation/result.
+- `privacy_class`: registered classification used by consumers and exporters.
+
+An event is emitted only after its represented state transition is committed. A rejected command is not represented as a successful domain fact. Event consumers must tolerate duplicate delivery; the envelope does not promise exactly-once delivery.
 
 ## 8. Errors and uncertainty
 duplicate/out-of-order/unknown schema باید semantics روشن داشته باشد؛ event بدون source identity invalid است.
@@ -55,11 +69,23 @@ at-least-once compatible consumers؛ idempotency key؛ ordering فقط در scop
 - Additive changes require compatibility tests for old/new producers and consumers.
 
 ## 12. Requirement and CAP traceability
-§§10, 16, 24–27, 38–40؛ CAP-OPS-001؛ G-PROVENANCE/G-TRACE
+
+- Engineering Constitution §38.2 requires schema version, correlation ID, UTC occurrence time and explicit retry/idempotency policy; it explicitly states an internal event bus does not itself guarantee delivery or exactly-once.
+- PH-01 G-PROVENANCE, G-PRIVACY, G-LIFECYCLE and G-TRACE as applicable.
+- CAP-OPS-001 for actual subscription/resource lifecycle; CAP-QUAL-001 for reproducible contract tests; CAP-VAL-001 for independent acceptance.
+- Domain-specific CAPs are linked only where the event directly carries evidence required by their assertions.
 
 ## 13. Required tests
-schema validation، duplicate delivery، out-of-order، version compatibility، idempotency، PII redaction و correlation propagation.
-Include producer/consumer contract tests, serialization round-trip, malformed payloads, boundary values, compatibility matrix, fuzz/property tests where applicable and negative authorization tests.
+
+1. Producer contract: reject missing/invalid event ID, event type, schema version, producer identity, UTC occurrence time and required aggregate identity.
+2. Causality: validate correlation/causation references and reject self/cyclic causation where the event graph policy requires it.
+3. Aggregate ordering: test monotonic aggregate version within the declared aggregate scope; do not infer global ordering.
+4. Commit semantics: prove no success/fact event is emitted before the represented state transition commits.
+5. Duplicate delivery: deliver the same event repeatedly and prove consumer idempotency is governed by event ID and consumer-owned deduplication scope.
+6. Out-of-order delivery: verify explicit consumer behavior; never silently reorder without a declared sequence rule.
+7. Privacy: verify payload/reference classification and secret/PII redaction.
+8. Compatibility: test old/new payload schema versions and unknown versions under the approved registry policy.
+9. No exactly-once assertion may be derived from an in-process event bus or mock transport.
 
 ## 14. Acceptance evidence
 event fixture hashes، schema registry version، producer/consumer conformance results.
@@ -77,12 +103,15 @@ Evidence must identify exact schema version/hash, producer and consumer versions
 - Do not modify main or merge a PR without explicit repository-owner approval.
 
 ## 17. Benchmark comparison
-مقایسه با event envelope conventions و OpenTelemetry context؛ قبولی: immutable, versioned, traceable و transport-agnostic.
-Compare schema quality and validation discipline with Pydantic/FastAPI and lifecycle/observability practices with relevant reference projects. This is not a ranking claim; pass requires deterministic schema, compatibility and independently reproducible tests.
+
+Compare only semantic event boundaries with domain-event patterns and OpenTelemetry causal context. CTR-005 is not a broker or wire-schema benchmark. This is a review rubric, not a ranking claim; acceptance requires the semantic assertions in §13 and independent evidence.
 
 ## 18. Open decisions
-- Exact serialization format, schema registry/version policy and compatibility window require approval if not fixed by normative sources.
-- Numeric payload bounds must be workload-derived, not guessed.
+
+- Exact serialization format, encoding and canonical wire schema are owned by CTR-006 and remain OPEN pending ADR.
+- Event type registry and aggregate-version policy require owner-approved registry rules.
+- Adapter-specific delivery guarantee, ordering scope, retry limits, retention and dead-letter behavior remain OPEN until adapter conformance is designed.
+- Numeric payload bounds require workload measurements; do not guess.
 
 ## 19. Status
 **Specification:** Drafted for review.  

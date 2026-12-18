@@ -23,8 +23,9 @@ Allowed: explicit action/secret/evidence contracts from owning domains, shared p
 
 ## 5. Inputs and outputs
 
-Inputs: action or secret/evidence request, target identity, purpose/scope, policy version, configuration/secret reference, approval/retention context and source evidence. Outputs: immutable ALLOW/DENY or policy disposition, exact reason codes, required controls, audit reference and lifecycle/expiry requirements. Missing or unknown input yields DENY/ABSTAIN.
+Inputs are any command, UI intent, adapter request, configuration value, shortcut, alias, macro or indirect operation that could cause an order/account/position mutation; include source component, normalized action identity, target and execution path. The policy evaluator must inspect the canonical semantic action after alias resolution and before any side effect.
 
+Output for every order-execution or account/position mutation request is an immutable DENY decision with stable reason code, policy version and audit reference. No ALLOW output exists for the current phase. A request that cannot be classified is DENY_UNKNOWN_ACTION. This invariant is not user-configurable.
 ## 6. Contract and invariants
 
 Capabilities: CAP-INT-001; CAP-QUAL-001; CAP-VAL-001; CT-INT-001; CT-VAL-001. Normative sources: Engineering Constitution 2026 §§1, 2, 7, 35, 36, 40 and 41; PH-01 Capability Acceptance Matrix; relevant interaction, configuration and data contracts. automated_order_execution=false is non-overridable; no UI/API/adapter/alias path may reach order submission.

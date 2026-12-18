@@ -63,7 +63,7 @@ resolution deterministic و بدون mutable shared merge state؛ snapshot ات�
 
 ## 13. Required file-specific tests
 
-## 20. Source precedence decision and acceptance contract
+### Source precedence decision and acceptance contract
 
 The current normative sources require one schema and deterministic, documented precedence (Engineering Constitution §27), but do not define the product's source classes or their priority order. Therefore no priority order is approved by this document.
 

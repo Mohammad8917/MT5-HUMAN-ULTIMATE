@@ -164,3 +164,39 @@ A configuration validation PASS does not itself prove the runtime safety gate. P
 **Acceptance:** NOT PROVEN.  
 **Release:** BLOCKED.  
 **Supersession:** This addendum is authoritative over any earlier generic field, CAP or acceptance wording in this file.
+
+
+## 22. Requirement-derived inventory audit (evidence-bound)
+This section records only configuration requirements traceable to current normative sources. It does not approve a field or invent a key name.
+
+| Source | Evidence-backed requirement | Configuration-schema consequence | Status |
+|---|---|---|---|
+| Engineering Constitution 2026 §27, lines 793–795 | One typed/validated schema; deterministic documented source precedence; secrets excluded from sample config; immutable runtime config; reload only with an explicit design/lifecycle | CFG-010 owns the single typed registry; CFG-003/007/008 must supply approved source, reload and secret contracts | Required; detailed policies remain OPEN |
+| Engineering Constitution 2026 §27, line 802 | Retention and deletion must be configurable and auditable | A retention/deletion policy input is required, but the source does not define a canonical key, type, unit, default, bounds or reload semantics | Requirement confirmed; field NOT APPROVED |
+| APP-REQ-027 (16-application, Section 27) | Retention/deletion is configurable, enforced and auditable; application coordinates operations while resource-owning domains retain implementation ownership | Do not assign operational enforcement to Configuration; require an explicit policy contract and owner mapping | Requirement confirmed; decomposition incomplete |
+| PERSIST-REQ-025 (15-persistence, Section 25) | Retention/deletion follows 14-safety; persistence stores/retrieves validated records; retention/performance thresholds remain OPEN | Policy semantics belong to 14-safety; persistence enforces storage/deletion behavior; Configuration may represent only an approved policy contract | Ownership boundary identified; field details OPEN |
+| SAFE-REQ-007 (14-safety, Section 07) | Secret isolation, redaction, least privilege and non-overridable safety invariants | Secret material is never a configuration value; only approved opaque references may be represented. Safety invariants are not schema fields | Mandatory constraint |
+| APP-REQ-017 (16-application, Section 17) | No trading/order execution, no external data, and final human authority | automated_order_execution=false, human_confirmation_required=true and denied order actions remain non-configurable invariants | Mandatory constraint |
+
+### 22.1 Candidate disposition — retention/deletion policy
+
+The normative sources prove that retention/deletion behavior must be configurable, enforced and auditable. They do not prove any exact configuration key or its type, unit, default, numeric limits, source mapping, mutability, platform applicability or migration behavior. Therefore:
+- Do not create a guessed key such as retention_days, retention_policy or delete_after_days.
+- 14-safety owns the retention/privacy policy; 15-persistence owns storage enforcement; 02-configuration may register the typed representation only after those owners approve a shared contract.
+- No default, duration, exemption, deletion hold or reload behavior is approved by the cited requirements.
+- The field remains OPEN / NOT APPROVED until a cross-domain decision supplies every mandatory registry column and tests.
+
+### 22.2 Confirmed non-fields
+
+- Secret values, credentials and tokens are never schema fields. An opaque secret reference is allowed only after CFG-008/provider authorization is approved.
+- Product safety invariants are not user-configurable fields and cannot be overridden by file, environment, profile, CLI, remote input or reload.
+- Python support policy is platform/build metadata, not a runtime product configuration field. ADR-PLAT-001 records Python >=3.13, but Constitution harmonization and CI/metadata evidence remain release blockers.
+- No current normative source authorizes a general plugin/extension registry or arbitrary dynamic configuration keys.
+
+### 22.3 Cross-domain source defects observed (not silently repaired here)
+
+- FND-024 (01-foundation, Section 22) still labels the Python-version decision OPEN despite PLAT-REQ-SEC04 recording ADR-PLAT-001; its benchmark section contains the literal undefined.
+- FND-029 (01-foundation, Section 39) also retains the superseded Python-conflict wording.
+- These are owner-document defects outside the 02-configuration branch. They require correction by 01-foundation and harmonization with the platform ADR; CFG-010 must not rewrite another domain's source.
+
+**Audit disposition:** one requirement-derived policy class (retention/deletion) identified, zero exact product configuration keys approved. CFG-010 correctly remains NOT ACCEPTED; a complete registry cannot be fabricated from the current source set.

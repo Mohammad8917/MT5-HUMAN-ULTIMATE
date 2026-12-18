@@ -28,10 +28,9 @@ ambient environment access در دامنه‌ها، arbitrary key injection، ca
 ## 6. Inputs and outputs
 ورودی: allowlist و environment snapshot. خروجی: typed config entries با source provenance یا validation errors.
 
-## 7. Configuration and data contracts
-نام‌گذاری، case sensitivity، parsing، empty/unset distinction و precedence باید مشخص باشد.
-- Every field must define type, required/optional status, default, bounds, source precedence, mutability and sensitivity classification.
-- Unknown or conflicting values must follow explicit policy; never silently coerce invalid input.
+## 7. File-specific contract
+
+This file defines only its owned file-loading behavior. The canonical field inventory and field metadata are owned by CFG-010. ## 20. Environment allowlist decision and acceptance contract
 
 ## 8. Error and uncertainty behavior
 هرگز environment کامل log نشود؛ secrets فقط از secure reference mechanism؛ sanitize error output.
@@ -53,18 +52,43 @@ environment snapshot در startup capture شود؛ mutation محیط پس از �
 - Startup failure is fail-closed; shutdown releases file handles, watchers and subscriptions deterministically.
 - Runtime reload is prohibited unless a separate approved policy defines atomic publication, rollback and consumer consistency.
 
-## 12. Requirement and CAP traceability
-- Engineering Constitution §§3–10, 16, 22–27, 37–40 as applicable.
-- Cross-cutting gates: G-SAFE, G-PRIVACY, G-LIFECYCLE, G-TRACE.
-- CAP links: CAP-QUAL-001 and CAP-OPS-001; safety-relevant profile rules also link CAP-INT-001/CAP-INT-002.
+## 12. Normative traceability and CAP mapping
 
-## 13. Required tests
-allowlist version، sanitized source manifest، test transcript و config hash.
-Also require malformed input, boundary values, deterministic resolution, immutable snapshot and error-redaction tests where applicable. No test may weaken safety policy.
+- Engineering Constitution §27 requires a single typed/validated schema, deterministic documented source handling, no secrets in sample config and immutable runtime configuration; §4 governs Python compatibility.
+- PH-01 §2 gates: G-SAFE, G-LIFECYCLE, G-PRIVACY and G-TRACE as applicable.
+- CAP-OPS-001: lifecycle, cancellation, timeout, failure and cleanup at the actual loader/resource boundary.
+- CAP-QUAL-001: reproducible build/CI and enforced architecture/quality gates.
+- CAP-VAL-001: independent, commit-bound acceptance evidence.
+- PH-01 defines no dedicated Configuration CAP. Do not invent one. CAP-INT-001/002 are interaction capabilities and are not direct Configuration CAPs.
 
-## 14. Acceptance evidence
-مقایسه با Pydantic Settings و secure Twelve-Factor practices؛ قبولی: no ambient reads و no secret leakage.
-Evidence must bind to exact commit, build, schema/profile version, environment, source hash, test procedure, expected/actual result, artifact hash and verifier.
+## 13. Required file-specific tests
+
+## 20. Environment allowlist decision and acceptance contract
+
+The environment-variable allowlist is owned by CFG-004, while the canonical field-to-environment mapping is registered only in CFG-010. The current normative sources do not publish actual variable names or a namespace; this document MUST NOT invent a prefix or allowlist.
+
+**Binding behavior**
+- Configuration consumers MUST NOT read the ambient process environment directly. Only the composition/bootstrap boundary may capture an explicitly supplied, minimal environment snapshot.
+- The loader may inspect only exact variable names registered for the active schema/profile. It must not enumerate, dump or forward the full process environment.
+- Unregistered variables are not configuration inputs. Unknown-key policy applies to the explicitly supplied configuration namespace; unrelated operating-system variables must not be treated as application errors.
+- Environment-to-field conversion is strict and schema-driven. No implicit boolean synonyms, numeric truncation, locale-dependent parsing or silent fallback.
+- Preserve the distinction between absent, empty and explicit null where the field contract defines them.
+- Environment variable names are case-sensitive at the contract level. On case-insensitive platforms, collisions after platform normalization MUST be detected and rejected rather than resolved by enumeration order.
+- Secret values must not be copied into diagnostics, logs, telemetry or evidence. Prefer an approved opaque secret reference; no provider is assumed by this document.
+
+**Required acceptance assertions**
+1. An unregistered name cannot affect the resolved configuration.
+2. A registered name maps to exactly one canonical field; duplicate/case-colliding mappings fail closed.
+3. Wrong type, malformed value, overflow, whitespace ambiguity and invalid empty/null forms produce typed errors.
+4. Reordering the supplied environment snapshot does not change resolution.
+5. Tests prove that the full environment is never emitted to logs, errors, traces or test artifacts.
+6. Every accepted value records its variable ID/source provenance without recording secret material.
+
+**Open decisions:** exact variable names, namespace/prefix, supported value grammar and any per-platform normalization exception. These require the complete CFG-010 field registry and an approved ADR.
+
+## 14. Objective acceptance evidence
+
+Acceptance is based on the exact assertions in §13, a reviewed ADR for every unresolved policy, test output bound to the exact commit/schema version, and independent validation under CAP-VAL-001. A benchmark reference or prose-only claim is insufficient. Any unresolved mandatory input, resource bound or source policy leaves Acceptance = NOT PROVEN and Release = BLOCKED.
 
 ## 15. Release gates
 - Invalid or ambiguous mandatory configuration must never silently become a usable default.
@@ -77,9 +101,9 @@ Evidence must bind to exact commit, build, schema/profile version, environment, 
 - New source types or secret providers require dependency/security review and ADR.
 - Do not modify main or merge a PR without explicit repository-owner approval.
 
-## 17. Benchmark comparison
-undefined
-Use Pydantic Settings, Django configuration and secure platform configuration as domain references; this is not a ranking claim. Pass requires deterministic, typed, auditable and secure behavior.
+## 17. Benchmark comparison (non-ranking)
+
+Compare the relevant practices with Pydantic Settings (typed source parsing), Django (configuration lifecycle) and secure platform configuration patterns. This is a domain-specific review rubric, not a claim of equivalence or ranking. Acceptance is determined only by §13 and independent evidence.
 
 ## 18. Open decisions
 - Approve authoritative Python minimum/supported-version policy.

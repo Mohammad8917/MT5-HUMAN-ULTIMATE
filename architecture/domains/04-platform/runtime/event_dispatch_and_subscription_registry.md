@@ -34,7 +34,7 @@ Registry mutation is synchronized or uses immutable snapshots. Concurrent regist
 Owner shutdown unregisters all owned tokens and waits for in-flight callbacks under a bounded deadline. No stale callback after confirmed unsubscribe unless the contract explicitly defines in-flight completion.
 
 ## Traceability
-Constitution §§5–10, 8, 22–24, 26–30, 40. Supporting CAPs: CAP-OPS-001, CAP-QUAL-001, CAP-VAL-001.
+Constitution §§5–10, 22–24, 26–30, 40. Supporting CAPs: CAP-OPS-001, CAP-QUAL-001, CAP-VAL-001.
 
 ## Tests
 Duplicate registration; token collision resistance; unknown unsubscribe; idempotent unsubscribe; concurrent mutation; dispatch snapshot; callback exception; in-flight shutdown; ordering; event version mismatch; leak detection.

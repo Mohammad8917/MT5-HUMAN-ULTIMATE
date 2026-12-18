@@ -17,7 +17,7 @@
 
 ## 3. Ownership and consumers
 - Exclusive owner: Contracts — Interaction/Safety boundary.
-- Allowed consumers: Safety، MT5 Interaction، Application و Validation..
+- Allowed consumers: Safety، MT5 Interaction، Application و Validation.
 - Consumers use this public contract only; no direct import of owner internals.
 
 ## 4. Allowed dependencies

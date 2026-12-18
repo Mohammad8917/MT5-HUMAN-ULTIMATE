@@ -30,7 +30,7 @@ mutate-in-place، reload جزئی غیراتمی، mixed-generation reads، publ
 
 ## 7. Owned policy contract
 
-## 20. Snapshot publication and reload acceptance contract
+### Snapshot publication and reload acceptance contract
 
 ## 8. Error and uncertainty behavior
 مقادیر حساس در diff و snapshot diagnostics redact شوند؛ reload باید policy safety را حفظ کند.
@@ -63,7 +63,7 @@ publish اتمیک؛ readers pin به generation؛ concurrent reload serialize �
 
 ## 13. Required profile/lifecycle acceptance tests
 
-## 20. Snapshot publication and reload acceptance contract
+### Snapshot publication and reload acceptance contract
 
 **Default policy: runtime reload is DISABLED.** This follows Engineering Constitution §27: runtime configuration is immutable and reload is permitted only with a designed lifecycle. No watcher or implicit hot reload is authorized by this specification.
 
@@ -130,7 +130,7 @@ Compare the relevant practices with CPython's platform/version support disciplin
 **Release:** BLOCKED until all applicable mandatory gates PASS.
 
 
-## 20. Review status
+### Review status
 
 **Specification:** Policy boundaries clarified; target-specific compatibility and unresolved decisions remain OPEN.  
 **Implementation:** NOT IMPLEMENTED.  

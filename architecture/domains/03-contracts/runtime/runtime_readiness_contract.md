@@ -8,10 +8,12 @@
 **Normative sources:** Engineering Constitution 2026; PH-01 CAP Matrix; approved ADRs.
 
 ## 1. Single responsibility
-تعریف وضعیت readiness برای آغاز عملیات وابسته به پیش‌نیازهای محیط، هویت هدف، config، dependency و safety policy.
+
+تعریف verdict آمادگی برای یک capability مشخص، بر اساس تجمیع پیش‌نیازهای ضروری و شواهد تازه؛ مستقل از سلامت منفرد یک component.
 
 ## 2. Explicit exclusions
-راه‌اندازی خودکار terminal، دورزدن authorization یا گزارش آماده‌بودن بر اساس process alive.
+
+راه‌اندازی terminal، اجرای probe دارای side effect، اعطای authorization یا اعلام readiness کلی بر اساس process alive.
 
 ## 3. Ownership and consumers
 - Exclusive owner: Contracts — Runtime.
@@ -25,17 +27,33 @@ health status، configuration snapshot، target identity و safety policy status
 readiness بدون identity verification، stale prerequisite، readiness = liveness یا bypass کردن human confirmation.
 
 ## 6. Inputs and outputs
-ورودی: readiness probes و prerequisite states. خروجی: RuntimeReadiness با READY/DEGRADED/NOT_READY/UNKNOWN و reason list.
+
+ورودی: capability ID، required/optional prerequisite registry، component HealthStatus records، verified target identity، config generation و safety policy state. خروجی: capability-scoped RuntimeReadiness با READY/DEGRADED/NOT_READY/UNKNOWN و reason list.
 
 ## 7. Contract schema and invariants
-runtime ID، target identity generation، config generation، dependency statuses، policy version، observed_at و expiry.
-- Field types, bounds, state transitions, timestamps and completion semantics must be explicit.
-- No resource or operation may be treated as successful solely because no exception was observed.
+
+CTR-033 is an aggregate gate for one named capability and one target/runtime generation. It consumes CTR-016 component health observations but does not duplicate their meaning.
+
+Required fields:
+- `readiness_id`: stable identity for this evaluation.
+- `capability_id`: exact capability whose prerequisites are evaluated.
+- `target_identity_ref` and `target_generation`: verified target identity and generation where applicable.
+- `config_generation` and `policy_version`: exact validated immutable configuration and safety policy versions.
+- `prerequisite_results`: complete list of required/optional prerequisite IDs, status, evidence ref and freshness.
+- `status`: READY, DEGRADED, NOT_READY or UNKNOWN.
+- `observed_at` and `expires_at`: timezone-aware UTC instants/freshness bound.
+- `reason_codes`: registered, bounded explanations.
+
+Status invariants:
+- READY requires every mandatory prerequisite to be fresh, verified and compatible, including target identity and safety policy where the capability needs them.
+- DEGRADED is allowed only when missing dependencies are explicitly optional for this capability and the remaining capability is still safe. It never means that a mandatory prerequisite may be bypassed.
+- NOT_READY means at least one mandatory prerequisite is known to be unavailable/failed.
+- UNKNOWN means a mandatory prerequisite is stale, ambiguous, contradictory or unverifiable.
+- Readiness is capability-scoped; READY for observation does not imply READY for visual interaction or persistence.
 
 ## 8. Errors and uncertainty
-unknown prerequisite => NOT_READY/UNKNOWN؛ stale identity/config یا conflicting probes مانع READY.
-- Preserve UNKNOWN, partial completion, timeout, cancellation and cleanup failure as distinct outcomes.
-- FAIL, BLOCKED, OPEN and NOT PROVEN remain distinct acceptance states.
+
+Any missing/stale/ambiguous mandatory prerequisite prevents READY. A health status alone cannot prove target identity, human approval or post-action verification. No readiness record grants authorization or triggers startup/interaction.
 
 ## 9. Security and privacy
 عدم افشای secrets و account data؛ readiness output sanitized.
@@ -53,13 +71,22 @@ snapshot readiness coherent across generations؛ concurrent probe timeout و bou
 - Breaking changes require consumer impact review, migration and deprecation window.
 
 ## 12. Requirement and CAP traceability
+
 - Engineering Constitution §§8, 10, 16, 24–27, 35, 40 as applicable.
-- Cross-cutting gates: G-IDENTITY, G-AUTH, G-LIFECYCLE, G-PRIVACY and G-TRACE.
-- Primary CAP links: §§8–10, 16, 24, 27, 35, 40؛ CAP-OBS-001/CAP-OPS-001/CAP-INT-001؛ G-IDENTITY/G-AUTH.
+- PH-01 gates: G-IDENTITY, G-AUTH, G-SAFE, G-LIFECYCLE and G-TRACE.
+- CAP-OBS-001 supports target identity evidence; CAP-INT-001 supports authorization denial/allowlist; CAP-OPS-001 supports lifecycle and recovery.
+- CTR-016 owns component/dependency health observation; CTR-033 owns aggregate readiness for a named capability.
 
 ## 13. Required tests
-identity missing/stale، dependency unavailable، config mismatch، safety disabled attempt، probe timeout، restart generation و readiness/liveness distinction tests.
-Include state-machine, fault-injection, concurrency, timeout, cancellation, leak, compatibility and negative-path tests as applicable.
+
+1. Missing, stale, contradictory or unknown mandatory prerequisite cannot produce READY.
+2. READY for one capability cannot be reused as readiness for a different capability or target generation.
+3. DEGRADED is accepted only when every absent prerequisite is explicitly registered optional for that capability and safety is preserved.
+4. A process-alive signal alone cannot produce READY.
+5. Verified target identity, current config generation and required safety policy are mandatory for capabilities that depend on them.
+6. Human approval is checked at action time; readiness cannot stand in for approval.
+7. Inject stale target, config generation mismatch, dependency outage, contradictory probes and probe timeout; expect NOT_READY/UNKNOWN, never READY.
+8. Test expiry, cancellation and bounded aggregation; exact numeric timeouts remain OPEN until target workload evidence.
 
 ## 14. Acceptance evidence
 readiness snapshot، target identity proof، config/policy versions و test evidence.
@@ -76,8 +103,8 @@ Evidence must bind to contract version/hash, exact commit/build/environment, tar
 - Do not modify main or merge a PR without explicit repository-owner approval.
 
 ## 17. Benchmark comparison
-مقایسه با readiness semantics در FastAPI/Kubernetes-style probes؛ قبولی: readiness فقط با همه prerequisites verified.
-Compare lifecycle rigor with Python resource management, SQLAlchemy session lifecycle and OpenTelemetry runtime conventions as relevant. This is not a ranking claim; pass requires deterministic and independently reproducible tests.
+
+Compare capability-readiness semantics with dependency-aware service readiness patterns. This is not a ranking claim; acceptance requires capability-scoped, fresh, fail-closed prerequisite aggregation.
 
 ## 18. Open decisions
 - Exact timeout/resource budgets require target workload measurements and approval; do not guess.

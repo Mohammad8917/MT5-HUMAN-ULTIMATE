@@ -6,7 +6,7 @@
 **Owner:** Configuration Profiles  
 **Consumers:** bootstrap، CI و application composition.  
 **Normative sources:** Engineering Constitution 2026; PH-01 CAP Matrix; approved ADRs.  
-**Python policy:** ADR-PLAT-001 (04-platform, commit `c0cb2001889d8e28347b13fa36e17b25ba6b7a90`) records the product minimum as Python 3.13; Python 3.12 is not supported. Later stable minor releases remain evaluation-only until the full compatibility matrix passes. Constitution §§4 and 19 and CI/configuration metadata still require cross-domain harmonization; runtime compatibility is NOT PROVEN.
+**Python policy:** ADR-PLAT-001 (04-platform) records the product minimum as Python 3.13; Python 3.12 is not supported. Later stable minor releases remain evaluation-only until the full compatibility matrix passes. Constitution §§4 and 19 have been harmonized with the ADR in `01-foundation`; configuration metadata/lock constraints and CI matrices still require alignment. Runtime compatibility is NOT PROVEN.
 
 ## 1. Single responsibility
 انتخاب runtime profile معتبر مانند development/test/production با محدودیت‌های صریح و بدون کاهش safety controls.
@@ -107,7 +107,7 @@ Acceptance requires the exact assertions in §13, a reviewed decision for every 
 Compare the relevant practices with CPython's platform/version support discipline, Django's deployment configuration boundaries and Pydantic's typed immutable settings patterns. This is a domain-specific review rubric, not an equivalence or ranking claim. Acceptance is determined only by §13 and independent evidence.
 
 ## 18. Open decisions
-- Harmonize Constitution §§4 and 19 with ADR-PLAT-001 in the owning documentation scope; align project metadata/lock constraints and CI matrices; attach full compatibility evidence before claiming any later stable Python minor.
+- Align project metadata/lock constraints and CI matrices with ADR-PLAT-001; attach full compatibility evidence before claiming any later stable Python minor. Constitution harmonization is complete in `01-foundation`.
 - Approve config file format, schema versioning, exact path policy, reload policy and numeric resource bounds where not already normative.
 - Android remains architecture-reserved and disabled until a separately approved phase.
 

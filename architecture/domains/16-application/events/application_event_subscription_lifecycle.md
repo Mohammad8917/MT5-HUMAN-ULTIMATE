@@ -24,7 +24,7 @@ Assume at-least-once or best-effort only if the underlying event contract states
 Validate event schema and producer identity; treat payloads as untrusted. Do not log sensitive event payloads. Event subscription cannot create authorization or bypass safety gates.
 
 ## Domain CAPs and contracts
-CAP-OPS-001, CAP-QUAL-001, CAP-VAL-001. Contracts: CT-ENG-001 and CT-005/CT-006/CT-007/CT-008 event envelope/version/subscription lifecycle contracts where defined in 03-contracts.
+CAP-OPS-001, CAP-QUAL-001, CAP-VAL-001. Contracts: CT-ENG-001 and CTR-005/CTR-006/CTR-007/CTR-008 event envelope/version/subscription lifecycle contracts where defined in 03-contracts.
 
 ## Mandatory architectural invariants
 - Application coordinates published contracts and never owns another domain's semantic logic or private implementation.

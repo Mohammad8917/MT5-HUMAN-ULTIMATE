@@ -16,7 +16,7 @@
 
 ## 3. Ownership and consumers
 - Exclusive owner: Contracts — Runtime.
-- Allowed consumers: Application، تمام resource-owning domains، Observability و Validation..
+- Allowed consumers: Application، تمام resource-owning domains، Observability و Validation.
 - Runtime implementations remain in their owning domains/adapters; this file defines only the public contract.
 
 ## 4. Allowed dependencies

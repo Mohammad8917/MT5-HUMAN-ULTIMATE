@@ -9,7 +9,8 @@
 **Contract stability:** Versioned public contract; schema compatibility is mandatory.
 
 ## 1. Single responsibility
-ثبت lineage بین منبع مشاهده، تبدیل‌ها، engine/version، پارامترها و نتیجه مشتق‌شده برای بازتولید ادعا.
+
+تعریف DAG تغییرناپذیر lineage از source evidence تا transformation و output؛ بدون اجرای transformation یا نگهداری artifact.
 
 ## 2. Explicit exclusions
 اجرای OCR/vision/analysis یا ذخیره خود evidence.
@@ -29,14 +30,28 @@ EvidenceReference، stable identifiers، tool/model version و timestamp primiti
 ورودی: source evidence و transformation records. خروجی: ProvenanceReference graph/reference.
 
 ## 7. Contract schema and invariants
-source IDs، parent refs، transform ID/version، engine/model version، parameters hash، timestamp، output hash و confidence semantics.
-- Field names, types, units, nullability, bounds and enum evolution must be explicit.
-- No implicit authority or permissive fallback is conveyed by a schema.
+
+ProvenanceReference records how one output was derived. It is distinct from CTR-009, which identifies the underlying artifact.
+
+Required node fields:
+- `provenance_id`: stable typed node identity.
+- `output_evidence_ref`: CTR-009 reference to the derived output.
+- `parent_evidence_refs`: ordered, non-empty source references where derivation requires inputs.
+- `transform_id` and `transform_version`: registered transformation identity/version.
+- `engine_or_model_id` and `engine_or_model_version`: exact processing implementation identity.
+- `parameters_digest`: digest of canonical, redacted parameters; secret values are never embedded.
+- `started_at` and `completed_at`: timezone-aware UTC instants.
+- `environment_ref`: relevant platform/runtime/toolchain identity.
+- `determinism_class`: DETERMINISTIC, SEEDED or NON_DETERMINISTIC.
+- `replayability`: REPLAYABLE, PARTIALLY_REPLAYABLE or NOT_REPLAYABLE with reason.
+- `output_digest`: digest algorithm ID and output digest.
+- `confidence_metadata`: explicit scale/calibration semantics where a confidence value exists.
+
+Lineage is an immutable directed acyclic graph. Parent ordering is meaningful when the transformation is order-sensitive. Cycles, missing parents, unsupported transform versions and digest mismatch invalidate the lineage. A claim is not reproducible merely because a provenance record exists.
 
 ## 8. Errors and uncertainty
-missing parent، cyclic lineage، hash mismatch، unsupported engine version و incomplete transform => NOT PROVEN.
-- Invalid or unverifiable data is rejected or explicitly marked UNKNOWN/NOT PROVEN.
-- Distinguish FAIL, BLOCKED, OPEN and NOT PROVEN.
+
+Missing parent, cycle, transform mismatch, missing parameter digest, unsupported engine, unknown determinism or output hash mismatch => NOT PROVEN. If replay is not deterministic, preserve that limitation; never claim bit-for-bit reproducibility.
 
 ## 9. Security and privacy
 parameters/config secrets redact؛ provenance access scoped و retention-linked.
@@ -54,13 +69,22 @@ lineage immutable DAG؛ concurrent writers use append-only records and determini
 - Cleanup, cancellation, delivery and replay guarantees are stated explicitly where relevant.
 
 ## 12. Requirement and CAP traceability
-- Engineering Constitution §§8, 10, 12, 16, 25–28, 38–41 as applicable.
-- Cross-cutting gates: G-PROVENANCE, G-PRIVACY, G-LIFECYCLE and G-TRACE.
-- Primary CAP links: CAP-QUAL-001, CAP-OPS-001 and domain-specific CAPs identified above.
+
+- Engineering Constitution §§8, 10, 12, 16, 25–28, 38–41; evidence lineage and reproducibility are mandatory for evidence-derived claims.
+- PH-01 G-PROVENANCE, G-PRIVACY, G-LIFECYCLE and G-TRACE.
+- CAP-QUAL-001 covers reproducible contract/test evidence; CAP-VAL-001 covers independent verification.
+- CTR-009 owns artifact identity/integrity; CTR-010 owns transformation lineage and replayability metadata.
 
 ## 13. Required tests
-DAG cycle detection، parent existence، transform reproducibility، version mismatch، hash verification و partial lineage tests.
-Include producer/consumer contract tests, serialization, boundary/fuzz/property tests, compatibility tests, concurrency and negative-path tests as applicable.
+
+1. Reject missing parent references, missing output reference or unresolved transform/engine version.
+2. Detect direct and indirect cycles; the accepted lineage graph must be acyclic.
+3. Verify every parent/output digest against CTR-009 metadata and available artifact bytes.
+4. Verify parameter digest is canonical and contains no secret material.
+5. Test parent ordering for order-sensitive transformations.
+6. Replay deterministic transforms and compare output digest; seeded/non-deterministic transforms must preserve their declared replayability limits.
+7. Test missing parent, corrupt parent, unsupported engine, partial lineage and output mismatch; all must remain NOT PROVEN.
+8. Verify UTC start/completion timestamps and reject completion before start.
 
 ## 14. Acceptance evidence
 provenance graph export، source hashes، transformation manifests و independent replay result.
@@ -77,8 +101,8 @@ Evidence must identify exact schema version/hash, producer and consumer versions
 - Do not modify main or merge a PR without explicit repository-owner approval.
 
 ## 17. Benchmark comparison
-مقایسه با OpenTelemetry trace lineage و reproducible data pipelines؛ قبولی: هر مشتق قابل ردیابی و بازبینی مستقل باشد.
-Compare contract rigor with Pydantic/FastAPI and lifecycle/telemetry patterns with OpenTelemetry; this is not a ranking claim. Pass requires deterministic schemas and independently reproducible tests.
+
+Compare lineage with reproducible data-pipeline and OpenTelemetry trace-causality practices. This is not a ranking claim; acceptance requires acyclic, digest-linked lineage and honest replayability claims.
 
 ## 18. Open decisions
 - Approve serialization format, registry implementation, compatibility window and retention values where not fixed by normative sources.

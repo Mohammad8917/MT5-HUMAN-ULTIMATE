@@ -16,7 +16,7 @@
 
 ## 3. Ownership and consumers
 - Exclusive owner: Configuration Validation.
-- Allowed consumers: bootstrap UI/CLI diagnostics و validation pipeline..
+- Allowed consumers: bootstrap UI/CLI diagnostics و validation pipeline.
 - Consumers receive only validated immutable configuration or the specific reference/diagnostic contract owned here.
 
 ## 4. Allowed dependencies
@@ -28,9 +28,9 @@ exception swallow، error string مبهم، افشای secret/path، جمع‌آ
 ## 6. Inputs and outputs
 ورودی: parse/validation failures. خروجی: deterministic error collection با code، field path و remediation hint امن.
 
-## 7. Owned contract and invariants
+## 7. Owned contract boundary
 
-### Typed error model and acceptance contract
+This file owns configuration-specific error classification, aggregation and safe diagnostics. The canonical cross-domain error envelope is owned by 03-contracts; this document must conform to it rather than define a competing shared type.
 
 ## 8. Error and uncertainty behavior
 redaction پیش‌فرض؛ عدم نمایش مقدار حساس یا مسیرهای private؛ log injection prevention.

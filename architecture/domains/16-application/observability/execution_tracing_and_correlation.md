@@ -26,7 +26,7 @@ Application coordinates published contracts only; it does not own low-level tele
 ## Traceability
 - **41-item requirements:** Sections 09 (CI/packaging/release), 27 (operations/support), 17 (product/capability) and 35 (product boundaries), as applicable.
 - **CAPs:** CAP-OPS-001, CAP-QUAL-001, CAP-VAL-001.
-- **Contracts:** CT-ENG-001 and approved logging/metrics/trace/lifecycle contracts in 03-contracts.
+- **Contracts:** CT-ENG-001, CTR-020 (trace context), CTR-019 (telemetry record), and approved event envelope/versioning contracts CTR-005/006/007.
 
 ## Required verification
 Schema and contract tests, malformed/untrusted event tests, redaction, bounded volume, concurrency, cancellation/shutdown, reproducible build/release evidence and architecture boundary checks.

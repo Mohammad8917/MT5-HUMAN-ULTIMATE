@@ -17,7 +17,7 @@
 
 ## 3. Ownership and consumers
 - Exclusive owner: Contracts — Messages.
-- Allowed consumers: Application، command handlers و Validation..
+- Allowed consumers: Application، command handlers و Validation.
 - Consumers use this public contract only; no direct import of owner internals.
 
 ## 4. Allowed dependencies

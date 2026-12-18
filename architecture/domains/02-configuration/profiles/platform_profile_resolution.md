@@ -28,10 +28,9 @@ profile انتخاب‌شده توسط config untrusted، fallback به قابل
 ## 6. Inputs and outputs
 ورودی: verified platform identity و profile registry. خروجی: platform profile سازگار یا unsupported/blocked.
 
-## 7. Configuration and data contracts
-profile باید OS family/version، capability set، compatibility range و status CURRENT/FUTURE/UNSUPPORTED داشته باشد.
-- Every field must define type, required/optional status, default, bounds, source precedence, mutability and sensitivity classification.
-- Unknown or conflicting values must follow explicit policy; never silently coerce invalid input.
+## 7. Owned policy contract
+
+## 20. Platform profile registry and acceptance contract
 
 ## 8. Error and uncertainty behavior
 platform-specific permissions و data handling صریح؛ Android آینده غیرفعال بماند.
@@ -53,18 +52,41 @@ profile immutable و در طول session versioned؛ تعویض platform نیا�
 - Startup failure is fail-closed; shutdown releases file handles, watchers and subscriptions deterministically.
 - Runtime reload is prohibited unless a separate approved policy defines atomic publication, rollback and consumer consistency.
 
-## 12. Requirement and CAP traceability
-- Engineering Constitution §§3–10, 16, 22–27, 37–40 as applicable.
-- Cross-cutting gates: G-SAFE, G-PRIVACY, G-LIFECYCLE, G-TRACE.
-- CAP links: CAP-QUAL-001 and CAP-OPS-001; safety-relevant profile rules also link CAP-INT-001/CAP-INT-002.
+## 12. Normative traceability and CAP mapping
 
-## 13. Required tests
-OS identity evidence، profile registry version، capability resolution report.
-Also require malformed input, boundary values, deterministic resolution, immutable snapshot and error-redaction tests where applicable. No test may weaken safety policy.
+- Engineering Constitution §4 (Python compatibility) and §27 (configuration schema, immutable runtime config, reload and operational lifecycle).
+- PH-01 §2 gates: G-SAFE, G-LIFECYCLE, G-PRIVACY and G-TRACE as applicable.
+- CAP-OPS-001: resource lifecycle, cancellation, timeout, recovery and cleanup.
+- CAP-QUAL-001: reproducible compatibility/CI and enforced architecture gates.
+- CAP-VAL-001: independent, commit-bound acceptance evidence.
+- PH-01 defines no dedicated Configuration CAP. CAP-INT-001/002 are interaction capabilities, not direct configuration acceptance CAPs.
 
-## 14. Acceptance evidence
-مقایسه با CPython platform support matrix؛ قبولی: پلتفرم بر اساس هویت واقعی و capability verification انتخاب شود.
-Evidence must bind to exact commit, build, schema/profile version, environment, source hash, test procedure, expected/actual result, artifact hash and verifier.
+## 13. Required profile/lifecycle acceptance tests
+
+## 20. Platform profile registry and acceptance contract
+
+**Current target boundary**
+- Windows is the primary runtime environment for MT5 UI interaction. A Windows profile is not considered supported merely because the operating system is detected; its exact supported OS builds, Python versions, display/session conditions and required native dependencies must be listed in a verified compatibility matrix.
+- Android is future-reserved and MUST remain disabled. This domain must not select or activate an Android runtime profile in the current product phase.
+- Linux/macOS may be claimed only for individually named capabilities whose adapters and complete support matrix have passed; they are not assumed to support MT5 UI interaction.
+- Platform identity must come from the verified platform identity contract owned by 04-platform, not from a user-supplied configuration string. Configuration may select only among profiles compatible with that verified identity.
+
+**Registry requirements**
+Each profile row must identify: stable profile ID, OS family, exact supported OS/build range, Python support range, architecture, display/session prerequisites, native dependency versions, enabled capability IDs, prohibited capabilities, evidence references, lifecycle status (CURRENT/FUTURE/UNSUPPORTED) and owner. No row may claim CURRENT without target evidence.
+
+**Required acceptance assertions**
+1. A forged or mismatched configured platform cannot override observed platform identity.
+2. Unknown OS/build, missing required native dependency or unsupported display/session state yields UNSUPPORTED/BLOCKED; no fallback to a broader profile.
+3. Every CURRENT row has passing install/build/test/native-target evidence for every declared version combination.
+4. Android selection is rejected in the current phase.
+5. Linux/macOS claims are capability-scoped and do not imply MT5 UI support.
+6. Profile resolution is deterministic and records the identity evidence and registry version.
+
+**Open decisions:** exact Windows build matrix, Python combinations, native dependency versions, display/session matrix and future-platform acceptance evidence. Do not invent compatibility ranges.
+
+## 14. Objective acceptance evidence
+
+Acceptance requires the exact assertions in §13, a reviewed decision for every OPEN item, target/runtime compatibility evidence where applicable, and independent validation under CAP-VAL-001. A benchmark reference or prose-only claim is insufficient. Until all mandatory evidence is present, Acceptance = NOT PROVEN and Release = BLOCKED.
 
 ## 15. Release gates
 - Invalid or ambiguous mandatory configuration must never silently become a usable default.
@@ -77,9 +99,9 @@ Evidence must bind to exact commit, build, schema/profile version, environment, 
 - New source types or secret providers require dependency/security review and ADR.
 - Do not modify main or merge a PR without explicit repository-owner approval.
 
-## 17. Benchmark comparison
-undefined
-Use Pydantic Settings, Django configuration and secure platform configuration as domain references; this is not a ranking claim. Pass requires deterministic, typed, auditable and secure behavior.
+## 17. Benchmark comparison (non-ranking)
+
+Compare the relevant practices with CPython's platform/version support discipline, Django's deployment configuration boundaries and Pydantic's typed immutable settings patterns. This is a domain-specific review rubric, not an equivalence or ranking claim. Acceptance is determined only by §13 and independent evidence.
 
 ## 18. Open decisions
 - Approve authoritative Python minimum/supported-version policy.
@@ -91,3 +113,12 @@ Use Pydantic Settings, Django configuration and secure platform configuration as
 **Implementation:** NOT IMPLEMENTED.  
 **Acceptance:** NOT PROVEN.  
 **Release:** BLOCKED until all applicable mandatory gates PASS.
+
+
+## 20. Review status
+
+**Specification:** Policy boundaries clarified; target-specific compatibility and unresolved decisions remain OPEN.  
+**Implementation:** NOT IMPLEMENTED.  
+**Acceptance:** NOT PROVEN.  
+**Release:** BLOCKED.  
+**Supersession:** This section supersedes earlier generic policy and acceptance wording in this file.

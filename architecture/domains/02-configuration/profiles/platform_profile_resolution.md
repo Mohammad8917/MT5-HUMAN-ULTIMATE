@@ -16,7 +16,7 @@
 
 ## 3. Ownership and consumers
 - Exclusive owner: Configuration Profiles.
-- Allowed consumers: platform adapter discovery و composition root..
+- Allowed consumers: platform adapter discovery و composition root.
 - Consumers receive validated immutable configuration only; they cannot access raw source loaders.
 
 ## 4. Allowed dependencies
@@ -28,9 +28,9 @@ profile انتخاب‌شده توسط config untrusted، fallback به قابل
 ## 6. Inputs and outputs
 ورودی: verified platform identity و profile registry. خروجی: platform profile سازگار یا unsupported/blocked.
 
-## 7. Owned policy contract
+## 7. Owned contract boundary
 
-### Platform profile registry and acceptance contract
+Platform identity is supplied by the verified contract owned by 04-platform. This file owns compatibility-profile resolution only; it cannot claim an OS/build/runtime combination as supported without target evidence.
 
 ## 8. Error and uncertainty behavior
 platform-specific permissions و data handling صریح؛ Android آینده غیرفعال بماند.

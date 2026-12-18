@@ -30,7 +30,7 @@ profile انتخاب‌شده توسط config untrusted، fallback به قابل
 
 ## 7. Owned policy contract
 
-## 20. Platform profile registry and acceptance contract
+### Platform profile registry and acceptance contract
 
 ## 8. Error and uncertainty behavior
 platform-specific permissions و data handling صریح؛ Android آینده غیرفعال بماند.
@@ -63,7 +63,7 @@ profile immutable و در طول session versioned؛ تعویض platform نیا�
 
 ## 13. Required profile/lifecycle acceptance tests
 
-## 20. Platform profile registry and acceptance contract
+### Platform profile registry and acceptance contract
 
 **Current target boundary**
 - Windows is the primary runtime environment for MT5 UI interaction. A Windows profile is not considered supported merely because the operating system is detected; its exact supported OS builds, Python versions, display/session conditions and required native dependencies must be listed in a verified compatibility matrix.
@@ -115,7 +115,7 @@ Compare the relevant practices with CPython's platform/version support disciplin
 **Release:** BLOCKED until all applicable mandatory gates PASS.
 
 
-## 20. Review status
+### Review status
 
 **Specification:** Policy boundaries clarified; target-specific compatibility and unresolved decisions remain OPEN.  
 **Implementation:** NOT IMPLEMENTED.  

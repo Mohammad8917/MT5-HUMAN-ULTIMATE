@@ -55,7 +55,6 @@ publish اتمیک؛ مصرف‌کنندگان snapshot ثابت می‌گیرن
 - Apply least privilege, path restrictions, allowlists, bounded parsing and data minimization.
 
 ## 10. State ownership and concurrency
-§§8–10, 16, 25–27, 39–40؛ G-LIFECYCLE؛ G-TRACE
 - Published configuration is immutable and generation-bound.
 - Concurrent readers use a stable snapshot; updates are atomic and cannot mutate a snapshot already in use.
 
@@ -112,7 +111,7 @@ Compare the lifecycle boundary with Django's application configuration/startup d
 - Whether any production reload is enabled; default remains DISABLED under CFG-007.
 - Rollback/last-known-good behavior and compatibility of old/new consumer generations.
 - Approved source classes, source precedence, schema field inventory, platform/profile registry and secret provider as defined by CFG-001/003/004/005/006/008/010.
-- Python support conflict between Constitution §4 (>=3.12,<3.15 proposed) and the project owner's >=3.13 target; resolve through ADR and CI matrix.
+- ADR-PLAT-001 records minimum Python 3.13 and excludes Python 3.12. Constitution §§4 and 19 harmonization, configuration metadata/lock/CI alignment and exact runtime compatibility evidence remain required.
 
 ## 19. Status
 **Specification:** Drafted for review.  

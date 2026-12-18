@@ -8,7 +8,8 @@
 **Normative sources:** Engineering Constitution 2026; PH-01 CAP Matrix; approved ADRs.
 
 ## 1. Single responsibility
-تعریف metric measurement با name, unit, temporality, aggregation, dimensions و bounds مستقل از backend.
+
+تعریف یک measurement عددی typed با instrument، unit، temporality، aggregation و bounded dimensions؛ مستقل از exporter/backend.
 
 ## 2. Explicit exclusions
 محاسبه business KPI بدون تعریف owner یا ارسال به backend.
@@ -28,14 +29,25 @@ unbounded cardinality، ambiguous unit، metric name collision، raw PII labels 
 ورودی: measurement event. خروجی: typed MetricMeasurement.
 
 ## 7. Schema and invariants
-name، instrument type، unit، value, temporality, aggregation, bounded attributes, resource identity و timestamp.
-- Units, timestamp semantics, cardinality bounds, field sensitivity and versioning are explicit.
-- Unknown or stale values must never be reported as a healthy/valid state by default.
+
+Required fields:
+- `measurement_id`: stable measurement identity when individual sample identity is required by the instrument.
+- `metric_name`: registered stable metric name.
+- `instrument_type`: COUNTER, UP_DOWN_COUNTER, GAUGE or HISTOGRAM; other types require registry approval.
+- `unit`: explicit registered unit; unitless must be declared, never assumed.
+- `value`: finite numeric value or typed histogram buckets/counts; NaN/Inf are invalid.
+- `temporality`: CUMULATIVE or DELTA.
+- `aggregation`: explicit aggregation function and reset semantics.
+- `dimensions`: bounded, registered, low-cardinality attributes; no PII, secrets or unbounded IDs.
+- `resource_id`: stable producer/component identity.
+- `observed_at`: timezone-aware UTC instant.
+- `schema_version`: measurement schema version.
+
+Counter reset, monotonicity, histogram bucket boundaries and dimension cardinality are part of the metric definition, not exporter guesses. No business KPI is defined without a named domain owner and semantic formula. Numeric/cardinality limits remain OPEN pending target workload and privacy approval.
 
 ## 8. Errors and uncertainty
-invalid unit/type، NaN/Inf، overflow، unknown instrument و excessive attributes reject/flag شوند.
-- Preserve UNKNOWN, DEGRADED and UNAVAILABLE as distinct from HEALTHY.
-- Invalid measurements/context are rejected or marked with explicit diagnostics.
+
+Unknown metric name/type/unit, NaN/Inf, overflow, ambiguous temporality or unregistered high-cardinality dimension is rejected or explicitly reported as invalid; no silent unit conversion or default aggregation.
 
 ## 9. Security and privacy
 labels نباید secret/PII داشته باشند؛ cardinality و retention محدود.
@@ -53,13 +65,22 @@ thread-safe aggregation semantics و temporality reset واضح؛ bounded memory
 - Shutdown flush policy and bounded timeout belong to adapter conformance requirements.
 
 ## 12. Requirement and CAP traceability
+
 - Engineering Constitution §§7–10, 25–27, 40 as applicable.
-- Cross-cutting gates: G-PRIVACY, G-PROVENANCE, G-LIFECYCLE and G-TRACE.
-- Primary CAP links: CAP-OPS-001, CAP-QUAL-001 and CAP-VAL-001.
+- PH-01 G-PRIVACY, G-LIFECYCLE and G-TRACE.
+- CAP-OPS-001 covers bounded exporter/aggregation lifecycle; CAP-QUAL-001 covers schema/quality enforcement; CAP-VAL-001 covers independent acceptance.
+- CTR-017 owns measurement semantics; CTR-019 only wraps a reference to this typed signal.
 
 ## 13. Required tests
-unit consistency، NaN/Inf rejection، cardinality limits، concurrency aggregation، reset/temporality و redaction tests.
-Also require schema/serialization, boundary, concurrency, privacy, failure/backpressure and compatibility tests as applicable.
+
+1. Reject non-finite values, overflow and unit mismatch.
+2. Verify every metric name/instrument/unit/temporality/aggregation is registered.
+3. Test cumulative/delta reset and monotonic counter semantics.
+4. Test histogram boundaries, count/sum consistency and aggregation determinism.
+5. Reject unregistered/high-cardinality dimensions and PII/secret labels.
+6. Test concurrency aggregation and bounded memory at approved limits.
+7. Verify exporter outage/backpressure/loss is visible and cannot block safety-critical domain logic.
+8. Test UTC timestamps, serialization, version compatibility and migration.
 
 ## 14. Acceptance evidence
 metric schema, instrument definitions, cardinality report و exporter conformance.
@@ -76,8 +97,8 @@ Evidence must include schema hash, signal source, environment, tool versions, te
 - Do not modify main or merge a PR without explicit repository-owner approval.
 
 ## 17. Benchmark comparison
-مقایسه با OpenTelemetry metrics API؛ قبولی: semantic units, bounded cardinality و aggregation دقیق.
-Use OpenTelemetry Python semantic conventions and signal APIs as the primary reference; this is not a ranking claim. Pass requires bounded, privacy-safe, interoperable and reproducible contracts.
+
+Use OpenTelemetry Metrics API and semantic conventions as the primary reference. This is not a ranking claim; acceptance requires explicit units, temporality, aggregation and bounded dimensions.
 
 ## 18. Open decisions
 - Numeric cardinality, buffer, retention and sampling limits require workload and privacy review; do not guess.

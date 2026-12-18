@@ -15,7 +15,7 @@
 
 ## 3. Ownership and consumers
 - Exclusive owner: Contracts — Requirements Traceability.
-- Allowed consumers: تمام contributors، domain owners، reviewers و release governance..
+- Allowed consumers: تمام contributors، domain owners، reviewers و release governance.
 - This file is a traceability derivative; it cannot weaken or replace its normative source.
 
 ## 4. Allowed dependencies

@@ -43,13 +43,13 @@ secret material short-lived؛ concurrent retrieval محدود؛ zeroization best
 - Never place secret material in source control, configuration snapshots, logs or test artifacts.
 
 ## 10. State ownership and concurrency
-- Published configuration and diagnostics are immutable snapshots.
-- Define synchronization, cancellation, timeout and shutdown semantics wherever applicable.
+
+Secret resolution is caller-scoped and operation-scoped. The provider adapter must bind each request to an authenticated caller, purpose, secret reference and authorization decision. No secret value is placed in a shared configuration snapshot or process-global cache. Concurrent retrieval is bounded by the approved provider contract; cancellation and timeout are propagated without retrying an operation whose delivery/result is unknown.
 
 ## 11. Lifecycle and resources
-- Configuration validation precedes dependent component startup.
-- Cleanup is deterministic, idempotent and observable; no unbounded watcher/task/retry loop.
-- Reload behavior is disabled unless an approved atomic snapshot policy explicitly enables it.
+
+Provider handles and temporary secret buffers are owned by the resolution operation and released on success, failure, timeout and cancellation. The system must not claim guaranteed memory zeroization unless the selected runtime/provider proves it. Secret material is exposed only for the minimum operation scope; expiry, rotation and revocation follow the approved provider ADR. No provider or fallback is currently approved.
+
 
 ## 12. Normative traceability and CAP mapping
 

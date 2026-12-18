@@ -43,7 +43,6 @@ aggregation deterministic و thread-safe؛ diagnostics immutable پس از تو�
 - Never place secret material in source control, configuration snapshots, logs or test artifacts.
 
 ## 10. State ownership and concurrency
-§§5–7, 10, 26, 30, 40؛ G-PRIVACY؛ G-TRACE
 - Published configuration and diagnostics are immutable snapshots.
 - Define synchronization, cancellation, timeout and shutdown semantics wherever applicable.
 

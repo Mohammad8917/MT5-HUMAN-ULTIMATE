@@ -9,7 +9,8 @@
 **Contract stability:** Versioned public contract; schema compatibility is mandatory.
 
 ## 1. Single responsibility
-تعریف semantic versioning، backward/forward compatibility، deprecation، consumer migration و replay rules برای event schemas.
+
+تعریف قواعد compatibility، version evolution، deprecation، migration و consumer support برای schema رویداد؛ نه تعریف event payload یا transport.
 
 ## 2. Explicit exclusions
 تغییر payload بدون version bump یا تضمین سازگاری بدون test.
@@ -29,14 +30,21 @@ silent breaking change، version reuse، implicit migration یا حذف فیلد
 ورودی: proposed schema change. خروجی: version decision، compatibility classification و migration obligations.
 
 ## 7. Contract schema and invariants
-schema version monotonic؛ event type immutable; major/minor semantics documented; unknown version behavior explicit.
-- Field names, types, units, nullability, bounds and enum evolution must be explicit.
-- No implicit authority or permissive fallback is conveyed by a schema.
+
+Versioning applies to the event payload schema referenced by CTR-006. The version is independent of application/build version.
+
+**Compatibility classification**
+- BREAKING: removes/renames a required field, changes type/units/meaning, tightens constraints incompatibly, changes enum meaning, or changes ordering/idempotency semantics. Requires a new major schema version and migration/consumer impact review.
+- ADDITIVE: adds an optional field with explicit default/unknown-field policy or a new independently registered event type. May use a minor schema version only after old consumers are proven safe.
+- NON_SEMANTIC: documentation/metadata change with no wire or behavior change; may use patch/document revision only and must not alter payload interpretation.
+
+Exact version syntax and registry storage are OPEN pending ADR; the minimum rule is that breaking changes increment major and schema versions are never reused.
+
+Every registered event version must define producer compatibility, consumer compatibility, migration function/version, deprecation start/end, replay policy and rollback/forward-compatibility constraints. Unknown major versions are rejected. Unknown additive fields may be ignored only when explicitly declared ignorable; unknown enum values must not silently map to a permissive default.
 
 ## 8. Errors and uncertainty
-حذف/تغییر فیلد privacy-sensitive نیازمند retention/data impact review.
-- Invalid or unverifiable data is rejected or explicitly marked UNKNOWN/NOT PROVEN.
-- Distinguish FAIL, BLOCKED, OPEN and NOT PROVEN.
+
+Missing consumer compatibility proof, undocumented migration, reused version, expired deprecation window or unsupported major version => BLOCKED/REJECTED. Replay is not a migration mechanism unless a versioned deterministic upcaster is approved.
 
 ## 9. Security and privacy
 consumer compatibility matrix immutable per release; migrations pure and deterministic.
@@ -54,13 +62,23 @@ consumer compatibility matrix immutable per release; migrations pure and determi
 - Cleanup, cancellation, delivery and replay guarantees are stated explicitly where relevant.
 
 ## 12. Requirement and CAP traceability
-- Engineering Constitution §§8, 10, 12, 16, 25–28, 38–41 as applicable.
-- Cross-cutting gates: G-PROVENANCE, G-PRIVACY, G-LIFECYCLE and G-TRACE.
-- Primary CAP links: CAP-QUAL-001, CAP-OPS-001 and domain-specific CAPs identified above.
+
+- Engineering Constitution §38.2 requires event schema version, correlation ID, UTC time and retry/idempotency policy; breaking contract changes require major version, migration/compatibility plan and deprecation window.
+- PH-01 G-PROVENANCE, G-LIFECYCLE and G-TRACE.
+- CAP-QUAL-001 covers reproducible schema/CI checks; CAP-VAL-001 covers independent acceptance.
+- CTR-005 owns event semantics; CTR-006 owns serialized schema; CTR-007 owns evolution policy.
 
 ## 13. Required tests
-schema diff, compatibility matrix, ADR and CI artifacts.
-Include producer/consumer contract tests, serialization, boundary/fuzz/property tests, compatibility tests, concurrency and negative-path tests as applicable.
+
+1. Classify each proposed change as BREAKING, ADDITIVE or NON_SEMANTIC using the rules in §7.
+2. Reject a breaking change without major version increment, migration and consumer impact record.
+3. Prove additive changes remain readable by every supported old consumer before approval.
+4. Verify old/new producer-consumer compatibility across the declared support window.
+5. Reject schema version reuse and unknown major versions.
+6. Test unknown fields and enum values under explicit forward-compatibility rules.
+7. Test upcaster determinism, idempotency and provenance if migration/replay is supported.
+8. Verify deprecation start/end, consumer inventory and removal gate.
+9. Bind compatibility results to exact schema versions and commit SHAs.
 
 ## 14. Acceptance evidence
 مقایسه با API evolution در FastAPI/Pydantic؛ قبولی: هیچ breaking event change بدون migration و consumer proof.
@@ -77,8 +95,8 @@ Evidence must identify exact schema version/hash, producer and consumer versions
 - Do not modify main or merge a PR without explicit repository-owner approval.
 
 ## 17. Benchmark comparison
-undefined
-Compare contract rigor with Pydantic/FastAPI and lifecycle/telemetry patterns with OpenTelemetry; this is not a ranking claim. Pass requires deterministic schemas and independently reproducible tests.
+
+Compare schema evolution with versioned API/RFC practices in Pydantic/FastAPI ecosystems. This is not a ranking claim; acceptance requires old/new consumer proof, migration and no silent breaking change.
 
 ## 18. Open decisions
 - Approve serialization format, registry implementation, compatibility window and retention values where not fixed by normative sources.

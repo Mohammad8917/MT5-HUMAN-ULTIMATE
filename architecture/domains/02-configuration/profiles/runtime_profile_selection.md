@@ -43,7 +43,6 @@ profile در startup تثبیت می‌شود؛ تغییر نیازمند restar
 - Apply least privilege, path restrictions, allowlists, bounded parsing and data minimization.
 
 ## 10. State ownership and concurrency
-§§1–10, 24, 26, 35–40؛ G-SAFE؛ G-AUTH
 - Published configuration is immutable and generation-bound.
 - Concurrent readers use a stable snapshot; updates are atomic and cannot mutate a snapshot already in use.
 

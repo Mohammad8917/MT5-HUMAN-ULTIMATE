@@ -6,7 +6,7 @@
 **Owner:** Configuration Lifecycle  
 **Consumers:** composition root، application startup/shutdown و domain configuration consumers.  
 **Normative sources:** Engineering Constitution 2026; PH-01 CAP Matrix; approved ADRs.  
-**Python policy:** ADR-PLAT-001 (04-platform, commit `c0cb2001889d8e28347b13fa36e17b25ba6b7a90`) records the product minimum as Python 3.13; Python 3.12 is not supported. Later stable minor releases remain evaluation-only until the full compatibility matrix passes. Constitution §§4 and 19 and CI/configuration metadata still require cross-domain harmonization; runtime compatibility is NOT PROVEN.
+**Python policy:** ADR-PLAT-001 (04-platform) records the product minimum as Python 3.13; Python 3.12 is not supported. Later stable minor releases remain evaluation-only until the full compatibility matrix passes. Constitution §§4 and 19 have been harmonized with the ADR in `01-foundation`; configuration metadata/lock constraints and CI matrices still require alignment. Runtime compatibility is NOT PROVEN.
 
 ## 1. Single responsibility
 تعریف چرخهٔ load→parse→validate→resolve→publish→retire و تضمین snapshot معتبر برای مصرف‌کنندگان.
@@ -111,7 +111,7 @@ Compare the lifecycle boundary with Django's application configuration/startup d
 - Whether any production reload is enabled; default remains DISABLED under CFG-007.
 - Rollback/last-known-good behavior and compatibility of old/new consumer generations.
 - Approved source classes, source precedence, schema field inventory, platform/profile registry and secret provider as defined by CFG-001/003/004/005/006/008/010.
-- ADR-PLAT-001 records minimum Python 3.13 and excludes Python 3.12. Constitution §§4 and 19 harmonization, configuration metadata/lock/CI alignment and exact runtime compatibility evidence remain required.
+- ADR-PLAT-001 records minimum Python 3.13 and excludes Python 3.12. Constitution §§4 and 19 are harmonized in `01-foundation`; configuration metadata/lock/CI alignment and exact runtime compatibility evidence remain required.
 
 ## 19. Status
 **Specification:** Drafted for review.  

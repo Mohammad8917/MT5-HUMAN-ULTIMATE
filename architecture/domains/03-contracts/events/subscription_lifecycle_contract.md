@@ -9,7 +9,8 @@
 **Contract stability:** Versioned public contract; schema compatibility is mandatory.
 
 ## 1. Single responsibility
-تعریف subscribe/unsubscribe، ownership، delivery guarantees، cancellation، backpressure و shutdown semantics برای event consumers.
+
+تعریف state machine و completion semantics برای subscribe/unsubscribe، delivery contract، cancellation و backpressure در event consumer.
 
 ## 2. Explicit exclusions
 پیاده‌سازی broker یا مالکیت event business logic.
@@ -29,14 +30,29 @@ subscription بدون owner، implicit background task، unbounded queue، callb
 ورودی: subscription request و consumer identity. خروجی: subscription handle و explicit lifecycle result.
 
 ## 7. Contract schema and invariants
-subscription_id، consumer_id، filter, delivery mode، buffer policy، start/stop state، cancellation و completion semantics.
-- Field names, types, units, nullability, bounds and enum evolution must be explicit.
-- No implicit authority or permissive fallback is conveyed by a schema.
+
+CTR-008 defines a subscription handle lifecycle, not the broker or event business logic.
+
+Required members:
+- `subscription_id`, `consumer_id`, `event_filter_id`: stable registered identities.
+- `delivery_mode`: adapter-declared guarantee; values and actual guarantees must be documented per adapter, never inferred.
+- `buffer_policy`: bounded queue capacity, overflow behavior and backpressure policy; numeric capacity remains OPEN until workload approval.
+- `state`: REQUESTED, ACTIVE, CANCELLING, DRAINING, CLOSED, FAILED or UNKNOWN.
+- `cancellation_scope`, `deadline_utc`, `created_at`: cancellation identity and UTC timestamps; elapsed waits use monotonic clock.
+- `in_flight_count` and `acknowledgement_ref`: required for unsubscribe completion.
+- `failure_ref`: optional CTR-004/CTR-031 reference.
+
+Unsubscribe semantics:
+- Unsubscribe is idempotent.
+- Once unsubscribe is acknowledged COMPLETE, no new callback may begin for that subscription.
+- Already in-flight callbacks must either finish within the approved deadline or be explicitly cancelled and reported.
+- CLOSED requires zero in-flight callbacks, queue/resource release and verified cleanup.
+- If the deadline expires or callback/cleanup state is unknown, result is TIMED_OUT/UNKNOWN, never CLOSED.
+- Delivery is not exactly-once by default; duplicate/loss/order behavior is declared by each adapter.
 
 ## 8. Errors and uncertainty
-duplicate registration، invalid filter، handler failure و unsubscribe race باید typed outcome داشته باشند.
-- Invalid or unverifiable data is rejected or explicitly marked UNKNOWN/NOT PROVEN.
-- Distinguish FAIL, BLOCKED, OPEN and NOT PROVEN.
+
+Unknown delivery guarantee, unbounded queue, lost acknowledgement, callback after CLOSED or unresolved in-flight work => FAILED/UNKNOWN and release remains blocked. An unsubscribe request is not proof of completion.
 
 ## 9. Security and privacy
 authorization و data filtering قبل از delivery؛ event payload privacy scope حفظ شود.
@@ -54,13 +70,22 @@ unsubscribe باید idempotent باشد؛ after-completion delivery ممنوع�
 - Cleanup, cancellation, delivery and replay guarantees are stated explicitly where relevant.
 
 ## 12. Requirement and CAP traceability
-- Engineering Constitution §§8, 10, 12, 16, 25–28, 38–41 as applicable.
-- Cross-cutting gates: G-PROVENANCE, G-PRIVACY, G-LIFECYCLE and G-TRACE.
-- Primary CAP links: CAP-QUAL-001, CAP-OPS-001 and domain-specific CAPs identified above.
+
+- Engineering Constitution §§8, 10, 12, 16, 25–28, 38–41; §26 requires bounded queues/backpressure/cancellation and §38.2 rejects implicit exactly-once assumptions.
+- PH-01 G-LIFECYCLE, G-PRIVACY and G-TRACE.
+- CAP-OPS-001 directly covers subscription lifecycle, cancellation, backpressure and shutdown.
+- CTR-008 owns subscription lifecycle; CTR-025 owns bounded work; CTR-032 owns resource leases; CTR-034 owns coordinated shutdown.
 
 ## 13. Required tests
-subscribe/unsubscribe race، cancellation while blocked، slow consumer/backpressure، handler fault، duplicate registration و shutdown tests.
-Include producer/consumer contract tests, serialization, boundary/fuzz/property tests, compatibility tests, concurrency and negative-path tests as applicable.
+
+1. Test every subscription state transition and reject illegal transitions.
+2. Prove unsubscribe is idempotent for repeated identical requests.
+3. Race unsubscribe with new delivery and in-flight callbacks; after COMPLETE no callback may begin.
+4. Verify in-flight callbacks finish or are cancelled within approved deadline; numeric deadline remains OPEN until workload approval.
+5. Inject lost acknowledgement and cleanup failure; state must be UNKNOWN/FAILED, never CLOSED.
+6. Saturate queue and verify bounded memory, explicit backpressure/overflow and loss accounting.
+7. Verify adapter declares actual delivery/order/duplicate guarantees and never claims exactly-once without proof.
+8. Verify cancellation/shutdown closes all subscriptions and no task/handle leaks remain.
 
 ## 14. Acceptance evidence
 lifecycle traces، queue metrics، leak checks و adapter conformance results.
@@ -77,8 +102,8 @@ Evidence must identify exact schema version/hash, producer and consumer versions
 - Do not modify main or merge a PR without explicit repository-owner approval.
 
 ## 17. Benchmark comparison
-مقایسه با OpenTelemetry lifecycle/subscription patterns؛ قبولی: deterministic unsubscribe و bounded resource use.
-Compare contract rigor with Pydantic/FastAPI and lifecycle/telemetry patterns with OpenTelemetry; this is not a ranking claim. Pass requires deterministic schemas and independently reproducible tests.
+
+Compare lifecycle guarantees with OpenTelemetry listener/subscription patterns and structured concurrency. This is not a ranking claim; acceptance requires race, backpressure, unsubscribe and leak tests.
 
 ## 18. Open decisions
 - Approve serialization format, registry implementation, compatibility window and retention values where not fixed by normative sources.

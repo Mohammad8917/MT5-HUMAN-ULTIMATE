@@ -63,7 +63,7 @@ This file defines only its owned file-loading behavior. The canonical field inve
 
 ## 13. Required file-specific tests
 
-## 20. File-loading decision and acceptance contract
+### File-loading decision and acceptance contract
 
 **Approved behavior now**
 - Treat every configuration file as untrusted data; parsing MUST NOT execute code, instantiate arbitrary objects, import modules or perform domain actions.

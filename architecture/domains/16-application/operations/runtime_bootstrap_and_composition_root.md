@@ -18,7 +18,7 @@ Concrete constructors/adapters are referenced only here or in explicitly approve
 Validate executable/path configuration and secrets references without logging secret values. Do not start MT5 or perform UI actions implicitly during bootstrap. No order action is wired. Shutdown is delegated to resource owners through lifecycle contracts.
 
 ## CAP and contract traceability
-CAP-OPS-001, CAP-QUAL-001, CAP-VAL-001; CT-ENG-001, CT-016 health status, CT-032 resource lifecycle, CT-033 runtime readiness and CT-034 shutdown signal.
+CAP-OPS-001, CAP-QUAL-001, CAP-VAL-001; CT-ENG-001, CTR-016 health status, CTR-032 resource lifecycle, CTR-033 runtime readiness and CTR-034 shutdown signal.
 
 ## Mandatory boundaries
 Application coordinates published contracts only; it does not own low-level telemetry or adapters. No MT5 Python API, MQL5 bridge, external market data, order execution or trading recommendation. automated_order_execution=false and human_confirmation_required=true. Prohibited order actions and aliases remain unreachable. Unknown state fails closed. Bounded resources, explicit lifecycle/cancellation/correlation, immutable snapshots and privacy minimization are required.

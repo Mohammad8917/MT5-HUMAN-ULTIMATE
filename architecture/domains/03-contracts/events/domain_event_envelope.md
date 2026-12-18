@@ -18,7 +18,7 @@
 
 ## 3. Ownership and consumers
 - Exclusive owner: Contracts — Events.
-- Allowed consumers: event producers/consumers، Application و Observability..
+- Allowed consumers: event producers/consumers، Application و Observability.
 - Producers may create values only through the approved schema; consumers must not depend on private implementation details.
 
 ## 4. Allowed dependencies

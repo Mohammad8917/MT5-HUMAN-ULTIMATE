@@ -17,7 +17,7 @@
 
 ## 3. Ownership and consumers
 - Exclusive owner: Contracts — Chart.
-- Allowed consumers: Chart Engine، Vision، Market Data، Market Structure، Drawing و Validation..
+- Allowed consumers: Chart Engine، Vision، Market Data، Market Structure، Drawing و Validation.
 - Producers may create values only through the approved schema; consumers must not depend on private implementation details.
 
 ## 4. Allowed dependencies

@@ -43,13 +43,13 @@ environment snapshot در startup capture شود؛ mutation محیط پس از �
 - Apply least privilege, path restrictions, allowlists, bounded parsing and data minimization.
 
 ## 10. State ownership and concurrency
-- Published configuration is immutable and generation-bound.
-- Concurrent readers use a stable snapshot; updates are atomic and cannot mutate a snapshot already in use.
+
+Only the composition/bootstrap boundary may capture the minimal environment snapshot. CFG-004 receives that immutable snapshot and performs strict conversion against a pinned CFG-010 schema. It does not read or mutate the process environment during field conversion. Concurrent conversions operate on the same captured values and cannot observe later ambient environment changes; case-normalization collisions are detected before mapping.
 
 ## 11. Lifecycle and resources
-- Configuration is loaded and validated before dependent services start.
-- Startup failure is fail-closed; shutdown releases file handles, watchers and subscriptions deterministically.
-- Runtime reload is prohibited unless a separate approved policy defines atomic publication, rollback and consumer consistency.
+
+The captured environment snapshot is operation-scoped and contains only allowlisted names. It is not persisted or emitted as a diagnostic dump. Conversion results and source provenance are retained only in the candidate configuration pipeline; secret values are replaced by opaque references before publication. No watcher or background polling is permitted.
+
 
 ## 12. Normative traceability and CAP mapping
 

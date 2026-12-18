@@ -30,7 +30,7 @@ plaintext secret in repository/config, env dump, exception, screenshot, logs, te
 
 ## 7. Owned contract and invariants
 
-## 20. Secret-provider decision and acceptance contract
+### Secret-provider decision and acceptance contract
 
 ## 8. Error and uncertainty behavior
 least privilege، caller authorization، audit without value، redaction و secure memory handling تا حد امکان.
@@ -63,7 +63,7 @@ secret material short-lived؛ concurrent retrieval محدود؛ zeroization best
 
 ## 13. Required security/validation tests
 
-## 20. Secret-provider decision and acceptance contract
+### Secret-provider decision and acceptance contract
 
 **Provider decision:** No concrete secret provider is approved by the current normative documents. The phrase “approved OS credential store/provider interface” is a future boundary, not evidence that a provider exists or is selected. Provider ID, platform support, authorization model, timeout, expiry and rotation semantics remain OPEN pending a security-reviewed ADR.
 
@@ -117,7 +117,7 @@ Compare only the relevant practices with Pydantic's typed validation/error behav
 **Release:** BLOCKED until all applicable mandatory gates PASS.
 
 
-## 20. Review status
+### Review status
 
 **Specification:** Contract and failure behavior clarified; provider/namespace decisions remain OPEN.  
 **Implementation:** NOT IMPLEMENTED.  

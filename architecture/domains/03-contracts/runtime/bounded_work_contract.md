@@ -17,7 +17,7 @@
 
 ## 3. Ownership and consumers
 - Exclusive owner: Contracts — Runtime.
-- Allowed consumers: Application، Platform، adapters و تمام resource owners..
+- Allowed consumers: Application، Platform، adapters و تمام resource owners.
 - No consumer may import this owner's private implementation.
 
 ## 4. Allowed dependencies

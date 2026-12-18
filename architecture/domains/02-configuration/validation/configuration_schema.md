@@ -6,7 +6,7 @@
 **Owner:** Configuration Validation  
 **Consumers:** file/env loaders، profile resolver و application composition.  
 **Normative sources:** Engineering Constitution 2026; PH-01 CAP Matrix; approved ADRs.  
-**Python policy:** minimum-version and future stable-version matrix remain OPEN until one authoritative ADR and CI matrix are approved.
+**Python policy:** ADR-PLAT-001 (04-platform, commit `c0cb2001889d8e28347b13fa36e17b25ba6b7a90`) records the product minimum as Python 3.13; Python 3.12 is not supported. Later stable minor releases remain evaluation-only until the full compatibility matrix passes. Constitution §§4 and 19 and CI/configuration metadata still require cross-domain harmonization; runtime compatibility is NOT PROVEN.
 
 ## 1. Single responsibility
 تعریف schema versioned و typed برای تنظیمات محصول، constraints، defaults، sensitivity، mutability و migration policy.
@@ -136,7 +136,7 @@ The following decisions are intentionally unresolved; no values may be invented 
 - Approved secret provider(s), caller authorization, retrieval timeout/expiry and rotation behavior (CFG-008).
 - Exact supported OS/runtime capability matrix (CFG-005/006).
 - Reload enablement, rollback/last-known-good behavior and consumer lease compatibility (CFG-007).
-- Python compatibility conflict: Constitution §4 proposes Python >=3.12,<3.15 with CI on 3.12/3.13/3.14; the project owner's stated target is minimum 3.13 and future stable releases. Resolve through an approved ADR and CI matrix; do not silently override the Constitution or claim future versions supported without evidence.
+- ADR-PLAT-001 records minimum Python 3.13; Python 3.12 is unsupported; later stable minors require full matrix evidence. Constitution §§4 and 19 harmonization, metadata/lock/CI alignment and runtime proof remain required.
 - Android remains future-reserved and disabled; it is not part of the current runtime support matrix.
 
 ## 19. Status

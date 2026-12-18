@@ -16,7 +16,7 @@
 
 ## 3. Ownership and consumers
 - Exclusive owner: Configuration Secrets.
-- Allowed consumers: secret provider adapter و مصرف‌کننده‌ای که مجوز نیاز دارد؛ نه تمام دامنه‌ها..
+- Allowed consumers: secret provider adapter و مصرف‌کننده‌ای که مجوز نیاز دارد؛ نه تمام دامنه‌ها.
 - Consumers receive only validated immutable configuration or the specific reference/diagnostic contract owned here.
 
 ## 4. Allowed dependencies
@@ -28,9 +28,9 @@ plaintext secret in repository/config, env dump, exception, screenshot, logs, te
 ## 6. Inputs and outputs
 ورودی: opaque secret reference و caller purpose. خروجی: short-lived secret material یا typed denial/failure.
 
-## 7. Owned contract and invariants
+## 7. Owned contract boundary
 
-### Secret-provider decision and acceptance contract
+This file owns opaque secret references, caller-scoped resolution and redaction. No concrete provider is approved; no plaintext or implicit fallback is permitted. Provider choice and authorization semantics require a security-reviewed ADR.
 
 ## 8. Error and uncertainty behavior
 least privilege، caller authorization، audit without value، redaction و secure memory handling تا حد امکان.

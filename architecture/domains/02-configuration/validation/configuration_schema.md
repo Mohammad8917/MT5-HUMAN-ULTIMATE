@@ -200,3 +200,43 @@ The normative sources prove that retention/deletion behavior must be configurabl
 - These are owner-document defects outside the 02-configuration branch. They require correction by 01-foundation and harmonization with the platform ADR; CFG-010 must not rewrite another domain's source.
 
 **Audit disposition:** one requirement-derived policy class (retention/deletion) identified, zero exact product configuration keys approved. CFG-010 correctly remains NOT ACCEPTED; a complete registry cannot be fabricated from the current source set.
+
+
+## 23. Cross-domain retention contract gap (owner decision required)
+
+Review of the owner-branch sources confirms that retention/deletion is a real requirement, but the semantic policy and storage-enforcement boundary is not yet contractually closed.
+
+| Source | What it explicitly owns or requires | Missing or conflicting point |
+|---|---|---|
+| SAFE-PRIV-001 (14-safety, privacy/evidence_retention_privacy_policy.md) | 14-safety owns purpose limitation, access, retention/privacy constraints and requires evidence to be kept only for an approved purpose and period | It does not define the record-class taxonomy, approved periods, legal-hold authority, review cadence or deletion disposition for each class |
+| PERSIST-RET-001 (15-persistence, retention/data_retention_and_deletion_policy.md) | 15-persistence claims ownership of record-class retention, deletion eligibility, legal/approved holds and deletion evidence; it also states that retention/deletion follows 14-safety | This overlaps with the Safety-owned policy boundary. No approved cross-domain contract defines who decides periods/holds versus who enforces them |
+| PERSIST-OPS-003 (15-persistence, operations/diagnostic_retention_and_purge_policy.md) | Persistence owns bounded diagnostic purge mechanics, auditability, immutable records, hold protection and storage failure behavior | No approved diagnostic record classes, retention periods, purge trigger semantics or hold-release authority are supplied |
+| SAFE-OPS-002 (14-safety, operations/diagnostic_export_authorization_and_data_minimization.md) | 14-safety owns export authorization, minimization, redaction and privacy constraints | It requires explicit retention/deletion policy but does not define the record schedule or persistence execution contract |
+| PH-01 CAP-DATA-001 and Constitution §27 | Data governance and configurable/auditable retention are required; target thresholds remain OPEN | Neither source supplies product-specific periods, a field schema or a complete decision authority matrix |
+
+### 23.1 Proposed ownership split — NOT YET APPROVED
+
+- 14-safety should own policy semantics: purpose, data classification constraints, allowed retention rationale/period approval, legal or privacy holds, review requirements, and authorization to dispose or export.
+- 15-persistence should own enforcement mechanics: durable record-class metadata, retention eligibility evaluation against the approved policy contract, hold-state enforcement, purge execution, referential-integrity handling, deletion verification and audit evidence.
+- 02-configuration may expose only the approved policy inputs after 14-safety and 15-persistence approve one versioned shared contract. Configuration must not decide legal purpose, invent retention periods or override a hold.
+- 16-application may coordinate lifecycle and operational reporting but must not become the policy authority or directly delete records.
+
+This split is a proposed resolution for owner review, not an accepted architecture decision. Until an ADR or signed owner decision establishes it, the ownership conflict remains OPEN and blocks registration of any retention/deletion configuration field.
+
+### 23.2 Required cross-domain decision record
+
+The owners must jointly approve a versioned contract that defines, at minimum:
+- record-class identity and accountable semantic owner;
+- data classification, purpose and permitted processing;
+- who approves the retention rationale and period, including jurisdiction-specific legal review where applicable;
+- period representation, start event, expiry calculation, review cadence and early-disposal rules;
+- hold types, authority to place/release a hold, precedence over expiry and auditable reason;
+- disposal action per class (delete, anonymize, aggregate, archive or retain under an approved exception);
+- treatment of immutable evidence, superseding records, linked blobs, backups, replicas and exports;
+- partial-failure, retry, idempotency, verification and audit-evidence semantics;
+- configuration mutability/reload behavior, migration/versioning and safe default when policy is missing or contradictory;
+- positive, negative, boundary, hold, recovery, privacy and real-backend acceptance tests.
+
+No numeric period, record class, configuration key, default, deletion algorithm or legal-hold rule is approved by the currently inspected documents.
+
+**Audit disposition:** cross-domain retention requirement confirmed; policy/enforcement ownership contract OPEN; zero retention configuration fields approved. CFG-010 remains NOT ACCEPTED and Release remains BLOCKED.

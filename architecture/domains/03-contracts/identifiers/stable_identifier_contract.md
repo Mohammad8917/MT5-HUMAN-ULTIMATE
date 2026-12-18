@@ -16,7 +16,7 @@
 
 ## 3. Ownership and consumers
 - Exclusive owner: Contracts — Identifiers.
-- Allowed consumers: تمام دامنه‌ها و persistence/observability..
+- Allowed consumers: تمام دامنه‌ها و persistence/observability.
 - Consumers use this public contract only; no direct import of owner internals.
 
 ## 4. Allowed dependencies

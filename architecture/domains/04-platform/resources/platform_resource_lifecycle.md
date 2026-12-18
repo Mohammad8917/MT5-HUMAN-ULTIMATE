@@ -34,7 +34,7 @@ Lifecycle transitions must be serialized or protected by an explicit concurrency
 No unbounded wait during shutdown. Cleanup has deadlines and bounded retries only where idempotence is proven; no blind retry. Measure acquisition and cleanup latency on representative Windows workloads.
 
 ## Traceability
-Constitution §§6–10, 8, 22–24, 26–30, 40. Supporting CAPs: CAP-OPS-001, CAP-QUAL-001, CAP-VAL-001.
+Constitution §§6–10, 22–24, 26–30, 40. Supporting CAPs: CAP-OPS-001, CAP-QUAL-001, CAP-VAL-001.
 
 ## Required tests
 Transition-table tests; property tests for invalid transitions; duplicate close; partial acquisition; cancellation at every transition; owner failure; dependency-order cleanup; timeout; cleanup exception; repeated start/stop; resource leak checks.

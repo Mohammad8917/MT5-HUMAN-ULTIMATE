@@ -34,7 +34,7 @@ Token state transitions are monotonic and thread-safe under the declared runtime
 Tokens and deadlines are scoped to operation lifetime and released after completion. Shutdown cancellation is bounded; non-cooperative operations are surfaced as unresolved rather than falsely reported as stopped.
 
 ## Traceability
-Constitution §§1, 6–10, 8, 22–24, 26–30, 40. Supporting CAPs: CAP-OPS-001, CAP-INT-001, CAP-INT-002, CAP-QUAL-001, CAP-VAL-001.
+Constitution §§1, 6–10, 22–24, 26–30, 40. Supporting CAPs: CAP-OPS-001, CAP-INT-001, CAP-INT-002, CAP-QUAL-001, CAP-VAL-001.
 
 ## Tests
 Cancel before/during/after operation; timeout inheritance; cancellation storm; native call delay; timeout after side effect; repeated cancellation; parent/child isolation; shutdown while blocked; no deadline extension; reconciliation requirement.

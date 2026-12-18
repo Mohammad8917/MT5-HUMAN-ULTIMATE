@@ -43,7 +43,6 @@ resolution deterministic و بدون mutable shared merge state؛ snapshot ات�
 - Apply least privilege, path restrictions, allowlists, bounded parsing and data minimization.
 
 ## 10. State ownership and concurrency
-§§5, 7, 10, 25–26, 28, 39–40؛ G-PRIVACY؛ G-TRACE
 - Published configuration is immutable and generation-bound.
 - Concurrent readers use a stable snapshot; updates are atomic and cannot mutate a snapshot already in use.
 

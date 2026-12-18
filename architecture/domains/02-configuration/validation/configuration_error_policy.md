@@ -30,7 +30,7 @@ exception swallow، error string مبهم، افشای secret/path، جمع‌آ
 
 ## 7. Owned contract and invariants
 
-## 20. Typed error model and acceptance contract
+### Typed error model and acceptance contract
 
 ## 8. Error and uncertainty behavior
 redaction پیش‌فرض؛ عدم نمایش مقدار حساس یا مسیرهای private؛ log injection prevention.
@@ -63,7 +63,7 @@ aggregation deterministic و thread-safe؛ diagnostics immutable پس از تو�
 
 ## 13. Required security/validation tests
 
-## 20. Typed error model and acceptance contract
+### Typed error model and acceptance contract
 
 Every configuration failure must be represented by a stable typed error record, not an unstructured string. The canonical cross-domain error envelope is owned by 03-contracts; CFG-009 owns configuration-specific classification and safe presentation.
 
@@ -127,7 +127,7 @@ Compare only the relevant practices with Pydantic's typed validation/error behav
 **Release:** BLOCKED until all applicable mandatory gates PASS.
 
 
-## 20. Review status
+### Review status
 
 **Specification:** Contract and failure behavior clarified; provider/namespace decisions remain OPEN.  
 **Implementation:** NOT IMPLEMENTED.  

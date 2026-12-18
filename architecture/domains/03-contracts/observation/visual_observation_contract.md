@@ -16,7 +16,7 @@
 
 ## 3. Ownership and consumers
 - Exclusive owner: Contracts — Observation.
-- Allowed consumers: Vision، Chart Engine، Market Data، Market Structure، Intelligence و Validation..
+- Allowed consumers: Vision، Chart Engine، Market Data، Market Structure، Intelligence و Validation.
 - No consumer may import this owner's private implementation.
 
 ## 4. Allowed dependencies

@@ -8,7 +8,8 @@
 **Normative sources:** Engineering Constitution 2026; PH-01 CAP Matrix; approved ADRs.
 
 ## 1. Single responsibility
-تعریف interface مستقل برای ذخیره/بازیابی aggregate و evidence metadata با transaction، version و integrity semantics.
+
+تعریف port عمومی و vendor-neutral برای load/save/query و در صورت مجاز بودن delete با optimistic concurrency، transaction outcome و integrity semantics.
 
 ## 2. Explicit exclusions
 پیاده‌سازی SQL، schema migration، filesystem یا انتخاب database vendor.
@@ -28,14 +29,25 @@ stable IDs، domain-owned aggregate contracts، operation result و transaction 
 ورودی: typed repository operation. خروجی: typed result، versioned entity یا persistence error.
 
 ## 7. Contract schema and invariants
-aggregate ID/version، expected version، transaction scope، consistency, idempotency و pagination semantics.
-- Field types, units, bounds, nullability, version and serialization semantics must be explicit.
-- Contracts are immutable value boundaries; state mutation remains in the owning domain.
+
+CTR-022 defines the public persistence port. It does not define table layout, SQL, ORM model, database vendor or migration implementation.
+
+Required operation semantics:
+- `load(entity_id)`: returns a typed found/not-found result; storage unavailability, integrity failure and timeout are not converted to not-found.
+- `save(entity, expected_version, idempotency_key)`: creates or updates atomically within the declared aggregate boundary. Updates require expected_version; mismatch returns CONFLICT and must not overwrite newer state.
+- `query(query_spec, page_request)`: read-only, bounded criteria and page size; continuation cursor is opaque and bound to query/sort/schema version. No unbounded full-table scan is implied.
+- `delete(entity_id, expected_version)`: available only for entity types whose lifecycle and retention policy explicitly permit deletion; no implicit hard delete.
+- `transaction_scope`: exact set of writes that commit atomically; cross-aggregate atomicity is not implied unless adapter evidence proves it.
+- `idempotency_key`: scoped to operation + entity/resource + retention window; not a global exactly-once guarantee.
+- `expected_version`: optimistic concurrency token; monotonic within the declared aggregate scope.
+- `cancellation/deadline`: cancellation outcome and commit state must be explicit; cancellation after commit cannot be reported as no effect.
+- `result_ref`: CTR-024 OperationResult with explicit effect state.
+
+The port exposes domain-owned typed entities and query specifications only. No SQL string, ORM session, database row, table name or driver exception crosses this boundary.
 
 ## 8. Errors and uncertainty
-conflict، not-found، integrity failure، unavailable و partial transaction outcome تفکیک شوند.
-- Invalid, missing, stale or unverifiable data must not be coerced into success.
-- FAIL, BLOCKED, OPEN and NOT PROVEN remain distinct.
+
+Not-found, conflict, unavailable, integrity failure, permission denial, timeout, cancellation and unknown commit outcome are distinct. If commit may have occurred but acknowledgement is lost, return UNKNOWN and require reconciliation; never retry blindly.
 
 ## 9. Security and privacy
 data classification، encryption/retention policy reference، no secret storage by default.
@@ -53,13 +65,24 @@ optimistic concurrency/version checks؛ transaction atomicity و cancellation se
 - Lifecycle completion and resource cleanup must be observable where applicable.
 
 ## 12. Requirement and CAP traceability
-- Engineering Constitution §§8, 10, 12, 16, 25–29, 38–41 as applicable.
-- Cross-cutting gates: G-LIFECYCLE, G-PRIVACY, G-PROVENANCE and G-TRACE.
-- Primary CAP links: §§8, 10, 16, 25–27, 38–40؛ CAP-DATA-001/CAP-OPS-001؛ G-LIFECYCLE/G-PRIVACY.
+
+- Engineering Constitution §§8, 10, 12, 16, 25–29, 38–41; §25 requires typed repository port, transactions, integrity and recovery.
+- PH-01 G-LIFECYCLE, G-PRIVACY, G-PROVENANCE and G-TRACE.
+- CAP-DATA-001 covers storage/data integrity where mapped; CAP-OPS-001 covers transaction/resource lifecycle; CAP-QUAL-001/CAP-VAL-001 cover contract and independent acceptance.
+- CTR-022 owns the port semantics; Persistence owns schema, migration and adapter implementation.
 
 ## 13. Required tests
-port contract tests، transaction rollback، optimistic conflict، idempotency، integrity error، pagination bounds و adapter conformance.
-Include schema, boundary, serialization, compatibility, negative-path, concurrency and fault-injection tests as applicable.
+
+1. Contract tests for load/save/query and conditionally permitted delete across every adapter.
+2. Prove save with expected_version mismatch returns CONFLICT and does not overwrite.
+3. Inject failure before commit, during commit and after commit-before-ack; classify effect state correctly.
+4. Verify atomicity within the declared transaction scope; no broader atomicity claim.
+5. Test idempotency for same key/same payload and same key/different payload.
+6. Verify bounded pagination, cursor integrity, query scope and maximum page size after approval.
+7. Test cancellation/timeout before and after commit; unknown commit state requires reconciliation.
+8. Test integrity/hash mismatch, unavailable storage, permission denial and recovery.
+9. Verify no SQL/ORM/driver type leaks through public signatures or serialized results.
+10. Run migration/adapter conformance against actual supported database versions.
 
 ## 14. Acceptance evidence
 contract suite، transaction traces، schema/version metadata و DB adapter evidence.
@@ -75,8 +98,8 @@ Evidence must identify exact schema version/hash, producer/consumer versions, co
 - Do not modify main or merge a PR without explicit repository-owner approval.
 
 ## 17. Benchmark comparison
-مقایسه با SQLAlchemy Unit of Work/Repository separation؛ قبولی: domain port مستقل و transaction semantics روشن.
-Compare contract rigor with Pydantic/FastAPI, persistence boundaries with SQLAlchemy and runtime telemetry with OpenTelemetry as relevant. This is not a ranking claim; pass requires deterministic and independently reproducible tests.
+
+Compare port and unit-of-work boundaries with SQLAlchemy repository/session practices and typed validation with Pydantic. This is not a ranking claim; acceptance requires transaction, concurrency, integrity and adapter-conformance evidence.
 
 ## 18. Open decisions
 - Exact serialization, persistence consistency, runtime budgets and retention values remain subject to approved ADR/measurement where not fixed by normative sources.

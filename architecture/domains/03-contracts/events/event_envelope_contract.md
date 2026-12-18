@@ -9,10 +9,12 @@
 **Contract stability:** Versioned public contract; schema compatibility is mandatory.
 
 ## 1. Single responsibility
-تثبیت schema اجرایی envelope رویداد، قواعد required fields، ordering scope، idempotency و serialization.
+
+تعریف schema canonical و قواعد validation/serialization برای wire representation رویداد دامنه؛ معنا و causality خود رویداد در CTR-005 مالکیت دارد.
 
 ## 2. Explicit exclusions
-مالکیت event transport، broker، retry scheduler یا تعریف business event تخصصی.
+
+تعریف business-event semantics، broker/transport، delivery/retry scheduler یا business payload schema اختصاصی.
 
 ## 3. Ownership and consumers
 - Exclusive owner: Contracts — Events.
@@ -29,9 +31,25 @@ CTR-005، identifier/time/trace context primitives و event schema registry inte
 ورودی: event metadata و payload تایپ‌شده. خروجی: canonical envelope معتبر یا validation error.
 
 ## 7. Contract schema and invariants
-event_id، event_type، schema_version، producer، occurred_at، aggregate identity/version، correlation/causation، payload، content type و privacy label.
-- Field names, types, units, nullability, bounds and enum evolution must be explicit.
-- No implicit authority or permissive fallback is conveyed by a schema.
+
+CTR-006 defines the serialized envelope shape that implements the semantic event model in CTR-005. It must not create a second event model.
+
+| Field | Contract type | Requiredness | Semantics |
+|---|---|---|---|
+| `event_id` | `StableIdentifier<DomainEvent>` | Required | Stable event identity; duplicate delivery preserves the same ID |
+| `event_type` | Registered event-type ID | Required | Resolves to one registered payload schema |
+| `schema_version` | Registered schema version | Required | Version of the event payload schema, not the application build |
+| `producer_domain` | Registered domain ID | Required | Domain that owns the fact |
+| `occurred_at` | Aware UTC instant | Required | Domain fact occurrence time |
+| `aggregate_id` | Stable aggregate ID | Conditional | Required for aggregate-scoped state transitions |
+| `aggregate_version` | Non-negative integer within aggregate scope | Conditional | Required with aggregate_id; monotonic within that aggregate |
+| `correlation_id` | Stable correlation ID | Required | End-to-end causal grouping; not authorization |
+| `causation_id` | Stable event/command ID | Optional | Direct causal predecessor |
+| `payload` | Registered typed payload | Required | Must validate against event_type + schema_version |
+| `privacy_class` | Registered classification | Required | Controls handling/export |
+| `provenance_ref` | ProvenanceReference | Conditional | Required for evidence-derived claims |
+
+The exact wire encoding, canonical field ordering/normalization, maximum payload size and registry backend remain OPEN pending an ADR and target/workload evidence. Until approved, no JSON/MessagePack/Protobuf format or numeric limit is implied. Unknown event type/schema version, duplicate canonical field names, malformed UTC timestamps and payload/schema mismatch are rejected; unknown values are never silently coerced.
 
 ## 8. Errors and uncertainty
 missing ID/version، invalid timestamp، unknown producer و payload mismatch باید reject شوند.
@@ -54,13 +72,24 @@ immutable serialization; delivery duplicates با idempotency key کنترل ش�
 - Cleanup, cancellation, delivery and replay guarantees are stated explicitly where relevant.
 
 ## 12. Requirement and CAP traceability
-- Engineering Constitution §§8, 10, 12, 16, 25–28, 38–41 as applicable.
-- Cross-cutting gates: G-PROVENANCE, G-PRIVACY, G-LIFECYCLE and G-TRACE.
-- Primary CAP links: CAP-QUAL-001, CAP-OPS-001 and domain-specific CAPs identified above.
+
+- Engineering Constitution §38.2: versioned event schema, correlation ID, UTC occurrence time and explicit retry/idempotency semantics; no implicit exactly-once guarantee.
+- PH-01 G-PROVENANCE, G-PRIVACY, G-LIFECYCLE and G-TRACE as applicable.
+- CAP-OPS-001, CAP-QUAL-001 and CAP-VAL-001 support lifecycle, reproducible contract conformance and independent acceptance.
+- CTR-005 owns event semantics; CTR-006 owns only the serialized envelope schema.
 
 ## 13. Required tests
-schema conformance، canonical serialization، duplicate delivery، malformed payload و version compatibility.
-Include producer/consumer contract tests, serialization, boundary/fuzz/property tests, compatibility tests, concurrency and negative-path tests as applicable.
+
+1. Validate every required/conditional field and reject missing/null/type-mismatched values.
+2. Verify event_type + schema_version resolves to exactly one registered payload schema.
+3. Verify occurred_at is timezone-aware UTC; reject naive timestamps and invalid offsets.
+4. Verify aggregate_id and aggregate_version appear together when required; reject negative or non-monotonic versions within a declared aggregate scope.
+5. Verify correlation/causation references are syntactically valid and not treated as authorization.
+6. Reject duplicate keys, malformed encoding, unknown required enum values and payload/schema mismatch.
+7. Test canonical serialization determinism after the encoding/canonicalization ADR is approved.
+8. Test duplicate delivery and confirm the same event_id is preserved; do not claim exactly-once transport.
+9. Test old/new schema compatibility and explicitly rejected breaking versions.
+10. Test payload-size/depth limits at limit and limit+1 after numeric limits are approved.
 
 ## 14. Acceptance evidence
 schema hash، golden vectors، producer/consumer conformance artifacts.
@@ -77,12 +106,15 @@ Evidence must identify exact schema version/hash, producer and consumer versions
 - Do not modify main or merge a PR without explicit repository-owner approval.
 
 ## 17. Benchmark comparison
-مقایسه با Pydantic serialization و OpenTelemetry context؛ قبولی: canonical envelope و compatibility testable.
-Compare contract rigor with Pydantic/FastAPI and lifecycle/telemetry patterns with OpenTelemetry; this is not a ranking claim. Pass requires deterministic schemas and independently reproducible tests.
+
+Compare serialization discipline with Pydantic schema validation and OpenTelemetry event/trace conventions. The exact encoding and registry are deliberately not selected here. This is a review rubric, not a ranking claim; acceptance requires the field and compatibility assertions in §13.
 
 ## 18. Open decisions
-- Approve serialization format, registry implementation, compatibility window and retention values where not fixed by normative sources.
-- Numeric limits must come from workload/target measurements, not guesses.
+
+- Canonical wire format, encoding, normalization and schema registry implementation require ADR.
+- Payload byte/depth/field limits require target workload measurements and approval.
+- Compatibility window, deprecation duration and old-version consumer support require an explicit policy.
+- No transport delivery guarantee is implied by this schema.
 
 ## 19. Status
 **Specification:** Drafted for review.  

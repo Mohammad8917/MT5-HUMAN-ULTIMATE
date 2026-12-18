@@ -8,7 +8,8 @@
 **Normative sources:** Engineering Constitution 2026; PH-01 CAP Matrix; approved ADRs.
 
 ## 1. Single responsibility
-تعریف log record قابل پردازش ماشینی با severity، timestamp، context و redaction metadata.
+
+تعریف representation ساختاریافته و قابل پردازش برای یک log record؛ مستقل از logger/file/console backend و متمایز از معنای DiagnosticEvent.
 
 ## 2. Explicit exclusions
 نوشتن در فایل/console، انتخاب logging backend یا ثبت متن آزاد نامحدود.
@@ -28,14 +29,25 @@ secret/PII، unstructured-only critical logs، arbitrary object serialization، 
 ورودی: log event. خروجی: immutable StructuredLogEvent.
 
 ## 7. Schema and invariants
-timestamp، level، event code، logger/component، message template ID، bounded attributes، correlation/trace IDs و redaction state.
-- Units, timestamp semantics, cardinality bounds, field sensitivity and versioning are explicit.
-- Unknown or stale values must never be reported as a healthy/valid state by default.
+
+CTR-018 defines the log record representation. When a record describes a registered diagnostic occurrence, it references CTR-015; it does not redefine diagnostic codes or operation outcomes.
+
+Required fields:
+- `log_record_id`: stable record identity.
+- `timestamp`: timezone-aware UTC emission/record time; event occurrence time is separately referenced when different.
+- `level`: INFO, WARNING, ERROR or CRITICAL; mapping from diagnostic severity is explicit.
+- `event_code` or `message_template_id`: registered code/template; arbitrary message text is not a machine protocol.
+- `component_id`, `domain_id` and optional `operation_id`.
+- `correlation_id`, `trace_context_ref` and optional `diagnostic_ref`.
+- `attributes`: bounded typed allowlisted attributes.
+- `redaction_state` and `privacy_class`: required before export.
+- `exception_ref`: optional sanitized CTR-004 reference; raw traceback/repr is not public by default.
+
+No arbitrary object serialization, secret/PII logging or unbounded attributes. Log transport/drop/backpressure behavior belongs to adapter conformance and must be observable.
 
 ## 8. Errors and uncertainty
-invalid severity، oversized attribute و untrusted newline/control chars sanitize/reject شوند.
-- Preserve UNKNOWN, DEGRADED and UNAVAILABLE as distinct from HEALTHY.
-- Invalid measurements/context are rejected or marked with explicit diagnostics.
+
+Invalid level/code, malformed timestamp, untrusted control characters, secret canary or oversized attributes are rejected/sanitized. A log record does not prove a diagnostic was resolved, an operation succeeded or a capability is ready.
 
 ## 9. Security and privacy
 default redaction، access scope، retention classification و no credential logging.
@@ -53,13 +65,21 @@ non-blocking bounded delivery; dropped log count visible; no recursive logging l
 - Shutdown flush policy and bounded timeout belong to adapter conformance requirements.
 
 ## 12. Requirement and CAP traceability
+
 - Engineering Constitution §§7–10, 25–27, 40 as applicable.
-- Cross-cutting gates: G-PRIVACY, G-PROVENANCE, G-LIFECYCLE and G-TRACE.
-- Primary CAP links: CAP-OPS-001, CAP-QUAL-001 and CAP-VAL-001.
+- PH-01 G-PRIVACY, G-LIFECYCLE and G-TRACE.
+- CAP-OPS-001 covers bounded delivery/shutdown; CAP-QUAL-001 covers redaction/schema checks; CAP-VAL-001 covers independent acceptance.
+- CTR-015 owns diagnostic occurrence semantics; CTR-018 owns log record representation; CTR-019 owns signal-reference envelope.
 
 ## 13. Required tests
-secret scanning in logs، injection, attribute bounds، serialization, dropped record accounting و correlation propagation.
-Also require schema/serialization, boundary, concurrency, privacy, failure/backpressure and compatibility tests as applicable.
+
+1. Verify level and message template/code are registered.
+2. Reject/sanitize CR/LF/control-character injection and oversized values.
+3. Inject secret/PII/account/path canaries and prove they are absent from serialized records and artifacts.
+4. Verify correlation/trace/diagnostic references preserve identity without exposing credentials.
+5. Verify exception serialization uses safe references and never raw repr/traceback by default.
+6. Saturate bounded log queue; prove loss/drop count is visible and no unbounded memory or blocking critical path.
+7. Test schema serialization, UTC timestamp and compatibility.
 
 ## 14. Acceptance evidence
 sanitized fixtures، schema hash، log pipeline conformance و loss metrics.
@@ -76,8 +96,8 @@ Evidence must include schema hash, signal source, environment, tool versions, te
 - Do not modify main or merge a PR without explicit repository-owner approval.
 
 ## 17. Benchmark comparison
-مقایسه با OpenTelemetry Logs data model؛ قبولی: structured, redacted, bounded و correlated.
-Use OpenTelemetry Python semantic conventions and signal APIs as the primary reference; this is not a ranking claim. Pass requires bounded, privacy-safe, interoperable and reproducible contracts.
+
+Use OpenTelemetry Logs data model as the primary reference. This is not a ranking claim; acceptance requires structured, redacted, bounded and correlated records.
 
 ## 18. Open decisions
 - Numeric cardinality, buffer, retention and sampling limits require workload and privacy review; do not guess.

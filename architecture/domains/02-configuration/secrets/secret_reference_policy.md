@@ -43,7 +43,6 @@ secret material short-lived؛ concurrent retrieval محدود؛ zeroization best
 - Never place secret material in source control, configuration snapshots, logs or test artifacts.
 
 ## 10. State ownership and concurrency
-§§7, 9, 10, 25–27, 39–40؛ G-PRIVACY؛ G-SAFE
 - Published configuration and diagnostics are immutable snapshots.
 - Define synchronization, cancellation, timeout and shutdown semantics wherever applicable.
 

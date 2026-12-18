@@ -16,7 +16,7 @@
 
 ## 3. Ownership and consumers
 - Exclusive owner: Contracts — Results.
-- Allowed consumers: تمام دامنه‌ها، Application، Observability و Validation..
+- Allowed consumers: تمام دامنه‌ها، Application، Observability و Validation.
 - No consumer may import this owner's private implementation.
 
 ## 4. Allowed dependencies

@@ -17,7 +17,7 @@
 
 ## 3. Ownership and consumers
 - Exclusive owner: Contracts — Runtime.
-- Allowed consumers: Platform، Observation، Terminal، Persistence، Application و resource owners..
+- Allowed consumers: Platform، Observation، Terminal، Persistence، Application و resource owners.
 - Runtime implementations remain in their owning domains/adapters; this file defines only the public contract.
 
 ## 4. Allowed dependencies

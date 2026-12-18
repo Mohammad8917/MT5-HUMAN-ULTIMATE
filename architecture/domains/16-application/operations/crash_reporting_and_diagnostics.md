@@ -29,7 +29,7 @@ Application coordinates published contracts only; it does not own platform, doma
 ## Traceability
 - **41-item requirements:** Sections 27 (operations/support), 17 (product/capability), 25 (evidence/time), 35 (product boundaries), as applicable.
 - **CAPs:** CAP-OPS-001, CAP-QUAL-001 and CAP-VAL-001 where applicable; named capability IDs below are grounded in the acceptance matrix.
-- **Contracts:** CT-ENG-001 and approved health/diagnostic/lifecycle contracts from 03-contracts. No unapproved contract ID is invented.
+- **Contracts:** CT-ENG-001, CTR-015 (diagnostic event), CTR-031 (runtime failure report), CTR-018 (structured log event), CTR-020 (trace context) and CT-DATA-001 for durable artifact references.
 
 ## Required verification
 State/contract tests, failure injection, timeout/cancellation/shutdown, redaction/privacy, bounded resource behavior, architecture boundary checks, and real target-adapter tests for runtime claims.

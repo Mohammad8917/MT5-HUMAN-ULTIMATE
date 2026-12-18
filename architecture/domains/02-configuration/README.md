@@ -85,7 +85,7 @@ These invariants are enforced by the Safety/Interaction boundary. A configuratio
 - Windows is the primary MT5 UI runtime target; exact supported Windows/Python/native dependency combinations require a verified matrix.
 - Linux/macOS support is capability-specific and must not imply MT5 UI support without adapter and target evidence.
 - Android is future-reserved and disabled.
-- Constitution §4 proposes Python >=3.12,<3.15 with CI on 3.12/3.13/3.14. The project owner's stated minimum target is 3.13 with future stable releases. This conflict requires an approved ADR and CI matrix; neither policy is silently overridden here.
+- ADR-PLAT-001 (04-platform) records the approved product policy: Python >=3.13; Python 3.12 is unsupported; later stable minor releases are evaluation-only until the full mandatory matrix passes. The Constitution §§4 and 19 still require harmonization in their owning documentation scope. Configuration metadata, lock constraints and CI matrices must be aligned with the ADR. No runtime compatibility claim is accepted until exact OS/Python/dependency tuples pass the required evidence matrix.
 
 ## 10. State, concurrency and lifecycle
 

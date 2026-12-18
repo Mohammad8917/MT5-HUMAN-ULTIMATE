@@ -16,7 +16,7 @@
 
 ## 3. Ownership and consumers
 - Exclusive owner: Configuration Runtime.
-- Allowed consumers: composition root و تمام مصرف‌کنندگان snapshot..
+- Allowed consumers: composition root و تمام مصرف‌کنندگان snapshot.
 - Consumers receive only validated immutable configuration or the specific reference/diagnostic contract owned here.
 
 ## 4. Allowed dependencies
@@ -28,9 +28,9 @@ mutate-in-place، reload جزئی غیراتمی، mixed-generation reads، publ
 ## 6. Inputs and outputs
 ورودی: validated candidate config و current generation. خروجی: published immutable snapshot یا rejection با علت.
 
-## 7. Owned policy contract
+## 7. Owned contract boundary
 
-### Snapshot publication and reload acceptance contract
+This file owns immutable configuration generations, atomic publication and reload policy. Reload is DISABLED by default; enabling it requires a reviewed ADR and target-level conformance evidence. CFG-002 owns startup lifecycle orchestration.
 
 ## 8. Error and uncertainty behavior
 مقادیر حساس در diff و snapshot diagnostics redact شوند؛ reload باید policy safety را حفظ کند.

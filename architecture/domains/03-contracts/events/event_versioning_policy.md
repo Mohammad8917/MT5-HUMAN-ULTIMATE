@@ -17,7 +17,7 @@
 
 ## 3. Ownership and consumers
 - Exclusive owner: Contracts — Events.
-- Allowed consumers: تمام event producers/consumers و validation..
+- Allowed consumers: تمام event producers/consumers و validation.
 - Consumers use only this contract; no consumer may depend on owner internals.
 
 ## 4. Allowed dependencies

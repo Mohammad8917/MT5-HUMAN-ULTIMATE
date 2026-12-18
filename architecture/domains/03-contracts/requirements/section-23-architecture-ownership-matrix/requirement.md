@@ -1,0 +1,90 @@
+# CTR-029 — ردیابی ماتریس مالکیت معماری
+
+**File:** `architecture/domains/03-contracts/requirements/section-23-architecture-ownership-matrix/requirement.md`  
+**Type:** Normative requirement traceability specification  
+**Status:** SPECIFICATION — NOT IMPLEMENTED; NOT ACCEPTED  
+**Owner:** Contracts — Requirements Traceability  
+**Consumers:** تمام domain owners و architecture validation.  
+**Normative source:** Engineering Constitution 2026, section 23; PH-01 CAP Matrix; approved ADRs.
+
+## 1. Single responsibility
+نگاشت §23 به owner یکتا، responsibility boundary، allowed consumers، dependency direction و ownership conflict resolution.
+
+## 2. Explicit exclusions
+مالکیت همزمان یک مسئولیت در چند دامنه یا override کردن قانون اساسی.
+
+## 3. Ownership and consumers
+- Exclusive owner: Contracts — Requirements Traceability.
+- Allowed consumers: تمام domain owners و architecture validation..
+- This file is a traceability derivative; it cannot weaken or replace its normative source.
+
+## 4. Allowed dependencies
+متن §23، ۱۸ domain inventory و approved ADRs.
+
+## 5. Forbidden dependencies and behaviors
+owner نامشخص، overlap پنهان، domain internals dependency و responsibility بدون exclusion.
+
+## 6. Inputs and outputs
+ورودی: ownership matrix. خروجی: machine-readable ownership/consumer/dependency trace.
+
+## 7. Traceability record schema
+domain ID، owner، single responsibility، non-responsibilities، public contracts، allowed/forbidden dependencies و review authority.
+- Every requirement must have stable ID, source version, owner, acceptance predicate and test/evidence link.
+- Links must resolve to the exact approved source and commit.
+
+## 8. Error and uncertainty behavior
+conflict یا missing owner => OPEN؛ هر change نیازمند ADR و impact map.
+- Preserve OPEN, BLOCKED, NOT PROVEN, FAIL and PASS as distinct states.
+- No inference from documentation presence, branch state or green CI beyond its tested scope.
+
+## 9. Security and privacy
+مالکیت data/security/privacy مشخص؛ هیچ دامنه‌ای داده حساس دامنه دیگر را بدون contract نمی‌خواند.
+- Evidence and review records are access-controlled, minimized and redacted.
+- No credentials or sensitive personal data in traceability artifacts.
+
+## 10. State ownership and concurrency
+ownership change versioned؛ no concurrent conflicting owner records.
+- Traceability records are versioned and immutable per commit.
+- Conflicting updates require owner review; no silent overwrite.
+
+## 11. Lifecycle and compatibility
+- Source section changes trigger impact analysis for all mapped requirements, contracts, tests and CAPs.
+- Deprecated IDs remain resolvable through supersedes/migration records.
+
+## 12. Requirement and CAP mapping
+§23, §§3, 16, 22, 28, 38–40؛ CAP-QUAL-001؛ G-TRACE
+
+## 13. Capability mapping
+CAP-QUAL-001, CAP-VAL-001
+These are traceability relationships, not acceptance results.
+
+## 14. Required tests
+owner uniqueness، dependency graph, overlap/gap detection، contract consumer validation و README consistency tests.
+
+## 15. Acceptance evidence
+ownership matrix hash، graph report، ADR و independent architecture review.
+Evidence must bind to source SHA, target commit, environment, test layer, expected/actual result, artifact hash and verifier.
+
+## 16. Release gates
+- Missing source mapping or test/evidence link => OPEN/NOT PROVEN.
+- Mandatory CAP verdict other than PASS blocks final Level 4 acceptance.
+- No average or completion percentage overrides a blocker.
+
+## 17. Change control
+- Source changes require owner review and synchronized updates.
+- Normative changes require ADR and impact analysis.
+- Do not modify main or merge a PR without explicit repository-owner approval.
+
+## 18. Benchmark comparison
+مقایسه با module ownership در Django/SQLAlchemy؛ قبولی: هر مسئولیت owner یکتا و مرز enforceشده دارد.
+This is a traceability quality comparison, not a ranking claim. Acceptance requires complete, machine-checkable and independently reviewable mapping.
+
+## 19. Open decisions
+- Any source ambiguity or unresolved owner is explicitly OPEN and must be assigned.
+- Numeric acceptance thresholds remain OPEN until representative corpus/workload and approval exist.
+
+## 20. Status
+**Specification:** Drafted for review.  
+**Implementation:** NOT IMPLEMENTED.  
+**Acceptance:** NOT PROVEN.  
+**Release:** BLOCKED until all applicable mandatory gates PASS.

@@ -8,10 +8,12 @@
 **Normative sources:** Engineering Constitution 2026; PH-01 CAP Matrix; approved ADRs.
 
 ## 1. Single responsibility
-تعریف وضعیت سلامت component/dependency به‌صورت قابل سنجش، زمان‌دار و دارای readiness/liveness distinction.
+
+تعریف مشاهده سلامت یک component یا dependency با زمان مشاهده، freshness و دلیل؛ نه تصمیم نهایی برای شروع capability.
 
 ## 2. Explicit exclusions
-مدیریت orchestration، restart خودکار یا گزارش سلامت بدون probe واقعی.
+
+تجمیع پیش‌نیازهای یک capability، اعطای readiness به کل برنامه، restart خودکار یا probe دارای side effect.
 
 ## 3. Ownership and consumers
 - Exclusive owner: Contracts — Observability.
@@ -27,15 +29,26 @@ health status مبتنی بر process alive تنها، گزارش PASS برای 
 ## 6. Inputs and outputs
 ورودی: probe result و component identity. خروجی: HealthStatus versioned با state و reason.
 
-## 7. Schema and invariants
-component ID، status HEALTHY/DEGRADED/UNAVAILABLE/UNKNOWN، readiness/liveness، observed_at، freshness, dependency refs و reason codes.
-- Units, timestamp semantics, cardinality bounds, field sensitivity and versioning are explicit.
-- Unknown or stale values must never be reported as a healthy/valid state by default.
+## 7. Contract schema and invariants
+
+CTR-016 is a component/dependency observation. It is an input to, but never a replacement for, CTR-033 RuntimeReadiness.
+
+Required fields:
+- `component_id`: stable component/dependency identity.
+- `probe_id`: registered probe identity and version.
+- `status`: HEALTHY, DEGRADED, UNAVAILABLE or UNKNOWN.
+- `observed_at`: timezone-aware UTC observation instant.
+- `expires_at` or explicit freshness policy reference: defines when the observation becomes stale.
+- `probe_result_ref`: typed result/evidence reference; no free-form success claim.
+- `dependency_refs`: optional identities of directly observed dependencies.
+- `reason_codes`: registered bounded reason codes; not arbitrary unbounded strings.
+- `scope`: exact component/capability/environment to which this observation applies.
+
+HEALTHY means only that this component probe passed at observed_at. It does not imply the whole application is ready, the MT5 target is correctly identified, or an interaction is authorized. Stale/contradictory probe data is UNKNOWN, never HEALTHY.
 
 ## 8. Errors and uncertainty
-stale probe، probe timeout، dependency unknown و contradictory checks باید UNKNOWN/DEGRADED باشند نه HEALTHY.
-- Preserve UNKNOWN, DEGRADED and UNAVAILABLE as distinct from HEALTHY.
-- Invalid measurements/context are rejected or marked with explicit diagnostics.
+
+Probe timeout, missing evidence, stale expiry, contradictory probes or unrecognized status produce UNKNOWN/UNAVAILABLE as appropriate. A probe must be bounded and read-only; a probe result cannot authorize an action.
 
 ## 9. Security and privacy
 عدم افشای host secrets، paths یا account details؛ endpoint access controlled.
@@ -53,13 +66,21 @@ probe bounded و cancellable؛ concurrency limit؛ no probe storms.
 - Shutdown flush policy and bounded timeout belong to adapter conformance requirements.
 
 ## 12. Requirement and CAP traceability
+
 - Engineering Constitution §§7–10, 25–27, 40 as applicable.
-- Cross-cutting gates: G-PRIVACY, G-PROVENANCE, G-LIFECYCLE and G-TRACE.
-- Primary CAP links: CAP-OPS-001, CAP-QUAL-001 and CAP-VAL-001.
+- PH-01 G-IDENTITY, G-PRIVACY, G-LIFECYCLE and G-TRACE as applicable.
+- CAP-OPS-001 covers probe resource lifecycle; CAP-QUAL-001 covers contract/CI conformance; CAP-VAL-001 covers independent acceptance.
+- CTR-033 consumes component health observations to derive capability-scoped readiness; health status itself is not a readiness verdict.
 
 ## 13. Required tests
-freshness expiry، timeout، dependency outage، false-positive health، probe side effect، concurrent probe limit و serialization tests.
-Also require schema/serialization, boundary, concurrency, privacy, failure/backpressure and compatibility tests as applicable.
+
+1. HEALTHY requires a fresh successful probe with exact component/probe identity and evidence.
+2. Expired, missing, timed-out or contradictory probe results cannot be HEALTHY.
+3. Prove a component HEALTHY does not automatically make RuntimeReadiness READY.
+4. Probe is read-only and has no interaction/authorization side effect.
+5. Probe deadline/cancellation and concurrency limits are enforced; exact numeric budgets remain OPEN until workload evidence.
+6. Verify reason codes are registered and bounded; no secret/PII in status or diagnostics.
+7. Test dependency outage, recovery, stale observations and probe exporter failure.
 
 ## 14. Acceptance evidence
 probe logs، timestamps، dependency evidence و adapter conformance.
@@ -76,8 +97,8 @@ Evidence must include schema hash, signal source, environment, tool versions, te
 - Do not modify main or merge a PR without explicit repository-owner approval.
 
 ## 17. Benchmark comparison
-مقایسه با health/readiness semantics در FastAPI/OpenTelemetry؛ قبولی: stale/unknown هرگز healthy نمایش داده نشود.
-Use OpenTelemetry Python semantic conventions and signal APIs as the primary reference; this is not a ranking claim. Pass requires bounded, privacy-safe, interoperable and reproducible contracts.
+
+Compare component-health semantics with OpenTelemetry health/diagnostic conventions and FastAPI health endpoint patterns. This is not a ranking claim; acceptance requires freshness, component scope and separation from readiness.
 
 ## 18. Open decisions
 - Numeric cardinality, buffer, retention and sampling limits require workload and privacy review; do not guess.

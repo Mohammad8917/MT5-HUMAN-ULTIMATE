@@ -204,8 +204,8 @@ An unapproved threshold is OPEN. Any mandatory metric left OPEN prevents the aff
 | CAP-INTEL-002 | Market structure, BOS/CHoCH, liquidity references/sweeps, Order Block and FVG candidates, dealing range and Premium/Discount | `feature/intelligence` | Versioned operational rulebook, labeled corpus, positive/negative/edge/OOD results, per-claim provenance and abstention |
 | CAP-INTEL-003 | True multi-timeframe analysis and synthesis | `feature/intelligence` | Real MT5 captures per timeframe, independent per-timeframe analysis, conflict/missing/stale handling and independent evaluation |
 | CAP-INTEL-004 | Evidence confluence, conflict analysis and alternative interpretations | `feature/intelligence` | Correlation-aware evidence model, conflict/abstention tests, calibrated or explicitly non-probabilistic confidence |
-| CAP-TOOLS-003 | Verified native chart overlays for advanced structure and zones | `feature/mt5-tools` | Actual-build catalog, correct anchors/style/visibility, ownership protection, before/after screenshots and postconditions |
-| CAP-ANALYTICS-001 | Volume/auction-context availability and safe use, including Volume Profile/VWAP disposition | `feature/mt5-tools` | Actual-build inventory, exact source/calculation semantics, tick-vs-real-volume distinction, target evidence and approved disposition |
+| CAP-TOOLS-003 | Verified native chart overlays for advanced structure and zones | `feature/drawing` | Accepted analysis proposals, verified native-tool catalog from `feature/analysis-tools`, correct anchors/style/visibility, drawing ownership/lifecycle protection, before/after screenshots and postconditions |
+| CAP-ANALYTICS-001 | Volume/auction-context availability and safe use, including Volume Profile/VWAP disposition | `feature/analysis-tools` | Actual-build inventory, exact source/calculation semantics, tick-vs-real-volume distinction, target evidence and approved disposition |
 
 These five CAPs are mandatory for the Level 4 profile. Their supporting links to the constitution's core CAP-01..CAP-32 register are defined in Section 3.1 of `CAPABILITY_ACCEPTANCE_MATRIX_PH01.md`; those links provide traceability and do not replace or reduce any specialized Level 4 assertion. If any mandatory CAP has an Acceptance Verdict other than PASS — including OPEN, NOT PROVEN, FAIL, BLOCKED, NOT APPLICABLE or DEFERRED — overall Level 4 acceptance is not PASS. NOT STARTED and IN PROGRESS are work-progress states, not acceptance verdicts. A formally approved product-scope change may revise this rule only through the controlled change process; it cannot be changed by implementation convenience.
 
@@ -214,7 +214,8 @@ These five CAPs are mandatory for the Level 4 profile. Their supporting links to
 - `feature/intelligence`: semantic definitions, market-structure events, zones, MTF synthesis, evidence confluence, confidence and abstention.
 - `feature/chart-engine`: chart identity, visible viewport, time/price geometry, coordinate transforms and invalidation.
 - `feature/vision`: visual observations, OCR/vision provenance and source evidence; no market-strategy ownership.
-- `feature/mt5-tools`: installed-build native tool/indicator catalog, tool suitability, advanced drawing specifications, object identity and lifecycle, and verified volume/auction tool availability.
+- `feature/analysis-tools`: installed-build native drawing/analysis tool and indicator catalog, parameter metadata, tool suitability, and verified volume/auction tool availability.
+- `feature/drawing`: advanced drawing specifications, managed object identity/ownership, anchors/styles, overlay lifecycle and user-object protection.
 - `feature/mt5-interaction`: allowlisted UI execution, authorization, human confirmation and post-action verification; no analytical interpretation.
 - `feature/windows-platform`: generic Windows process/window/display/capture/input adapters only.
 - `feature/data-storage`: persistence and integrity through approved repository contracts.
@@ -226,9 +227,9 @@ No new package, branch, generic framework or direct dependency is authorized by 
 
 - PH-09 supplies chart identity, viewport and geometry prerequisites.
 - PH-10 owns the Level 4 market-structure, MTF and confluence analytical core.
-- PH-11 owns verified catalog and suitability for advanced native tools.
-- PH-12 owns drawing geometry, managed object identity and lifecycle.
-- PH-13 owns native indicator lifecycle and verified volume/auction tool availability.
+- PH-11 owns the verified native-tool/indicator catalog, parameter metadata and suitability (`feature/analysis-tools`).
+- PH-12 owns managed drawing-object identity/ownership, anchors/styles and overlay lifecycle (`feature/drawing`), using geometry from PH-09 / `feature/chart-engine`.
+- PH-13 owns native indicator lifecycle and verified volume/auction tool availability (`feature/analysis-tools`).
 - PH-15 proves the integrated observation-to-verification chain.
 - PH-16 improves difficult conditions and coverage; it MUST NOT be used to postpone a mandatory Level 4 gate while claiming the final product is accepted.
 - PH-17 release is blocked until every mandatory Level 4 CAP and all other release gates are PASS.

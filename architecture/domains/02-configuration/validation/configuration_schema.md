@@ -193,11 +193,11 @@ The normative sources prove that retention/deletion behavior must be configurabl
 - Python support policy is platform/build metadata, not a runtime product configuration field. ADR-PLAT-001 records Python >=3.13 and Constitution harmonization is complete; CI/metadata alignment and runtime compatibility evidence remain release blockers.
 - No current normative source authorizes a general plugin/extension registry or arbitrary dynamic configuration keys.
 
-### 22.3 Cross-domain source defects observed (not silently repaired here)
+### 22.3 Cross-domain source review
 
-- FND-024 (01-foundation, Section 22) still labels the Python-version decision OPEN despite PLAT-REQ-SEC04 recording ADR-PLAT-001; its benchmark section contains the literal undefined.
-- FND-029 (01-foundation, Section 39) also retains the superseded Python-conflict wording.
-- These are owner-document defects outside the 02-configuration branch. They require correction by 01-foundation and harmonization with the platform ADR; CFG-010 must not rewrite another domain's source.
+- The previously identified stale Python-policy statements in FND-024 (Section 22) and FND-029 (Section 39), including the stray `undefined` token in FND-024, were corrected in the owning `01-foundation` branch against approved ADR-PLAT-001.
+- These corrections settle the policy decision and its traceability wording only. They do not prove runtime compatibility or close the exact Python/OS/architecture/dependency matrix, CI alignment or metadata evidence requirements.
+- CFG-010 does not own or redefine Foundation requirements; future cross-domain findings must be corrected by their owning domain.
 
 **Audit disposition:** one requirement-derived policy class (retention/deletion) identified, zero exact product configuration keys approved. CFG-010 correctly remains NOT ACCEPTED; a complete registry cannot be fabricated from the current source set.
 

@@ -17,7 +17,7 @@
 
 ## 3. Ownership and consumers
 - Exclusive owner: Contracts — Observability.
-- Allowed consumers: Application، Platform، Terminal adapters، operations dashboard و Validation..
+- Allowed consumers: Application، Platform، Terminal adapters، operations dashboard و Validation.
 - This schema is backend-neutral; concrete exporters remain outside the contract domain.
 
 ## 4. Allowed dependencies

@@ -109,7 +109,7 @@ The foundational CAP links are supporting prerequisites only. They do not prove 
 | CAP-INTEL-001 | CT-INTEL-001, CT-VIS-002, CT-CHART-001 | Labeled corpus, class-wise metrics, uncertainty and OOD |
 | CAP-TOOLS-001 | CT-TOOLS-001, CT-ENG-001 | Actual installed-build inventory and provenance |
 | CAP-TOOLS-002 | CT-TOOLS-001, CT-TOOLS-002, CT-INTEL-001 | Suitability trace, minimality, constraints and abstention |
-| CAP-DRAW-001 | CT-TOOLS-002, CT-CHART-002, CT-DATA-001 | Ownership protection and before/after visual verification; Interaction verifies postconditions and reports tool-owned reconciliation through CT-TOOLS-002 |
+| CAP-DRAW-001 | CT-DRAW-001, CT-CHART-002, CT-DATA-001 | Drawing-owned identity/ownership and lifecycle reconciliation through CT-DRAW-001; Chart Engine supplies current geometry; Interaction verifies postconditions |
 | CAP-IND-001 | CT-TOOLS-001, CT-TOOLS-002 | Real dialogs/parameters, safe lifecycle and verification through the Interaction workflow; no MT5 Tools dependency on CT-INT-003 |
 | CAP-INT-001 | CT-INT-001, CT-INT-002, CT-WIN-001 | Authorization, allowlist and prohibited-action denial |
 | CAP-INT-002 | CT-INT-003, CT-WIN-002, CT-VIS-002 | Fault-injected postcondition verification and stop behavior |
@@ -121,12 +121,16 @@ The foundational CAP links are supporting prerequisites only. They do not prove 
 | CAP-INTEL-002 | CT-INTEL-002, CT-VIS-002, CT-CHART-001, CT-CHART-002 | Rulebook, labeled corpus, structure/zone event evidence and abstention |
 | CAP-INTEL-003 | CT-INTEL-003, CT-CHART-001, CT-CHART-002, CT-VIS-002 | Real per-timeframe captures, MTF conflict/freshness and independent evaluation |
 | CAP-INTEL-004 | CT-INTEL-004, CT-INTEL-001, CT-INTEL-002, CT-INTEL-003 | Correlation-aware confluence, conflict, alternatives and calibration evidence |
-| CAP-TOOLS-003 | CT-TOOLS-001, CT-TOOLS-002, CT-TOOLS-003, CT-INTEL-001, CT-INTEL-002, CT-INTEL-003, CT-INTEL-004, CT-CHART-001, CT-CHART-002 | Native-build overlay inventory, accepted analysis inputs, ownership, anchors and post-action verification through Interaction-owned CT-INT-003 and MT5 Tools-owned CT-TOOLS-002 reconciliation; CT-INT-003 is not an MT5 Tools dependency. |
+| CAP-TOOLS-003 | CT-TOOLS-001, CT-TOOLS-002, CT-TOOLS-003, CT-DRAW-001, CT-INTEL-001, CT-INTEL-002, CT-INTEL-003, CT-INTEL-004, CT-CHART-001, CT-CHART-002 | Verified native-tool catalog and accepted analysis inputs; Drawing-owned object identity/lifecycle through CT-DRAW-001; Chart Engine anchors; Interaction-owned post-action verification through CT-INT-003. |
 | CAP-ANALYTICS-001 | CT-ANALYTICS-001, CT-TOOLS-001, CT-VIS-002 (visual evidence observation only; not an MT5 Tools dependency) | Verified Volume/VWAP availability, source semantics and tick/real-volume distinction |
 
 The contract IDs above are the intended traceability links. If a contract does not cover a required semantic, the gap must be resolved by a reviewed contract change before implementation relies on it.
-**Dependency-direction clarification:** MT5 Tools MUST NOT import or depend on Interaction-owned `CT-INT-003`. For `CAP-DRAW-001`, `CAP-IND-001`, and `CAP-TOOLS-003`, MT5 Interaction owns execution and post-action verification; MT5 Tools receives only its managed-object reconciliation result through MT5 Tools-owned `CT-TOOLS-002`. `CT-INT-003` may appear in end-to-end validation evidence, but not as a compile-time dependency of MT5 Tools.
+**Dependency-direction clarification:** Analysis Tools and Drawing MUST NOT import or depend on Interaction-owned `CT-INT-003`. For `CAP-DRAW-001` and `CAP-TOOLS-003`, Drawing owns managed-object identity/lifecycle reconciliation through `CT-DRAW-001`; Analysis Tools supplies only verified native-tool catalog, parameter and suitability metadata through approved contracts; MT5 Interaction owns UI execution and post-action verification. `CT-INT-003` may appear in end-to-end validation evidence, but not as a compile-time dependency of Analysis Tools or Drawing.
 
+
+### 3.3 Drawing-owned reconciliation contract boundary
+
+`CT-DRAW-001` is the Drawing-owned contract for managed chart-object identity and lifecycle reconciliation. Its typed schema must carry a stable system object ID, chart identity, symbol/timeframe, chart/viewport generation, object kind, verified anchor/style attributes, ownership evidence, lifecycle state, source analysis/evidence references, last observed state, and explicit uncertainty/error state. It must distinguish `SYSTEM_OWNED`, `USER_OWNED` and `UNKNOWN`; `UNKNOWN` is never mutable. The contract must not contain raw UI execution authority or bypass human confirmation. Analysis Tools may provide verified tool metadata but cannot own or mutate drawing objects. Chart Engine supplies geometry; MT5 Interaction executes approved UI actions and verifies postconditions. The contract remains a design requirement until schema, compatibility rules and contract tests are approved.
 
 ## 4. Capability acceptance specifications
 
@@ -297,7 +301,7 @@ The contract IDs above are the intended traceability links. If a contract does n
 
 ### CAP-TOOLS-001 — Installed-build native tool catalog
 
-**Owner:** `feature/mt5-tools`  
+**Owner:** `feature/analysis-tools`  
 **Consumers:** MT5 Interaction, Validation  
 **Criticality:** P1.
 
@@ -323,7 +327,7 @@ The contract IDs above are the intended traceability links. If a contract does n
 
 ### CAP-TOOLS-002 — Tool and indicator suitability selection
 
-**Owner:** `feature/mt5-tools`  
+**Owner:** `feature/analysis-tools`  
 **Consumers:** Intelligence, MT5 Interaction  
 **Criticality:** P1.
 
@@ -351,7 +355,7 @@ The contract IDs above are the intended traceability links. If a contract does n
 
 ### CAP-DRAW-001 — System-owned drawing lifecycle
 
-**Owner:** `feature/mt5-tools`  
+**Owner:** `feature/drawing`  
 **Consumers:** Chart Engine, MT5 Interaction, Data Storage  
 **Criticality:** P1.
 
@@ -379,7 +383,7 @@ The contract IDs above are the intended traceability links. If a contract does n
 
 ### CAP-IND-001 — Native indicator lifecycle
 
-**Owner:** `feature/mt5-tools`  
+**Owner:** `feature/analysis-tools`  
 **Consumers:** MT5 Interaction, Validation  
 **Criticality:** P1.
 
@@ -667,7 +671,7 @@ The contract IDs above are the intended traceability links. If a contract does n
 
 ### CAP-TOOLS-003 — Level 4 advanced native chart overlays
 
-**Owner:** `feature/mt5-tools`  
+**Owner:** `feature/drawing`  
 **Consumers:** `feature/mt5-interaction`, `feature/validation`  
 **Required provider:** `feature/chart-engine` through CT-CHART-002.  
 **Criticality:** P1; mandatory for final Level 4 acceptance.
@@ -694,7 +698,7 @@ The contract IDs above are the intended traceability links. If a contract does n
 
 ### CAP-ANALYTICS-001 — Verified volume and auction-context capability disposition
 
-**Owner:** `feature/mt5-tools`  
+**Owner:** `feature/analysis-tools`  
 **Consumers:** `feature/validation`; resulting visual output is observed only through approved `feature/vision` contracts  
 **Criticality:** P1; mandatory for final Level 4 acceptance.
 

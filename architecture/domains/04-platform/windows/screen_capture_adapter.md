@@ -34,7 +34,7 @@ Capture sessions are scoped to a verified display/session. Concurrent capture is
 Acquire capture resources per documented scope; release handles and buffers deterministically. Cancellation and shutdown have bounded completion. Session/display changes invalidate active capture assumptions.
 
 ## Traceability
-Constitution §§2, 6–10, 8, 22–24, 26–30, 40. Supporting CAPs: CAP-OBS-002, CAP-VIS-001, CAP-OPS-001, CAP-QUAL-001, CAP-VAL-001.
+Constitution §§2, 6–10, 22–24, 26–30, 40. Supporting CAPs: CAP-OBS-002, CAP-VIS-001, CAP-OPS-001, CAP-QUAL-001, CAP-VAL-001.
 
 ## Tests
 Real Windows capture; locked/disconnected session; wrong display; multi-monitor and mixed DPI; resize/topology change; zero/partial/blank frame; high resolution memory bounds; repeated capture cleanup; cancellation; stale sequence; privacy boundary; no hidden-surface bypass.

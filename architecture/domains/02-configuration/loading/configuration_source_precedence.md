@@ -43,13 +43,13 @@ resolution deterministic و بدون mutable shared merge state؛ snapshot ات�
 - Apply least privilege, path restrictions, allowlists, bounded parsing and data minimization.
 
 ## 10. State ownership and concurrency
-- Published configuration is immutable and generation-bound.
-- Concurrent readers use a stable snapshot; updates are atomic and cannot mutate a snapshot already in use.
+
+Precedence resolution is a pure operation over immutable, identified source snapshots and the pinned CFG-010 schema version. It owns no process-global state and must not mutate source documents. Identical source sets and schema versions produce identical values, conflicts and provenance regardless of enumeration order or concurrent caller scheduling. A resolver must reject a schema/registry version change during one resolution attempt.
 
 ## 11. Lifecycle and resources
-- Configuration is loaded and validated before dependent services start.
-- Startup failure is fail-closed; shutdown releases file handles, watchers and subscriptions deterministically.
-- Runtime reload is prohibited unless a separate approved policy defines atomic publication, rollback and consumer consistency.
+
+Resolution creates no long-lived resource and does not publish configuration. It returns a complete resolved candidate or a typed conflict/failure for CFG-002/CFG-007 to handle. Temporary merge buffers are bounded by the schema/source limits; no source is re-read during resolution and no fallback source is consulted after a conflict.
+
 
 ## 12. Normative traceability and CAP mapping
 

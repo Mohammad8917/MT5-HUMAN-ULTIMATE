@@ -8,10 +8,12 @@
 **Normative sources:** Engineering Constitution 2026; PH-01 CAP Matrix; approved ADRs.
 
 ## 1. Single responsibility
-تعریف ownership، acquire/use/release، timeout، cancellation، cleanup و leak prevention برای resourceهای runtime.
+
+تعریف مالکیت و state machine یک resource lease از acquire تا release/cleanup؛ مستقل از scheduler و work-item queue.
 
 ## 2. Explicit exclusions
-ساخت resourceهای concrete، انتخاب thread/process pool یا مدیریت OS handle.
+
+ایجاد resource concrete، انتخاب thread/process pool یا تعیین زمان‌بندی work.
 
 ## 3. Ownership and consumers
 - Exclusive owner: Contracts — Runtime.
@@ -28,14 +30,25 @@ resource بدون owner، implicit global, destructor-only cleanup، unbounded l
 ورودی: resource acquisition intent و lifecycle policy. خروجی: resource lease/handle contract و close outcome.
 
 ## 7. Contract schema and invariants
-resource_id، owner، scope، state machine، acquired_at، deadline، close reason، cleanup result و generation.
-- Field types, bounds, state transitions, timestamps and completion semantics must be explicit.
-- No resource or operation may be treated as successful solely because no exception was observed.
+
+CTR-032 governs a resource instance/lease. The work item using it is governed by CTR-025; global shutdown coordination is governed by CTR-034.
+
+Required members:
+- `resource_id`: stable resource identity.
+- `owner_id`: exactly one domain/adapter owner responsible for acquire and release.
+- `resource_kind`: registered resource type.
+- `scope`: permitted consumer/operation scope.
+- `generation`: identity generation to prevent stale-handle reuse.
+- `acquired_at` and optional `lease_expires_at`: timezone-aware UTC instants.
+- `state`: REQUESTED, ACQUIRED, IN_USE, CLOSING, CLOSED, FAILED or UNKNOWN.
+- `close_reason` and `cleanup_result_ref`: required for terminal close/failure.
+- `correlation_id`: diagnostic linkage only.
+
+State transitions are monotonic: REQUESTED -> ACQUIRED -> IN_USE -> CLOSING -> CLOSED. Failure may occur at each stage and must preserve whether acquisition occurred and whether cleanup is proven. Double-close is idempotent. Use-after-close and stale generation are rejected. A resource handle is never serialized across domain boundaries; consumers receive a scoped lease/port reference.
 
 ## 8. Errors and uncertainty
-double close idempotent؛ use-after-close، leaked resource و cleanup failure باید detectable باشند.
-- Preserve UNKNOWN, partial completion, timeout, cancellation and cleanup failure as distinct outcomes.
-- FAIL, BLOCKED, OPEN and NOT PROVEN remain distinct acceptance states.
+
+Cleanup failure, lost close acknowledgement or process crash means resource state UNKNOWN until independently reconciled. No destructor-only cleanup, hidden global resource or silent conversion of close failure to CLOSED.
 
 ## 9. Security and privacy
 resource permissions least privilege؛ handles/paths/credentials در diagnostics redacted.
@@ -53,13 +66,22 @@ structured lifetime، deterministic release، cancellation-safe cleanup، concur
 - Breaking changes require consumer impact review, migration and deprecation window.
 
 ## 12. Requirement and CAP traceability
-- Engineering Constitution §§8, 10, 16, 24–27, 35, 40 as applicable.
-- Cross-cutting gates: G-IDENTITY, G-AUTH, G-LIFECYCLE, G-PRIVACY and G-TRACE.
-- Primary CAP links: §§8, 10, 26–27, 40؛ CAP-OPS-001؛ G-LIFECYCLE/G-PRIVACY.
+
+- Engineering Constitution §§8, 10, 16, 24–27, 35, 40; resource ownership and deterministic cleanup are mandatory.
+- PH-01 G-IDENTITY, G-LIFECYCLE, G-PRIVACY and G-TRACE.
+- CAP-OPS-001 directly covers acquisition/use/release, timeout, cancellation and cleanup.
+- CTR-025 owns task execution budget; CTR-032 owns resource lease/state; CTR-034 owns coordinated shutdown.
 
 ## 13. Required tests
-acquire/release ordering، double close، cancellation during acquire/use/release، leak detection، shutdown timeout، concurrent access و fault cleanup tests.
-Include state-machine, fault-injection, concurrency, timeout, cancellation, leak, compatibility and negative-path tests as applicable.
+
+1. Validate owner uniqueness and reject unowned resource acquisition.
+2. Exercise every state transition, including acquisition failure, close failure and process-crash recovery.
+3. Prove double-close is idempotent and use-after-close/stale-generation access is rejected.
+4. Cancel during acquire, use and release; verify cleanup outcome is separately recorded.
+5. Inject lost acknowledgement and cleanup exception; state must be UNKNOWN/FAILED, never falsely CLOSED.
+6. Test concurrent access against the declared resource concurrency policy.
+7. Prove no native handle/path/credential crosses public contract serialization.
+8. Run target-level leak tests and bounded shutdown tests; numeric timeouts remain OPEN until measured.
 
 ## 14. Acceptance evidence
 resource lifecycle traces، handle/task leak reports، fault injection and target evidence.
@@ -76,8 +98,8 @@ Evidence must bind to contract version/hash, exact commit/build/environment, tar
 - Do not modify main or merge a PR without explicit repository-owner approval.
 
 ## 17. Benchmark comparison
-مقایسه با SQLAlchemy resource/session lifecycle و Python structured resource management؛ قبولی: bounded, deterministic, leak-tested.
-Compare lifecycle rigor with Python resource management, SQLAlchemy session lifecycle and OpenTelemetry runtime conventions as relevant. This is not a ranking claim; pass requires deterministic and independently reproducible tests.
+
+Compare resource ownership with Python context management, SQLAlchemy session/unit-of-work lifecycle and OpenTelemetry resource shutdown patterns. This is not a ranking claim; acceptance requires deterministic release and leak/fault evidence.
 
 ## 18. Open decisions
 - Exact timeout/resource budgets require target workload measurements and approval; do not guess.

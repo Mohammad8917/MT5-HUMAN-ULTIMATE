@@ -46,12 +46,13 @@ Required fields:
 - `correlation_id`: causal linkage.
 
 Status invariants:
-- SUCCEEDED requires effect_state=COMPLETE and postcondition_status=VERIFIED, unless the operation schema explicitly declares no external postcondition.
+- SUCCEEDED requires a known final state and VERIFIED postcondition whenever the operation contract requires one. For a mutating operation, effect_state must be COMPLETE; for a read-only operation, effect_state must be NONE. The contract must declare which case applies.
 - REJECTED requires effect_state=NONE and proves execution did not begin.
-- FAILED requires a known final state; if effects are partial, use PARTIAL; if effect state is unknown, use UNKNOWN.
-- CANCELLED is valid only when cancellation completion and final effect state are known. Otherwise use UNKNOWN.
+- FAILED requires a known final state and no partial effect; if effects are partial, use PARTIAL; if effect state is unknown, use UNKNOWN.
+- PARTIAL means some effects are known to have occurred but the declared completion condition was not met.
+- CANCELLED is valid only when cancellation completed and the final effect state is known (NONE or PARTIAL); it never implies rollback.
 - TIMED_OUT states deadline expiry and must still report effect_state; timeout does not imply no effect.
-- UNKNOWN is mandatory whenever the final side-effect state or postcondition cannot be verified.
+- UNKNOWN is mandatory whenever the final side-effect state or required postcondition cannot be verified.
 
 ## 8. Errors and uncertainty
 

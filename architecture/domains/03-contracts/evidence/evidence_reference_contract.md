@@ -9,7 +9,8 @@
 **Contract stability:** Versioned public contract; schema compatibility is mandatory.
 
 ## 1. Single responsibility
-تعریف reference امن و immutable به artifact شواهد با hash، media type، origin، time، scope و retention metadata.
+
+تعریف metadata reference تغییرناپذیر برای یک artifact شواهد ثبت‌شده؛ بدون ذخیره، تولید، تبدیل یا دسترسی مستقیم به artifact.
 
 ## 2. Explicit exclusions
 ذخیره خود artifact، تولید screenshot یا مالکیت پردازش تصویر.
@@ -29,14 +30,26 @@ stable identifiers، timestamp، privacy classification و storage port contract
 ورودی: evidence artifact registration. خروجی: EvidenceReference قابل اعتبارسنجی.
 
 ## 7. Contract schema and invariants
-evidence_id، content hash، media type، byte size، origin/source identity، captured_at، schema version، retention class و access scope.
-- Field names, types, units, nullability, bounds and enum evolution must be explicit.
-- No implicit authority or permissive fallback is conveyed by a schema.
+
+EvidenceReference identifies one immutable evidence artifact. It is not the artifact bytes and is not an arbitrary filesystem path or URL.
+
+Required fields:
+- `evidence_id`: stable typed identifier.
+- `artifact_locator_ref`: opaque reference resolved only by the approved storage port; never a raw path, URL or native handle.
+- `content_digest`: digest plus explicit `hash_algorithm_id`; algorithm is registry-controlled and not inferred.
+- `byte_size`: non-negative byte count, subject to approved maximum.
+- `media_type`: registered media type, not an arbitrary executable/content hint.
+- `source_identity_ref`: verified source/window/process/device identity where applicable.
+- `captured_at`: timezone-aware UTC instant; distinguish from registered_at/processed_at.
+- `schema_version`: version of this reference metadata.
+- `privacy_class`, `access_scope`, `retention_policy_ref`: mandatory handling controls.
+- `integrity_state`: REGISTERED_UNVERIFIED, VERIFIED, MISMATCH or UNAVAILABLE; a reference is not trusted until digest verification succeeds.
+
+The artifact is immutable after registration. Any redaction, crop, transform or correction creates a new artifact/reference with a new digest and provenance link. Consumers must request access through the storage port and reverify integrity according to policy.
 
 ## 8. Errors and uncertainty
-missing/corrupt artifact، hash mismatch، expired retention و inaccessible source => NOT PROVEN/typed error.
-- Invalid or unverifiable data is rejected or explicitly marked UNKNOWN/NOT PROVEN.
-- Distinguish FAIL, BLOCKED, OPEN and NOT PROVEN.
+
+Missing artifact, inaccessible locator, digest mismatch, expired retention or unauthorized scope means the evidence is NOT PROVEN/unavailable. No consumer may fall back to a similarly named file or trust a stale cached artifact.
 
 ## 9. Security and privacy
 data minimization، access control، encryption-at-rest policy reference، redaction و retention enforcement.
@@ -54,13 +67,22 @@ immutable reference; artifact write atomic; concurrent registration idempotent b
 - Cleanup, cancellation, delivery and replay guarantees are stated explicitly where relevant.
 
 ## 12. Requirement and CAP traceability
-- Engineering Constitution §§8, 10, 12, 16, 25–28, 38–41 as applicable.
-- Cross-cutting gates: G-PROVENANCE, G-PRIVACY, G-LIFECYCLE and G-TRACE.
-- Primary CAP links: CAP-QUAL-001, CAP-OPS-001 and domain-specific CAPs identified above.
+
+- Engineering Constitution §§8, 10, 12, 16, 25–28, 38–41; §25 requires hash, timestamp, dimensions, source identity and immutable evidence.
+- PH-01 G-PROVENANCE, G-PRIVACY, G-LIFECYCLE and G-TRACE.
+- CAP-OPS-001 covers storage/resource lifecycle; CAP-QUAL-001 covers integrity/contract test enforcement; CAP-VAL-001 covers independent evidence acceptance.
+- CTR-009 owns artifact identity/integrity metadata; CTR-010 owns derivation lineage.
 
 ## 13. Required tests
-hash mismatch، stale reference، unauthorized access، media type/size bounds، retention expiry و round-trip tests.
-Include producer/consumer contract tests, serialization, boundary/fuzz/property tests, compatibility tests, concurrency and negative-path tests as applicable.
+
+1. Reject missing ID, locator ref, digest algorithm, digest, byte size, media type, source identity or privacy/access metadata.
+2. Register an artifact and verify its digest against actual bytes; altered bytes must produce MISMATCH.
+3. Prove a filesystem path, arbitrary URL or native handle cannot be supplied as artifact_locator_ref.
+4. Verify captured_at is timezone-aware UTC and distinct from processing/registration time.
+5. Test retention expiry, access denial, missing artifact and unavailable storage; all remain NOT PROVEN/unavailable.
+6. Verify redaction/transformation creates a new evidence ID/digest and links to the source via CTR-010.
+7. Test size/media-type bounds and malicious payload metadata; numeric limits remain OPEN until workload/security review.
+8. Ensure logs and evidence manifests never contain secret/PII payloads.
 
 ## 14. Acceptance evidence
 artifact hash, metadata, access audit, timestamp and verifier identity.
@@ -77,8 +99,8 @@ Evidence must identify exact schema version/hash, producer and consumer versions
 - Do not modify main or merge a PR without explicit repository-owner approval.
 
 ## 17. Benchmark comparison
-مقایسه با evidence provenance و artifact integrity patterns؛ قبولی: every claim points to immutable verifiable evidence.
-Compare contract rigor with Pydantic/FastAPI and lifecycle/telemetry patterns with OpenTelemetry; this is not a ranking claim. Pass requires deterministic schemas and independently reproducible tests.
+
+Compare artifact integrity and provenance discipline with immutable build/evidence artifact practices and OpenTelemetry trace references. This is not a ranking claim; acceptance requires digest verification, scoped access and retention evidence.
 
 ## 18. Open decisions
 - Approve serialization format, registry implementation, compatibility window and retention values where not fixed by normative sources.

@@ -6,7 +6,7 @@
 **Owner:** Foundation Principles  
 **Review state:** Initial specification; independent review required  
 **Normative baseline:** Engineering Constitution 2026 at `eb1e3293dbaf4b798f6ea140be87ecb2c29cdb0b`; PH-01 CAP Matrix; Advanced Market Structure and MTF Acceptance Standard.  
-**Python policy:** The conflict between Constitution §§4 and 19 and the requested Python >=3.13 baseline remains OPEN pending an approved ADR.
+**Python policy:** Product policy is APPROVED by `ADR-PLAT-001` on branch `04-platform` (2026-12-18): minimum supported Python is 3.13; Python 3.12 is unsupported; later stable minors become supported only after the complete mandatory compatibility matrix passes. This policy decision is settled, but runtime compatibility remains NOT PROVEN. Constitution §§4 and 19 remain inconsistent and require correction by their owning documentation scope.
 
 ## 1. Single responsibility
 
@@ -104,7 +104,6 @@ Every evidence record must identify requirement/CAP, exact commit, build, config
 
 ## 18. Benchmark and professional quality bar
 
-undefined
 
 Benchmarking is domain-specific and evidence-based. These references are comparison baselines, not a claim of ranking or equivalence. Acceptance requires measurable controls, reproducible tests and independent review.
 

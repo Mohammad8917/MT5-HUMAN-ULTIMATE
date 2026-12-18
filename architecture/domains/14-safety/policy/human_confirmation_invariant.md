@@ -23,8 +23,9 @@ Allowed: explicit action/secret/evidence contracts from owning domains, shared p
 
 ## 5. Inputs and outputs
 
-Inputs: action or secret/evidence request, target identity, purpose/scope, policy version, configuration/secret reference, approval/retention context and source evidence. Outputs: immutable ALLOW/DENY or policy disposition, exact reason codes, required controls, audit reference and lifecycle/expiry requirements. Missing or unknown input yields DENY/ABSTAIN.
+Input is a proposed sensitive visual action with exact action ID, target process/window/chart identity, parameters, affected object/region, source evidence references and freshness, expected postcondition, purpose, requesting component, approval expiry and operation ID.
 
+Output is a one-operation approval decision: PENDING, APPROVED, DENIED, EXPIRED, REVOKED or INVALIDATED, bound to the exact input fingerprint and policy version. Approval is valid only for the identical action, target, parameters and evidence state. Missing/ambiguous fields or a changed fingerprint produce DENIED/INVALIDATED; no reusable blanket approval is issued.
 ## 6. Contract and invariants
 
 Capabilities: CAP-INT-001; CAP-INT-002; CAP-DRAW-001; CT-INT-001/003. Normative sources: Engineering Constitution 2026 §§1, 2, 7, 35, 36, 40 and 41; PH-01 Capability Acceptance Matrix; relevant interaction, configuration and data contracts. human_confirmation_required=true; no inferred, reused, expired or implicit consent.

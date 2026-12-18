@@ -34,7 +34,7 @@ Concurrent writers require version checks, exclusive coordination or compare-and
 Temporary files are owner-scoped and cleaned on success/failure. Startup recovery may inspect stale temp files only under a documented ownership and integrity policy; never delete ambiguous user files.
 
 ## Traceability
-Constitution §§7–10, 8, 22–24, 27–30, 40. Supporting CAPs: CAP-DATA-001, CAP-OPS-001, CAP-QUAL-001, CAP-VAL-001.
+Constitution §§7–10, 22–24, 27–30, 40. Supporting CAPs: CAP-DATA-001, CAP-OPS-001, CAP-QUAL-001, CAP-VAL-001.
 
 ## Tests
 Fault injection at create/write/flush/replace; disk-full simulation; process termination; concurrent writers; cross-volume paths; ACL denial; reparse-point attack; recovery after interrupted commit; preservation of prior valid file.

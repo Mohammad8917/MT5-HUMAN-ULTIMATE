@@ -6,7 +6,7 @@
 **Owner:** Foundation Requirements Traceability  
 **Review:** Initial draft; independent review required  
 **Normative sources:** Engineering Constitution 2026; PH-01 Capability Acceptance Matrix; Advanced Market Structure and MTF Acceptance Standard.  
-**Python version decision:** OPEN pending a single approved ADR reconciling Constitution §§4 and 19 with requested minimum Python 3.13 and stable-future-version support.
+**Python policy decision:** RESOLVED by approved ADR-PLAT-001 in `04-platform`: minimum supported Python is 3.13; Python 3.12 is unsupported; later stable minor releases remain evaluation-only until the full mandatory compatibility matrix passes. Runtime compatibility remains NOT PROVEN until exact version/platform/dependency evidence is accepted.
 
 ## 1. Single responsibility
 نگاشت معماری هدف به ۱۸ domain، ownership، contracts، deployment boundaries و exclusions.
@@ -79,11 +79,10 @@ Every evidence item identifies requirement/CAP, exact commit, build, configurati
 - Do not modify main or merge a PR without explicit repository-owner approval.
 
 ## 18. Global benchmark comparison
-undefined
 This is a domain-specific comparison baseline, not a claim of ranking or equivalence. Acceptance requires measurable controls, reproducible tests and independent review.
 
 ## 19. Open decisions
-- Resolve the Python minimum/supported-version conflict through one approved ADR and CI matrix.
+- The Python minimum-version policy conflict is resolved by ADR-PLAT-001. The exact supported minor/patch, OS, architecture and dependency matrix, plus its CI and runtime evidence, remain OPEN/NOT PROVEN until validated.
 - Approve exact tool versions, numeric quality thresholds and retention values where normative sources leave them OPEN.
 
 ## 20. Status

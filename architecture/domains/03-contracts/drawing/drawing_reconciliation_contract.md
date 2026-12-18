@@ -17,7 +17,7 @@
 
 ## 3. Ownership and consumers
 - Exclusive owner: Contracts — Drawing.
-- Allowed consumers: Drawing، Chart Engine (geometry producer)، Analysis Tools (catalog metadata)، Interaction (executor) و Validation..
+- Allowed consumers: Drawing، Chart Engine (geometry producer)، Analysis Tools (catalog metadata)، Interaction (executor) و Validation.
 - Producers may create values only through the approved schema; consumers must not depend on private implementation details.
 
 ## 4. Allowed dependencies

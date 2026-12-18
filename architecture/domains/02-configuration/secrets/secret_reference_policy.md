@@ -6,7 +6,7 @@
 **Owner:** Configuration Secrets  
 **Consumers:** secret provider adapter و مصرف‌کننده‌ای که مجوز نیاز دارد؛ نه تمام دامنه‌ها.  
 **Normative sources:** Engineering Constitution 2026; PH-01 CAP Matrix; approved ADRs.  
-**Python policy:** minimum-version and future stable-version matrix remain OPEN until one authoritative ADR and CI matrix are approved.
+**Python policy:** ADR-PLAT-001 (04-platform, commit `c0cb2001889d8e28347b13fa36e17b25ba6b7a90`) records the product minimum as Python 3.13; Python 3.12 is not supported. Later stable minor releases remain evaluation-only until the full compatibility matrix passes. Constitution §§4 and 19 and CI/configuration metadata still require cross-domain harmonization; runtime compatibility is NOT PROVEN.
 
 ## 1. Single responsibility
 تعریف مدل secret reference، منبع مجاز، resolve-at-use، redaction، rotation و حداقل دسترسی بدون ذخیره مقدار secret در config.
@@ -106,7 +106,7 @@ Acceptance requires every assertion in §13, an approved decision for all OPEN i
 Compare only the relevant practices with Pydantic's typed validation/error behavior, Django's deployment/security configuration boundaries and established secret-management principles. This is a domain-specific review rubric, not an equivalence or ranking claim. Acceptance is determined only by §13 and independent evidence.
 
 ## 18. Open decisions
-- Approve authoritative Python minimum/supported-version policy.
+- Harmonize Constitution §§4 and 19 with ADR-PLAT-001 in the owning documentation scope; align project metadata/lock constraints and CI matrices; attach full compatibility evidence before claiming any later stable Python minor.
 - Approve exact config format, schema versioning, path policy, reload policy and resource bounds where normative sources leave them OPEN.
 - Android remains architecture-reserved and disabled until a separately approved phase.
 

@@ -34,7 +34,7 @@ Watchdog sampling is isolated from monitored component locks and execution threa
 Watchdog starts after component identity is established and stops before its own dependencies are released. Monitoring has a bounded shutdown deadline and cannot keep the process alive indefinitely.
 
 ## Traceability
-Constitution §§6–10, 8, 22–24, 26–30, 40. Supporting CAPs: CAP-OPS-001, CAP-QUAL-001, CAP-VAL-001.
+Constitution §§6–10, 22–24, 26–30, 40. Supporting CAPs: CAP-OPS-001, CAP-QUAL-001, CAP-VAL-001.
 
 ## Tests
 Heartbeat success; stalled worker; monitor thread failure; scheduler delay; false-positive control; threshold boundaries; clock jump; target identity mismatch; shutdown; no unauthorized restart or termination.

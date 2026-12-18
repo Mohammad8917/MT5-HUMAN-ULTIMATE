@@ -43,13 +43,13 @@ profile immutable و در طول session versioned؛ تعویض platform نیا�
 - Apply least privilege, path restrictions, allowlists, bounded parsing and data minimization.
 
 ## 10. State ownership and concurrency
-- Published configuration is immutable and generation-bound.
-- Concurrent readers use a stable snapshot; updates are atomic and cannot mutate a snapshot already in use.
+
+Profile resolution consumes one immutable verified platform-identity snapshot and one pinned, versioned profile registry. The resolver is deterministic and side-effect free. It cannot refresh or mutate OS identity while resolving; a platform identity generation change invalidates the candidate and requires a new resolution attempt. Concurrent consumers receive the same profile ID, registry version and compatibility verdict for the same evidence tuple.
 
 ## 11. Lifecycle and resources
-- Configuration is loaded and validated before dependent services start.
-- Startup failure is fail-closed; shutdown releases file handles, watchers and subscriptions deterministically.
-- Runtime reload is prohibited unless a separate approved policy defines atomic publication, rollback and consumer consistency.
+
+The selected profile is bound to the application startup generation. A profile change or platform identity change requires controlled restart; this file does not implement hot switching. No platform handles, watchers or native resources are owned by the resolver. Missing or stale compatibility evidence keeps the profile UNSUPPORTED/NOT PROVEN.
+
 
 ## 12. Normative traceability and CAP mapping
 

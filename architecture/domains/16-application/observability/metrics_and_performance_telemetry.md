@@ -18,7 +18,7 @@ Report capture/observation/workflow duration, queue/backpressure, failure classe
 Metrics collection is bounded and non-blocking where possible. Export requires approved endpoint/configuration and redaction. Telemetry outage must not bypass or alter safety gates.
 
 ## CAP and contract traceability
-CAP-OPS-001, CAP-QUAL-001, CAP-VAL-001; CT-017 metric measurement and CT-ENG-001.
+CAP-OPS-001, CAP-QUAL-001, CAP-VAL-001; CTR-017 metric measurement and CT-ENG-001.
 
 ## Mandatory boundaries
 Application coordinates published contracts only; it does not own low-level telemetry or adapters. No MT5 Python API, MQL5 bridge, external market data, order execution or trading recommendation. automated_order_execution=false and human_confirmation_required=true. Prohibited order actions and aliases remain unreachable. Unknown state fails closed. Bounded resources, explicit lifecycle/cancellation/correlation, immutable snapshots and privacy minimization are required.

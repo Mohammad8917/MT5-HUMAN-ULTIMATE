@@ -16,7 +16,7 @@
 
 ## 3. Ownership and consumers
 - Exclusive owner: Configuration Lifecycle.
-- Allowed consumers: composition root، application startup/shutdown و domain configuration consumers..
+- Allowed consumers: composition root، application startup/shutdown و domain configuration consumers.
 - Consumers receive validated immutable configuration only; they cannot access raw source loaders.
 
 ## 4. Allowed dependencies

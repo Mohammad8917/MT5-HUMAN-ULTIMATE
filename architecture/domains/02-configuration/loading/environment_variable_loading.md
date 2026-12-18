@@ -43,7 +43,6 @@ environment snapshot در startup capture شود؛ mutation محیط پس از �
 - Apply least privilege, path restrictions, allowlists, bounded parsing and data minimization.
 
 ## 10. State ownership and concurrency
-§§5, 7, 9, 25–26, 39–40؛ G-PRIVACY
 - Published configuration is immutable and generation-bound.
 - Concurrent readers use a stable snapshot; updates are atomic and cannot mutate a snapshot already in use.
 

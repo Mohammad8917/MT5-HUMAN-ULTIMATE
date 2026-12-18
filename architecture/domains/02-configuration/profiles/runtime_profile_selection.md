@@ -30,7 +30,7 @@ debug backdoor، safety disable flag، profile auto-detection مبهم و test-o
 
 ## 7. Owned policy contract
 
-## 20. Runtime profile registry and acceptance contract
+### Runtime profile registry and acceptance contract
 
 ## 8. Error and uncertainty behavior
 تمام profileها SAFE-001..SAFE-007 را حفظ می‌کنند؛ automated_order_execution=false و human_confirmation_required=true در همه حالات.
@@ -63,7 +63,7 @@ profile در startup تثبیت می‌شود؛ تغییر نیازمند restar
 
 ## 13. Required profile/lifecycle acceptance tests
 
-## 20. Runtime profile registry and acceptance contract
+### Runtime profile registry and acceptance contract
 
 Runtime profiles describe deployment/test posture; they are distinct from platform profiles in CFG-005. Names such as development, test and production are illustrative until the owner approves a canonical registry.
 
@@ -119,7 +119,7 @@ Compare the relevant practices with CPython's platform/version support disciplin
 **Release:** BLOCKED until all applicable mandatory gates PASS.
 
 
-## 20. Review status
+### Review status
 
 **Specification:** Policy boundaries clarified; target-specific compatibility and unresolved decisions remain OPEN.  
 **Implementation:** NOT IMPLEMENTED.  

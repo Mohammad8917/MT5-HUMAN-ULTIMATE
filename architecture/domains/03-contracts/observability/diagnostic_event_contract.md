@@ -16,7 +16,7 @@
 
 ## 3. Ownership and consumers
 - Exclusive owner: Contracts — Observability.
-- Allowed consumers: تمام دامنه‌ها، application، telemetry adapter و validation..
+- Allowed consumers: تمام دامنه‌ها، application، telemetry adapter و validation.
 - Consumers use this public contract only; no direct import of owner internals.
 
 ## 4. Allowed dependencies

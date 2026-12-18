@@ -34,7 +34,7 @@ Delivery state is per event/subscriber and protected against concurrent duplicat
 Subscription closure stops new delivery and drains or rejects pending events according to a declared deadline. No consumer may outlive its owner silently.
 
 ## Traceability
-Constitution §§1, 6–10, 8, 22–24, 26–30, 40. Supporting CAPs: CAP-OPS-001, CAP-QUAL-001, CAP-VAL-001; event producers may also supply CAP-OBS-002 evidence.
+Constitution §§1, 6–10, 22–24, 26–30, 40. Supporting CAPs: CAP-OPS-001, CAP-QUAL-001, CAP-VAL-001; event producers may also supply CAP-OBS-002 evidence.
 
 ## Tests
 Queue saturation; slow/failed consumer; duplicate delivery; ordering; retry exhaustion; non-idempotent consumer; cancellation; shutdown drain; event expiry; safety-event preservation; diagnostic completeness.

@@ -8,7 +8,8 @@
 **Normative sources:** Engineering Constitution 2026; PH-01 CAP Matrix; approved ADRs.
 
 ## 1. Single responsibility
-تعریف trace/span context برای اتصال علّی رخدادهای چنددامنه‌ای با propagation rules و trust boundary.
+
+تعریف context علّی trace/span برای propagation کنترل‌شده بین task/domain boundaries؛ بدون ایجاد span، telemetry export یا اعطای authorization.
 
 ## 2. Explicit exclusions
 ایجاد span، ارسال به backend یا افشای trace context از ورودی untrusted بدون validation.
@@ -28,14 +29,26 @@ trace ID اعتمادشده از ورودی بیرونی، baggage آزاد/حس
 ورودی: validated trace context یا new context request. خروجی: immutable context با trace/span/parent identifiers.
 
 ## 7. Schema and invariants
-trace_id، span_id، parent_span_id، trace_flags، tracestate محدود و propagation source.
-- Units, timestamp semantics, cardinality bounds, field sensitivity and versioning are explicit.
-- Unknown or stale values must never be reported as a healthy/valid state by default.
+
+Required fields:
+- `trace_id`: opaque trace identity with exact registered format/version.
+- `span_id`: identity of the current span.
+- `parent_span_id`: optional direct parent span identity.
+- `trace_flags`: registered bit/enum semantics; untrusted sampled flags are not authorization.
+- `tracestate`: optional bounded vendor state with strict syntax and allowlisted keys.
+- `propagation_source`: INTERNAL_TRUSTED or EXTERNAL_UNTRUSTED.
+- `created_at`: optional timezone-aware UTC instant for context creation.
+
+Validation requirements:
+- IDs must have exact length/encoding/non-zero constraints under the approved propagation standard; malformed values are rejected.
+- External context is untrusted until validated and may be restarted/linked rather than blindly adopted.
+- Baggage is disabled by default; any future baggage requires an explicit allowlist, classification, size/cardinality bounds and privacy review.
+- Trace/correlation IDs are never authentication, authorization, tenant identity or evidence of user consent.
+- Context propagation across async/thread/process boundaries must be explicit; no global mutable context.
 
 ## 8. Errors and uncertainty
-malformed IDs، invalid flags، oversized tracestate و spoofed context باید reject/sanitize شوند.
-- Preserve UNKNOWN, DEGRADED and UNAVAILABLE as distinct from HEALTHY.
-- Invalid measurements/context are rejected or marked with explicit diagnostics.
+
+Malformed IDs/flags, oversized or unregistered tracestate, spoofed external context or invalid parent relationships are rejected or replaced with a fresh internal trace linked by a safe causal reference. No sensitive baggage is propagated.
 
 ## 9. Security and privacy
 baggage ممنوع مگر allowlisted و data-classified؛ IDs به‌تنهایی authorization نیستند.
@@ -53,13 +66,21 @@ context immutable و task-local؛ propagation در async/thread boundaries صر�
 - Shutdown flush policy and bounded timeout belong to adapter conformance requirements.
 
 ## 12. Requirement and CAP traceability
-- Engineering Constitution §§7–10, 25–27, 40 as applicable.
-- Cross-cutting gates: G-PRIVACY, G-PROVENANCE, G-LIFECYCLE and G-TRACE.
-- Primary CAP links: CAP-OPS-001, CAP-QUAL-001 and CAP-VAL-001.
+
+- Engineering Constitution §§7–10, 25–27, 38–41; §38.2 requires correlation IDs across versioned event contracts.
+- PH-01 G-PRIVACY, G-PROVENANCE, G-LIFECYCLE and G-TRACE.
+- CAP-OPS-001 covers context propagation across task lifecycle; CAP-QUAL-001 covers schema/architecture checks; CAP-VAL-001 covers independent acceptance.
+- CTR-020 owns causal context only; CTR-015/018/019 reference it but do not own it.
 
 ## 13. Required tests
-context propagation across async/thread, malformed context, spoofing, baggage limits, cancellation and parent-child consistency tests.
-Also require schema/serialization, boundary, concurrency, privacy, failure/backpressure and compatibility tests as applicable.
+
+1. Test valid/invalid ID lengths, encodings, zero values and version-specific parsing under the approved propagation standard.
+2. Reject malformed flags and oversized/unregistered tracestate.
+3. Verify external context is treated as untrusted and cannot alter authorization.
+4. Prove baggage is absent unless an approved allowlist exists; test secret/PII canaries.
+5. Test parent-child linkage and context propagation across async/thread boundaries.
+6. Verify task cancellation and context cleanup prevent cross-request leakage.
+7. Test serialization compatibility and deterministic sanitization.
 
 ## 14. Acceptance evidence
 trace fixtures، propagation test results و exporter conformance.
@@ -76,8 +97,8 @@ Evidence must include schema hash, signal source, environment, tool versions, te
 - Do not modify main or merge a PR without explicit repository-owner approval.
 
 ## 17. Benchmark comparison
-مقایسه با OpenTelemetry Context/Trace API؛ قبولی: context propagation دقیق، محدود و غیرقابل استفاده به‌عنوان مجوز.
-Use OpenTelemetry Python semantic conventions and signal APIs as the primary reference; this is not a ranking claim. Pass requires bounded, privacy-safe, interoperable and reproducible contracts.
+
+Use OpenTelemetry Context/Trace APIs and semantic conventions as the primary reference. This is not a ranking claim; acceptance requires validated causal propagation, privacy boundaries and no authorization semantics.
 
 ## 18. Open decisions
 - Numeric cardinality, buffer, retention and sampling limits require workload and privacy review; do not guess.

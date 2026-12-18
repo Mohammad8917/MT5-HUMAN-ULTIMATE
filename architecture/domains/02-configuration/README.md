@@ -109,7 +109,7 @@ Apply least privilege, exact allowlists, path containment, bounded parsing, secr
 
 Acceptance requires:
 1. Complete CFG-010 field registry with zero missing mandatory metadata and zero duplicate IDs/keys.
-2. Approved ADRs for source precedence, environment allowlist, file format/path policy, numeric resource ceilings, secret provider, platform/runtime matrix, Python policy and reload behavior.
+2. Approved ADRs for source precedence, environment allowlist, file format/path policy, numeric resource ceilings, secret provider, platform/runtime matrix and reload behavior. Python minimum policy is recorded in ADR-PLAT-001; Constitution harmonization and metadata/lock/CI alignment remain mandatory.
 3. Contract tests for all source combinations, type/bounds, conflicts, profiles, secrets, unknown keys, errors, immutability and lifecycle.
 4. Proof that invalid/ambiguous mandatory configuration fails closed before MT5 interaction is enabled.
 5. Proof that all safety invariants remain non-configurable across every source/profile.
@@ -133,7 +133,7 @@ Relevant practice references: Pydantic for typed validation and explicit field c
 - Exact supported OS/Python/native dependency matrix.
 - Runtime profile IDs and capability matrix.
 - Whether reload is enabled; rollback and consumer-generation compatibility.
-- ADR resolving Python minimum-version and future-stable-version policy.
+- Cross-domain completion of ADR-PLAT-001: harmonize Constitution §§4 and 19 in their owning scope, align metadata/lock/CI in 02-configuration and attach runtime compatibility evidence for each claimed stable Python minor.
 
 ## 16. Review status
 

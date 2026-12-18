@@ -63,7 +63,7 @@ environment snapshot در startup capture شود؛ mutation محیط پس از �
 
 ## 13. Required file-specific tests
 
-## 20. Environment allowlist decision and acceptance contract
+### Environment allowlist decision and acceptance contract
 
 The environment-variable allowlist is owned by CFG-004, while the canonical field-to-environment mapping is registered only in CFG-010. The current normative sources do not publish actual variable names or a namespace; this document MUST NOT invent a prefix or allowlist.
 

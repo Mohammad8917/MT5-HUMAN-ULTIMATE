@@ -8,7 +8,8 @@
 **Normative sources:** Engineering Constitution 2026; PH-01 CAP Matrix; approved ADRs.
 
 ## 1. Single responsibility
-تعریف رکورد telemetry واحد یا ارجاع به log/metric/trace/diagnostic با resource identity, privacy scope و provenance.
+
+تعریف envelope مشترک برای ارجاع به دقیقاً یک typed telemetry signal و resource/privacy context؛ بدون کپی یا بازتعریف payload آن signal.
 
 ## 2. Explicit exclusions
 تجمیع backend، sampling decision یا تعریف business analytics.
@@ -28,14 +29,25 @@ unbounded telemetry, sensitive raw data, ambiguous timestamp, exporter-specific 
 ورودی: typed telemetry signal. خروجی: TelemetryRecord canonical envelope یا reference.
 
 ## 7. Schema and invariants
-signal kind، schema version، resource/component identity، timestamp, privacy class, correlation/trace refs، payload ref و retention class.
-- Units, timestamp semantics, cardinality bounds, field sensitivity and versioning are explicit.
-- Unknown or stale values must never be reported as a healthy/valid state by default.
+
+CTR-019 is a routing/metadata envelope, not a generic telemetry payload schema. It references exactly one typed signal contract: CTR-015 DiagnosticEvent, CTR-017 MetricMeasurement, CTR-018 StructuredLogEvent or CTR-020 TraceContext/span reference.
+
+Required fields:
+- `telemetry_record_id`: stable envelope identity.
+- `signal_kind`: DIAGNOSTIC, METRIC, LOG or TRACE.
+- `signal_ref`: typed reference matching signal_kind; exactly one signal reference is present.
+- `resource_id`: registered producer/component identity.
+- `schema_version`: envelope schema version.
+- `observed_at`: timezone-aware UTC envelope time; the signal's own timestamp remains authoritative for signal occurrence.
+- `privacy_class`, `access_scope`, `retention_policy_ref`: mandatory handling metadata.
+- `correlation_id` and optional `trace_context_ref`: causal linkage only.
+- `provenance_ref`: optional lineage for evidence-derived telemetry.
+
+The envelope must not duplicate signal values, metric dimensions, log attributes, diagnostic messages or trace baggage. Signal-specific validation remains owned by the referenced contract. Exporter batching, sampling and transport are adapter concerns, not envelope semantics.
 
 ## 8. Errors and uncertainty
-unsupported signal/version، missing provenance، stale data یا invalid privacy class باید explicit rejection باشد.
-- Preserve UNKNOWN, DEGRADED and UNAVAILABLE as distinct from HEALTHY.
-- Invalid measurements/context are rejected or marked with explicit diagnostics.
+
+Missing/mismatched signal_ref, unsupported signal_kind/version, invalid privacy class or stale required provenance is rejected. No payload fallback or signal-kind coercion is permitted.
 
 ## 9. Security and privacy
 data minimization, redaction, consent/purpose policy, retention and access control.
@@ -53,13 +65,22 @@ bounded buffering; backpressure/drop accounting; exporter failure cannot block s
 - Shutdown flush policy and bounded timeout belong to adapter conformance requirements.
 
 ## 12. Requirement and CAP traceability
-- Engineering Constitution §§7–10, 25–27, 40 as applicable.
-- Cross-cutting gates: G-PRIVACY, G-PROVENANCE, G-LIFECYCLE and G-TRACE.
-- Primary CAP links: CAP-OPS-001, CAP-QUAL-001 and CAP-VAL-001.
+
+- Engineering Constitution §§7–10, 25–27, 38–41.
+- PH-01 G-PRIVACY, G-PROVENANCE, G-LIFECYCLE and G-TRACE.
+- CAP-OPS-001 covers bounded pipeline lifecycle; CAP-QUAL-001 covers schema/architecture checks; CAP-VAL-001 covers independent acceptance.
+- CTR-019 owns only the common reference envelope; CTR-015/017/018/020 own signal payload semantics.
 
 ## 13. Required tests
-signal type validation، privacy redaction، buffer overflow, exporter outage, backpressure, retention and trace linkage.
-Also require schema/serialization, boundary, concurrency, privacy, failure/backpressure and compatibility tests as applicable.
+
+1. Require exactly one signal_ref and ensure it matches signal_kind.
+2. Reject duplicate embedded payload fields that attempt to redefine the referenced signal.
+3. Validate referenced signal schema/version using its owning contract.
+4. Verify resource identity, privacy/access scope and retention metadata.
+5. Verify timestamps remain distinct between envelope and underlying signal.
+6. Test unsupported signal kind/version and missing provenance; fail closed.
+7. Test bounded buffering, backpressure, exporter outage and loss accounting at adapter boundary.
+8. Verify no secrets/PII in envelope metadata or references.
 
 ## 14. Acceptance evidence
 telemetry schema hash، sanitized artifacts، pipeline loss metrics و security test report.
@@ -76,8 +97,8 @@ Evidence must include schema hash, signal source, environment, tool versions, te
 - Do not modify main or merge a PR without explicit repository-owner approval.
 
 ## 17. Benchmark comparison
-مقایسه با OpenTelemetry signal model؛ قبولی: unified context, bounded, privacy-safe telemetry.
-Use OpenTelemetry Python semantic conventions and signal APIs as the primary reference; this is not a ranking claim. Pass requires bounded, privacy-safe, interoperable and reproducible contracts.
+
+Compare only common signal-reference envelopes with OpenTelemetry Resource/Signal context. This is not a ranking claim; acceptance requires one typed signal reference and no duplicate payload ownership.
 
 ## 18. Open decisions
 - Numeric cardinality, buffer, retention and sampling limits require workload and privacy review; do not guess.

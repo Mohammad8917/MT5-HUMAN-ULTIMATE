@@ -47,22 +47,22 @@ Every registered event version must define producer compatibility, consumer comp
 Missing consumer compatibility proof, undocumented migration, reused version, expired deprecation window or unsupported major version => BLOCKED/REJECTED. Replay is not a migration mechanism unless a versioned deterministic upcaster is approved.
 
 ## 9. Security and privacy
-consumer compatibility matrix immutable per release; migrations pure and deterministic.
 - Validate all untrusted inputs; bound payload sizes and nested structures; redact sensitive values.
 - Apply least privilege, access scope and retention policy.
 
 ## 10. State ownership and concurrency
-§§12, 20, 28, 38–40؛ CAP-QUAL-001؛ G-TRACE
 - Contract values are immutable; mutable state belongs to the domain owner.
 - Concurrency and idempotency semantics must be explicit, not inferred.
 
 ## 11. Lifecycle and compatibility
 - Stable contract ID and schema version are mandatory.
+- The consumer compatibility matrix is immutable per release; approved migrations must be pure and deterministic.
 - Breaking changes require a major version, consumer impact review, migration and deprecation window.
 - Cleanup, cancellation, delivery and replay guarantees are stated explicitly where relevant.
 
 ## 12. Requirement and CAP traceability
 
+- Related normative references: Engineering Constitution §§12, 20, 28, 38–40; CAP-QUAL-001; PH-01 G-TRACE.
 - Engineering Constitution §38.2 requires event schema version, correlation ID, UTC time and retry/idempotency policy; breaking contract changes require major version, migration/compatibility plan and deprecation window.
 - PH-01 G-PROVENANCE, G-LIFECYCLE and G-TRACE.
 - CAP-QUAL-001 covers reproducible schema/CI checks; CAP-VAL-001 covers independent acceptance.

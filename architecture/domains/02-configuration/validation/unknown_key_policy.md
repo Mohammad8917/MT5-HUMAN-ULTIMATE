@@ -43,13 +43,13 @@ validation deterministic و pure؛ بدون state mutation.
 - Never place secret material in source control, configuration snapshots, logs or test artifacts.
 
 ## 10. State ownership and concurrency
-- Published configuration and diagnostics are immutable snapshots.
-- Define synchronization, cancellation, timeout and shutdown semantics wherever applicable.
+
+Unknown-key validation is a pure operation over an immutable parsed key set and one pinned CFG-010 schema/extension-registry version. Canonicalization rules are applied before collision detection; the validator never mutates keys or silently normalizes a collision into acceptance. Concurrent validations against the same registry version produce the same accepted/rejected key set and ordered diagnostics.
 
 ## 11. Lifecycle and resources
-- Configuration validation precedes dependent component startup.
-- Cleanup is deterministic, idempotent and observable; no unbounded watcher/task/retry loop.
-- Reload behavior is disabled unless an approved atomic snapshot policy explicitly enables it.
+
+The validator creates no persistent resource and does not register extensions dynamically. Extension namespaces are loaded only from an approved, versioned registry before validation begins. Registry changes take effect only in a new schema/configuration generation; existing validation and published snapshots retain their pinned version. Unknown-key diagnostics are bounded and redacted.
+
 
 ## 12. Normative traceability and CAP mapping
 

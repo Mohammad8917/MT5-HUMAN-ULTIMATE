@@ -12,19 +12,6 @@ This domain communicates through approved contracts. It must not import another 
 
 Requirements and acceptance coverage must be linked to the three normative documents before implementation is authorized. This directory does not assert that any capability is implemented or accepted.
 
-
-**Status:** Architecture ownership boundary only — NOT IMPLEMENTED.
-
-مسئولیت: پنجره، focus، ماوس، صفحه‌کلید، مختصات و اجرای تعاملات مجاز با تأیید انسانی. ممنوع: هرگونه اقدام معاملاتی یا اجرای سفارش.
-
-## Dependency rule
-
-This domain communicates through approved contracts. It must not import another domain's internal implementation or create circular dependencies.
-
-## Traceability
-
-Requirements and acceptance coverage must be linked to the three normative documents before implementation is authorized. This directory does not assert that any capability is implemented or accepted.
-
 ## Domain ownership
 05-interaction owns the bounded execution lifecycle for approved visual UI actions: target selection, focus requests, input dispatch, human confirmation handoff, cancellation, recovery coordination and post-action verification orchestration. 14-safety owns policy decisions and deny rules; 04-platform owns low-level OS adapters; 07-terminal owns terminal identity semantics; 06-observation owns capture evidence; 08-chart owns chart geometry; 13-drawing owns drawing-object semantics and ownership.
 

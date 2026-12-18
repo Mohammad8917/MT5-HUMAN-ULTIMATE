@@ -9,7 +9,8 @@
 **Contract stability:** Public contract; schema versioning and compatibility policy are mandatory.
 
 ## 1. Single responsibility
-تعریف قرارداد مالک Drawing برای هویت پایدار object، ownership evidence، anchors، style، lifecycle و reconciliation state.
+
+تعریف قرارداد مالکیت و reconciliation objectهای ترسیمی با identity، ownership proof، chart generation، anchors و state transitions؛ بدون اجرای input.
 
 ## 2. Non-responsibilities
 اجرای mouse/keyboard، انتخاب ابزار بومی، chart geometry ownership یا اعطای authorization.
@@ -29,15 +30,29 @@ chart snapshot، stable identifiers، evidence reference، typed operation resul
 ورودی: observed object state و managed-object intent. خروجی: reconciliation decision با object identity و state transition.
 
 ## 7. Contract schema and invariants
-system_object_id، chart identity/generation، symbol/timeframe، kind، anchors، style، ownership enum SYSTEM_OWNED/USER_OWNED/UNKNOWN، evidence refs، lifecycle state و uncertainty.
-- Required/optional fields, units, coordinate/time semantics, nullability and enum evolution must be explicit in the eventual schema.
-- Unknown fields and unknown enum values follow a documented forward-compatibility policy; they must never be silently interpreted as a permissive default.
-- No contract grants execution authority.
+
+Required members:
+- `object_id`: stable identity for a managed drawing; must not be inferred solely from visual similarity.
+- `chart_identity_ref` and `chart_generation`: exact chart snapshot scope.
+- `object_kind`: registered drawing type.
+- `anchors`: typed time/price or screen-space anchors with coordinate-space version and evidence.
+- `style_ref`: registered style metadata; rendering implementation remains outside this contract.
+- `ownership`: SYSTEM_OWNED, USER_OWNED or UNKNOWN.
+- `ownership_evidence_ref`: required before any mutation of a SYSTEM_OWNED object.
+- `lifecycle_state`: OBSERVED, PROPOSED, APPLIED, STALE, CONFLICT or REMOVED.
+- `object_version`: optimistic concurrency version.
+- `observed_at` and `evidence_ref`: UTC observation time and CTR-009 reference.
+
+Safety invariants:
+- UNKNOWN ownership is immutable and non-mutable; it cannot be promoted to SYSTEM_OWNED by similarity, naming or location.
+- USER_OWNED objects are never modified or deleted by automated reconciliation.
+- A mutation proposal requires verified SYSTEM_OWNED identity, matching chart generation, valid anchors and current object_version.
+- Any concurrent change, stale geometry or ownership conflict aborts mutation and yields CONFLICT/UNKNOWN.
+- The contract does not grant authorization or execute mouse/keyboard input; the Interaction owner performs only separately approved visual actions.
 
 ## 8. Errors and uncertainty
-UNKNOWN ownership immutable؛ conflicting identity، stale geometry یا unverified anchor => no mutation proposal.
-- Invalid, missing, stale or conflicting data returns typed contract failure or explicit UNKNOWN/ABSTAIN state.
-- FAIL, BLOCKED, OPEN and NOT PROVEN remain distinct acceptance states.
+
+Missing ownership evidence, unknown owner, stale chart generation, ambiguous anchor or version conflict => no mutation proposal. UNKNOWN remains immutable. A user-owned object must never be treated as system-owned by default.
 
 ## 9. Security and privacy
 حفاظت از user objects؛ قرارداد هیچ raw account data یا execution token ندارد.
@@ -55,11 +70,22 @@ immutable state transition; reconciliation optimistic version check؛ concurrent
 - Additive changes require compatibility tests for old/new producers and consumers.
 
 ## 12. Requirement and CAP traceability
-§§16, 24–26, 31, 33–34, 40–41؛ CAP-DRAW-001/CAP-TOOLS-003؛ G-OWNERSHIP/G-AUTH/G-VERIFY
+
+- Engineering Constitution §§16, 24–26, 31, 33–34, 40–41.
+- PH-01 G-OWNERSHIP, G-AUTH, G-VERIFY, G-PROVENANCE and G-TRACE.
+- CAP-DRAW-001 and CAP-TOOLS-003 apply only to drawing ownership/reconciliation and tool-catalog boundaries.
+- Interaction execution and human approval remain outside this contract and are governed by CTR-012/Safety.
 
 ## 13. Required tests
-ownership matrix، duplicate IDs، concurrent object changes، unknown ownership denial، stale geometry، anchor validity و round-trip tests.
-Include producer/consumer contract tests, serialization round-trip, malformed payloads, boundary values, compatibility matrix, fuzz/property tests where applicable and negative authorization tests.
+
+1. Test all ownership states; UNKNOWN and USER_OWNED must never produce a mutation/delete proposal.
+2. Reject SYSTEM_OWNED mutation without current ownership_evidence_ref.
+3. Reject duplicate object IDs and ambiguous visual matches.
+4. Test every lifecycle transition and reject illegal transitions.
+5. Change chart generation, anchors or object_version concurrently; require STALE/CONFLICT and no mutation.
+6. Verify anchor coordinates use the declared coordinate_space_version from CTR-002.
+7. Verify deletion/removal is allowed only for proven SYSTEM_OWNED objects and a separate authorized visual action.
+8. Test serialization, provenance, redaction and target-level reconciliation evidence.
 
 ## 14. Acceptance evidence
 sanitized before/after object evidence، stable ID, chart generation، ownership proof و postcondition artifact.
@@ -77,8 +103,8 @@ Evidence must identify exact schema version/hash, producer and consumer versions
 - Do not modify main or merge a PR without explicit repository-owner approval.
 
 ## 17. Benchmark comparison
-مقایسه با lifecycle contracts در SQLAlchemy و strict data models در Pydantic؛ قبولی: ownership explicit و UNKNOWN غیرقابل تغییر.
-Compare schema quality and validation discipline with Pydantic/FastAPI and lifecycle/observability practices with relevant reference projects. This is not a ranking claim; pass requires deterministic schema, compatibility and independently reproducible tests.
+
+Compare explicit ownership and reconciliation with typed state-machine design and Pydantic validation. This is not a ranking claim; acceptance requires ownership-negative tests and real chart-generation evidence.
 
 ## 18. Open decisions
 - Exact serialization format, schema registry/version policy and compatibility window require approval if not fixed by normative sources.

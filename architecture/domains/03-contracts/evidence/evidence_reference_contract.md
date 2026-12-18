@@ -17,7 +17,7 @@
 
 ## 3. Ownership and consumers
 - Exclusive owner: Contracts — Evidence.
-- Allowed consumers: Observation، Vision، Intelligence، Drawing، Persistence، Validation..
+- Allowed consumers: Observation، Vision، Intelligence، Drawing، Persistence، Validation.
 - Consumers use only this contract; no consumer may depend on owner internals.
 
 ## 4. Allowed dependencies

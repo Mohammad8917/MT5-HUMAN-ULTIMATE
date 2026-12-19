@@ -40,7 +40,7 @@ Every registered field MUST have one complete row containing:
 - required/optional status;
 - default, or an explicit statement that no default exists;
 - inclusive/exclusive lower and upper bounds, enum members, units and precision where applicable;
-- allowed source classes and the precedence/merge rule from CFG-003;
+- allowed source classes and the approved per-field precedence/merge decision or an explicit no-override/no-merge disposition, registered in CFG-010; CFG-003 owns the deterministic resolution and conflict semantics and does not create per-field permissions;
 - environment-variable mapping, if approved, canonically registered in CFG-010 and enforced by CFG-004;
 - sensitivity and redaction rule;
 - mutability and lifecycle (startup-only or reloadable);
@@ -132,6 +132,7 @@ The following decisions are intentionally unresolved; no values may be invented 
 - Environment-variable allowlist, namespace and mapping (CFG-004).
 - Supported configuration file formats, canonical search roots, symlink/path policy and parser limits (CFG-001).
 - Numeric resource ceilings: file bytes, parser depth, key count, value length, source count, total snapshot size, load deadline and maximum aggregated errors. Each requires target/workload rationale and an approved decision.
+- Field-level validation/error-code references: CFG-009 owns configuration error classification and mapping to CTR-004; CFG-010 may register only approved references and must not invent error codes. The CTR-004 schema is currently unavailable (the canonical taxonomy file is empty), and CFG-009's error-code namespace and failure-stage mapping remain OPEN; therefore this mandatory registry column cannot yet be completed or accepted.
 - Approved secret provider(s), caller authorization, retrieval timeout/expiry and rotation behavior (CFG-008).
 - Exact supported OS/runtime capability matrix (CFG-005/006).
 - Reload enablement, rollback/last-known-good behavior and consumer lease compatibility (CFG-007).

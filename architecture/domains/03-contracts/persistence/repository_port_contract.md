@@ -45,6 +45,13 @@ Required operation semantics:
 
 The port exposes domain-owned typed entities and query specifications only. No SQL string, ORM session, database row, table name or driver exception crosses this boundary.
 
+
+**Field-level schema completeness finding — OPEN / BLOCKING**
+
+Section 7 currently describes contract members in prose; it does not provide the mandatory field-level schema table required by CTR-035 §5 for this serialized data contract. The document therefore does not yet establish, for every field, its canonical field name and stable field ID, exact type and wire representation, requiredness/nullability, applicable units/time-frame/precision, approved bounds and unknown-value behavior, default/no-default rule, sensitivity/redaction/access scope, ownership and authorized producers/consumers, lifecycle/immutability, version compatibility/migration, and positive/negative/boundary test obligations.
+
+Do not infer or invent missing field IDs, wire types, bounds, defaults, privacy classifications, ownership, compatibility rules or tests. Each missing attribute remains OPEN pending authoritative evidence and Contracts-owner approval. This contract is NOT READY for implementation or acceptance.
+
 ## 8. Errors and uncertainty
 
 Not-found, conflict, unavailable, integrity failure, permission denial, timeout, cancellation and unknown commit outcome are distinct. If commit may have occurred but acknowledgement is lost, return UNKNOWN and require reconciliation; never retry blindly.

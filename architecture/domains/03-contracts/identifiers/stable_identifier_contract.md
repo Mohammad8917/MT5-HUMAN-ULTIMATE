@@ -46,6 +46,13 @@ Invariants:
 - Collision behavior must fail safely; no silent reassignment or aliasing.
 - The concrete generator/algorithm, entropy requirements and collision probability target remain OPEN pending a security-reviewed ADR and platform evidence.
 
+
+**Field-level schema completeness finding — OPEN / BLOCKING**
+
+Section 7 currently describes contract members in prose; it does not provide the mandatory field-level schema table required by CTR-035 §5 for this serialized data contract. The document therefore does not yet establish, for every field, its canonical field name and stable field ID, exact type and wire representation, requiredness/nullability, applicable units/time-frame/precision, approved bounds and unknown-value behavior, default/no-default rule, sensitivity/redaction/access scope, ownership and authorized producers/consumers, lifecycle/immutability, version compatibility/migration, and positive/negative/boundary test obligations.
+
+Do not infer or invent missing field IDs, wire types, bounds, defaults, privacy classifications, ownership, compatibility rules or tests. Each missing attribute remains OPEN pending authoritative evidence and Contracts-owner approval. This contract is NOT READY for implementation or acceptance.
+
 ## 8. Errors and uncertainty
 
 Unknown namespace/version, invalid encoding, wrong type, normalization collision or out-of-scope ID => typed rejection. IDs are identifiers only and never grant authorization or access.

@@ -66,6 +66,12 @@ The validator creates no persistent resource and does not register extensions dy
 
 **Default policy: reject unknown application configuration keys.** This is a fail-closed validation rule, not a configurable permissive mode.
 
+**Input-boundary clarification (conformance with CFG-004)**
+- This rejection policy applies to keys present in an explicitly supplied application configuration document/namespace that is being parsed and validated.
+- It does not authorize enumeration or rejection of unrelated operating-system environment variables. CFG-004 permits inspection only of exact environment variable names registered for the active schema/profile; unregistered ambient variables are not configuration inputs.
+- A supplied environment snapshot is filtered by the CFG-004/CFG-010 allowlist before application-field validation. A name presented as an application configuration field but absent from CFG-010 or an approved extension registry is rejected under this document.
+- These rules do not create an environment prefix, variable name, allowlist entry or extension namespace; those remain subject to CFG-010 and the required owner-approved decisions.
+
 **Binding behavior**
 - A key is known only when present in the active, versioned CFG-010 registry or in an explicitly registered extension namespace with its own owner and schema.
 - No wildcard extension namespace, arbitrary plugin key, silent ignore or typo correction is permitted.

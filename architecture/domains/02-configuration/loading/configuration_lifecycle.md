@@ -40,7 +40,7 @@ The lifecycle owner is CFG-002. The canonical states are:
 - FAILED: any mandatory stage failed; no new generation is published.
 - STOPPING/STOPPED: dependent consumers have stopped or released their configuration leases and resources.
 
-Only the forward sequence above may publish a generation. Any failure or cancellation before PUBLISHED transitions the candidate to FAILED and leaves the previously published generation unchanged. There is no PARTIALLY_VALID or DEGRADED publication state for mandatory configuration.
+Only the forward sequence above may publish a generation. Any failure or cancellation that is accepted before CFG-007's atomic publication commit point transitions the candidate to FAILED and leaves the previously published generation unchanged. CFG-007 owns the linearization point and the deterministic arbitration of cancellation racing with publication; CFG-002 MUST NOT infer or implement a second publication boundary. Once CFG-007 confirms the commit point has passed, cancellation MUST NOT retroactively unpublish or roll back that generation. Any subsequent application shutdown is a separate lifecycle operation and must follow the normal consumer/resource shutdown contract. There is no PARTIALLY_VALID or DEGRADED publication state for mandatory configuration.
 
 The composition root owns orchestration. CFG-002 owns lifecycle semantics; CFG-007 owns snapshot generation, reader leases and any future reload behavior. Domain consumers receive only a validated immutable snapshot and cannot trigger loading or mutate it.
 

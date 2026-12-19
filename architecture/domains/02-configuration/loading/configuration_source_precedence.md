@@ -105,6 +105,8 @@ Acceptance is based on the exact assertions in §13, a reviewed ADR for every un
 Compare the relevant practices with Pydantic Settings (typed source parsing), Django (configuration lifecycle) and secure platform configuration patterns. This is a domain-specific review rubric, not a claim of equivalence or ranking. Acceptance is determined only by §13 and independent evidence.
 
 ## 18. Open decisions
+- **Cross-domain provenance contract blocker (03-contracts):** `architecture/domains/03-contracts/evidence/provenance_reference_contract.md` exists on the reviewed branch but is zero bytes. CFG-003 requires identified immutable source snapshots and a resolved manifest containing source IDs/hashes and value provenance, but the canonical source-reference identity, digest algorithm/scope, capture/version semantics and provenance-chain contract are not available for verification. CFG-003 MUST NOT invent a competing source descriptor or digest format. Deterministic resolution may be specified, but its source identity/provenance output contract remains NOT ACCEPTED until 03-contracts publishes and approves the shared contract.
+
 - Align project metadata/lock constraints and CI matrices with ADR-PLAT-001; attach full compatibility evidence before claiming any later stable Python minor. Constitution harmonization is complete in `01-foundation`.
 - Approve config file format, schema versioning, exact path policy, reload policy and numeric resource bounds where not already normative.
 - Android remains architecture-reserved and disabled until a separately approved phase.

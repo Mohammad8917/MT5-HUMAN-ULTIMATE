@@ -48,7 +48,7 @@ Error classification is stateless and deterministic. Each validation attempt own
 
 ## 11. Lifecycle and resources
 
-Error records are created only at a defined failure boundary and are passed to the approved diagnostic/observability consumer. Raw exceptions and source payloads remain within their protected owner boundary and are not retained indefinitely. Aggregation stops at the approved maximum and emits an explicit truncation state; the numeric maximum remains OPEN pending resource measurements and ADR approval.
+Error records are created only at a defined failure boundary and are passed to the approved diagnostic/observability consumer. Raw exceptions and source payloads remain within their protected owner boundary and are not retained indefinitely. Aggregation must stop at an owner-approved numeric maximum and emit an explicit truncation state. No numeric maximum is currently approved: this limit remains OPEN pending resource measurements and ADR approval. Until approval, an implementation must not select or imply a default ceiling, and this requirement remains NOT READY for implementation acceptance.
 
 
 ## 12. Normative traceability and CAP mapping

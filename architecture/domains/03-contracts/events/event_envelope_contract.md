@@ -49,6 +49,12 @@ CTR-006 defines the serialized envelope shape that implements the semantic event
 | `privacy_class` | Registered classification | Required | Controls handling/export |
 | `provenance_ref` | ProvenanceReference | Conditional | Required for evidence-derived claims |
 
+**Field-level schema completeness finding — OPEN / BLOCKING**
+
+The table above is currently a semantic field inventory, not an implementation-ready serialized schema. It does not yet provide, for every field, the mandatory canonical field ID, exact wire representation, nullability, applicable units/time-frame/precision, approved bounds and unknown-value behavior, default/no-default rule, sensitivity/redaction/access scope, producer and authorized-consumer ownership, lifecycle/immutability details, or field-level compatibility and test obligations required by CTR-035 §5. The present type labels and requiredness descriptions must not be treated as substitutes for those attributes.
+
+No field IDs, wire types, defaults, bounds, privacy classifications, ownership assignments or compatibility rules are inferred or invented here. Each missing attribute remains OPEN until supported by an approved source/ADR and reviewed by the contract owner. Consequently, this schema is NOT READY for implementation or acceptance.
+
 The exact wire encoding, canonical field ordering/normalization, maximum payload size and registry backend remain OPEN pending an ADR and target/workload evidence. Until approved, no JSON/MessagePack/Protobuf format or numeric limit is implied. Unknown event type/schema version, duplicate canonical field names, malformed UTC timestamps and payload/schema mismatch are rejected; unknown values are never silently coerced.
 
 ## 8. Errors and uncertainty

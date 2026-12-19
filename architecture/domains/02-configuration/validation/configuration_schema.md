@@ -68,7 +68,7 @@ The schema registry is immutable and versioned. One validation operation pins ex
 
 ## 11. Lifecycle and resources
 
-Schema versions are loaded/registered at controlled application initialization and retained while referenced by active configuration generations. A schema version cannot be removed while a published snapshot or supported migration path depends on it. Registry size, validation depth, input bytes and error count are bounded by approved workload-derived limits; no unbounded schema/plugin discovery is permitted.
+Schema versions are loaded/registered at controlled application initialization and retained while referenced by active configuration generations. A schema version cannot be removed while a published snapshot or supported migration path depends on it. Registry size, validation depth, input bytes and error count MUST be bounded by workload-derived limits approved before implementation acceptance. Those numeric limits are currently OPEN (see §18); until approved and evidenced, these operations are not proven bounded and CFG-010 remains NOT ACCEPTED. Unbounded schema/plugin discovery is prohibited.
 
 
 ## 12. Normative traceability and CAP mapping

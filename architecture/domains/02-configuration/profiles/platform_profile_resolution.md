@@ -30,7 +30,9 @@ profile انتخاب‌شده توسط config untrusted، fallback به قابل
 
 ## 7. Owned contract boundary
 
-Platform identity is supplied by the verified contract owned by 04-platform. This file owns compatibility-profile resolution only; it cannot claim an OS/build/runtime combination as supported without target evidence.
+Platform identity is intended to be supplied by the verified contract owned by 04-platform. This file owns compatibility-profile resolution only; it cannot claim an OS/build/runtime combination as supported without target evidence.
+
+**Upstream contract availability blocker (verified on branch `02-configuration`):** the inspected `04-platform` domain index defines only a high-level ownership boundary. The platform identity/compatibility documents present in its tree, including `compatibility/python_runtime_compatibility.md`, `compatibility/windows_version_support_policy.md`, `windows/desktop_session_constraints.md` and the platform requirement stubs, are zero-byte files; no canonical verified platform-identity schema, evidence fields, freshness/generation semantics or identity failure contract is available for review. Consequently CFG-005's input is a referenced future contract, not a currently verifiable interface. Do not infer identity fields from OS APIs, invent a local identity payload, or treat a detected OS name as verified identity. 04-platform must publish and approve the contract in its owning branch before CFG-005 can be made implementable or accepted.
 
 ## 8. Error and uncertainty behavior
 platform-specific permissions و data handling صریح؛ Android آینده غیرفعال بماند.

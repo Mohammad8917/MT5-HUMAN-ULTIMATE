@@ -70,7 +70,7 @@ Every configuration failure must be represented by a stable typed error record, 
 
 - `error_id`: mandatory stable identifier for this individual error occurrence, as required by CTR-004. It is distinct from the reusable `error_code`.
 - `error_code`: stable registered configuration code; consumers branch on this code, never on message text.
-- `category`: use the CTR-004 category that reflects the failure (normally VALIDATION, CONFLICT, UNAVAILABLE, UNAUTHORIZED, TIMEOUT, CANCELLED, INTEGRITY or UNEXPECTED); do not add configuration-only values to the shared enum.
+- `category`: use the CTR-004 category that reflects the failure (normally VALIDATION, CONFLICT, UNAVAILABLE, STALE, UNAUTHORIZED, TIMEOUT, CANCELLED, INTEGRITY or UNEXPECTED); do not add configuration-only values to the shared enum.
 - `severity`, `operation_id`, optional `resource_id`, `correlation_id`, bounded `safe_message`, optional safe `cause_ref`, `retry_disposition`, `effect_state` where applicable, and timezone-aware UTC `occurred_at` follow CTR-004 semantics.
 - `field_path` and configuration source identifiers are safe context only; source values, secret values, raw exception representations and private paths are excluded.
 - Retry disposition is NEVER for deterministic invalid input; CONDITIONAL only for transient provider/OS failures when the owning operation has bounded retry, deadline and idempotency proof. It never authorizes retry by itself.

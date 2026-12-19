@@ -106,7 +106,7 @@ Raw input values, secret values, complete environment dumps, credential-bearing 
 6. UI/CLI presentation preserves severity and remediation without changing the underlying error state.
 7. No malformed diagnostic input causes log injection or unbounded output.
 
-**Open decisions:** final error-code namespace and maximum aggregated error count must be aligned with the canonical 03-contracts error envelope and approved by ADR.
+**Open decisions:** (1) the final error-code namespace; (2) an explicit, owner-approved failure-stage mapping from each applicable stage listed above to a registered `error_code`, CTR-004 `category`, `retry_disposition` and `effect_state` applicability; and (3) the maximum aggregated error count. The mapping must be checked against the completed CTR-004 field-level schema and approved by the Contracts and Configuration owners (with an ADR where required). Neither this document nor an implementation may infer missing codes or stage mappings. Until these decisions and the CTR-004 schema are approved, stage-to-code conformance remains OPEN / NOT PROVEN.
 
 ## 14. Objective acceptance evidence
 

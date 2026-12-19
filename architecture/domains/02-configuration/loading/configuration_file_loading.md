@@ -9,7 +9,7 @@
 **Python policy:** ADR-PLAT-001 (04-platform) records the product minimum as Python 3.13; Python 3.12 is not supported. Later stable minor releases remain evaluation-only until the full compatibility matrix passes. Constitution §§4 and 19 have been harmonized with the ADR in `01-foundation`; configuration metadata/lock constraints and CI matrices still require alignment. Runtime compatibility is NOT PROVEN.
 
 ## 1. Single responsibility
-خواندن فایل‌های تنظیمات از مسیرهای مصوب با محدودیت اندازه، encoding، نوع فایل و رفتار خطای قابل پیش‌بینی؛ بدون اجرای محتوا.
+خواندن فایل‌های تنظیمات از مسیرهای مصوب با اعمال سقف‌های عددیِ مصوب برای اندازه و منابع، کنترل encoding و نوع فایل و رفتار خطای قابل پیش‌بینی؛ بدون اجرای محتوا. تا زمان تصویب سقف‌ها، bounded بودن بارگذاری اثبات‌شده نیست و پذیرش آن مسدود است.
 
 ## 2. Explicit exclusions
 تفسیر منطق دامنه، انتخاب ابزار MT5، تغییر تنظیمات سیستم‌عامل یا خواندن فایل از مسیر دلخواه کاربر بدون policy.
@@ -38,17 +38,17 @@ File acquisition is limited to approved roots and registered parsers. This file 
 - Preserve FAIL, BLOCKED, OPEN and NOT PROVEN as distinct states.
 
 ## 9. Security and privacy
-خواندن فایل bounded؛ تغییر هم‌زمان فایل باید با snapshot/atomic read مدیریت شود؛ handleها بسته شوند.
+خواندن فایل باید پس از تصویب سقف‌های عددی، bounded باشد؛ تا آن زمان bounded بودن عملیاتی اثبات‌شده نیست. تغییر هم‌زمان فایل باید با snapshot/atomic read مدیریت شود؛ handleها بسته شوند.
 - No secrets in source control, logs, exception text, telemetry or diagnostic dumps.
 - Apply least privilege, path restrictions, allowlists, bounded parsing and data minimization.
 
 ## 10. State ownership and concurrency
 
-Each file-read operation owns its own file handle, parser instance and bounded input buffer. No parser or mutable document object is shared between concurrent loads. The loader captures the opened-file identity and the exact byte snapshot used for parsing; a path change between validation and open must not redirect the read. A concurrent writer that invalidates the approved file identity/metadata causes a typed load failure; it must not produce a mixed or partially read document.
+Each file-read operation owns its own file handle and parser instance. Its input buffer must be bounded by an approved byte budget; until that budget is approved, no bounded-buffer acceptance claim is permitted. No parser or mutable document object is shared between concurrent loads. The loader captures the opened-file identity and the exact byte snapshot used for parsing; a path change between validation and open must not redirect the read. A concurrent writer that invalidates the approved file identity/metadata causes a typed load failure; it must not produce a mixed or partially read document.
 
 ## 11. Lifecycle and resources
 
-The loader opens resources only after root/path/type checks, reads within the approved byte budget, and closes the handle on success, parse failure, timeout and cancellation. No file watcher is owned here. Temporary buffers and parser state are operation-scoped and released before returning the raw parsed document or typed error. No partially parsed document is published.
+The loader opens resources only after root/path/type checks. It may claim bounded reading only after an explicit byte budget is approved; until then configuration loading remains NOT ACCEPTED. Once approved, it reads within that budget and closes the handle on success, parse failure, timeout and cancellation. No file watcher is owned here. Temporary buffers and parser state are operation-scoped and released before returning the raw parsed document or typed error. No partially parsed document is published.
 
 
 ## 12. Normative traceability and CAP mapping

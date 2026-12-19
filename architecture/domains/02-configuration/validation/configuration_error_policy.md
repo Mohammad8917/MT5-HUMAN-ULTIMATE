@@ -67,6 +67,8 @@ Error records are created only at a defined failure boundary and are passed to t
 Every configuration failure must be represented by a stable typed error record, not an unstructured string. The canonical cross-domain error envelope is owned by 03-contracts; CFG-009 owns configuration-specific classification and safe presentation. CFG-009 MUST map each public configuration failure to the immutable DomainError contract (CTR-004), not publish a competing record type.
 
 **Required mapping to CTR-004**
+
+- `error_id`: mandatory stable identifier for this individual error occurrence, as required by CTR-004. It is distinct from the reusable `error_code`.
 - `error_code`: stable registered configuration code; consumers branch on this code, never on message text.
 - `category`: use the CTR-004 category that reflects the failure (normally VALIDATION, CONFLICT, UNAVAILABLE, UNAUTHORIZED, TIMEOUT, CANCELLED, INTEGRITY or UNEXPECTED); do not add configuration-only values to the shared enum.
 - `severity`, `operation_id`, optional `resource_id`, `correlation_id`, bounded `safe_message`, optional safe `cause_ref`, `retry_disposition`, `effect_state` where applicable, and timezone-aware UTC `occurred_at` follow CTR-004 semantics.
@@ -74,8 +76,11 @@ Every configuration failure must be represented by a stable typed error record, 
 - Retry disposition is NEVER for deterministic invalid input; CONDITIONAL only for transient provider/OS failures when the owning operation has bounded retry, deadline and idempotency proof. It never authorizes retry by itself.
 - Configuration validation failures have no external side effect by default; if a loader/provider operation may have partially acted, preserve effect_state PARTIAL or UNKNOWN rather than assuming NONE.
 
-**Required error fields**
-- stable error code and classification stage (source, path, decoding, parsing, precedence, schema, semantic validation, profile, secret resolution, resource limit or lifecycle);
+**Configuration-specific diagnostic attributes (not additional CTR-004 envelope fields)**
+
+The following attributes refine configuration diagnostics; they do not extend or replace the public CTR-004 schema. They may be exposed only through CTR-004 fields whose semantics permit them (for example, a safe `field_path`, bounded/redacted safe context, or `cause_ref`). A dedicated serialized field, stable field-ID registry, or additional public enum must not be introduced by CFG-009. If an attribute cannot be represented without changing CTR-004 semantics, it remains OPEN pending a Contracts-owner decision and approved schema change.
+
+- classification stage (source, path, decoding, parsing, precedence, schema, semantic validation, profile, secret resolution, resource limit or lifecycle);
 - severity and recoverability;
 - stable field ID when known, safe field path and source ID;
 - expected type/constraint in non-sensitive form;

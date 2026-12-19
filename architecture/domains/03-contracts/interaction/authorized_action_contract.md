@@ -57,6 +57,13 @@ Required members:
 
 The contract carries an approval reference, not authority. Safety must validate current approval, target identity, scope, expiry and action allowlist immediately before input. `automated_order_execution=false` and `human_confirmation_required=true` are non-configurable invariants. No consent is inferred from silence, prior approval or a stale capture.
 
+
+**Field-level schema completeness finding — OPEN / BLOCKING**
+
+Section 7 currently describes contract members in prose; it does not provide the mandatory field-level schema table required by CTR-035 §5 for this serialized data contract. The document therefore does not yet establish, for every field, its canonical field name and stable field ID, exact type and wire representation, requiredness/nullability, applicable units/time-frame/precision, approved bounds and unknown-value behavior, default/no-default rule, sensitivity/redaction/access scope, ownership and authorized producers/consumers, lifecycle/immutability, version compatibility/migration, and positive/negative/boundary test obligations.
+
+Do not infer or invent missing field IDs, wire types, bounds, defaults, privacy classifications, ownership, compatibility rules or tests. Each missing attribute remains OPEN pending authoritative evidence and Contracts-owner approval. This contract is NOT READY for implementation or acceptance.
+
 ## 8. Errors and uncertainty
 
 Missing/expired/replayed/mismatched approval, stale target/generation, unknown enum/alias, invalid parameters, failed precondition or unrecognized UI state => DENY/ABSTAIN before platform input. If input may have occurred but postcondition cannot be verified, operation outcome is UNKNOWN and dependent actions stop.

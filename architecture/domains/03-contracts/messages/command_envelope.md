@@ -47,6 +47,13 @@ Required members:
 
 A handler must independently validate actor, scope, deadline, idempotency and authorization before any side effect. For visual MT5 interaction, the only permitted representation is CTR-012.
 
+
+**Field-level schema completeness finding — OPEN / BLOCKING**
+
+Section 7 currently describes contract members in prose; it does not provide the mandatory field-level schema table required by CTR-035 §5 for this serialized data contract. The document therefore does not yet establish, for every field, its canonical field name and stable field ID, exact type and wire representation, requiredness/nullability, applicable units/time-frame/precision, approved bounds and unknown-value behavior, default/no-default rule, sensitivity/redaction/access scope, ownership and authorized producers/consumers, lifecycle/immutability, version compatibility/migration, and positive/negative/boundary test obligations.
+
+Do not infer or invent missing field IDs, wire types, bounds, defaults, privacy classifications, ownership, compatibility rules or tests. Each missing attribute remains OPEN pending authoritative evidence and Contracts-owner approval. This contract is NOT READY for implementation or acceptance.
+
 ## 8. Errors and uncertainty
 
 Unknown command type/schema, invalid scope, expired deadline, duplicate with conflicting payload, missing required approval reference or prohibited action intent is a typed rejection before side effects. If a side effect may have occurred and final state is not known, the result must be UNKNOWN rather than FAILED or SUCCEEDED.

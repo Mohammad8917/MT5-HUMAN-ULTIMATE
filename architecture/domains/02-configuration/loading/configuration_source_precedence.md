@@ -80,7 +80,7 @@ The current normative sources require one schema and deterministic, documented p
 3. Repeated resolution of identical inputs produces byte-for-byte equivalent canonical output and identical provenance.
 4. Reordering source enumeration does not change the result.
 5. A lower-trust source cannot override a protected safety/security invariant.
-6. Duplicate keys, ambiguous merges and unsupported source classes produce typed failures, not silent precedence.
+6. Duplicate keys within one source document, canonicalization collisions, ambiguous merges and unsupported source classes produce typed failures, not silent precedence. Equal canonical values supplied by distinct eligible sources are handled by assertion 4 and may be accepted only with complete provenance.
 7. A resolved manifest records schema version, source IDs/hashes, selected value provenance and conflict decisions without exposing secret values.
 
 **Open decision:** exact source classes, trust tiers, priority order and any per-field merge strategy require an ADR.

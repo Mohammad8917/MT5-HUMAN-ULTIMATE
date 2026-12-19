@@ -69,7 +69,7 @@ A newly published generation does not immediately destroy the prior generation. 
 **Snapshot lifecycle**
 1. Read candidate sources under the approved CFG-001/003/004 policies.
 2. Parse and validate the entire candidate against one pinned CFG-010 schema version.
-3. Resolve profile and secret references without publishing partial state.
+3. Resolve the profile and validate/bind opaque secret references under CFG-008 without retrieving secret material. Actual secret material is resolved only at the authorized use boundary; it is never copied into the candidate or published snapshot. A startup-critical secret dependency, if any, requires an explicit owner-approved classification and must not be inferred from reference validation.
 4. Verify all safety invariants and consumer compatibility.
 5. Construct a new immutable snapshot with monotonically increasing generation, schema/profile versions, creation timestamp and source provenance.
 6. Publish atomically at one composition-root boundary.

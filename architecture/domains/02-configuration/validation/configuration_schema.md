@@ -41,7 +41,7 @@ Every registered field MUST have one complete row containing:
 - default, or an explicit statement that no default exists;
 - inclusive/exclusive lower and upper bounds, enum members, units and precision where applicable;
 - allowed source classes and the precedence/merge rule from CFG-003;
-- environment-variable mapping, if approved, from CFG-004;
+- environment-variable mapping, if approved, canonically registered in CFG-010 and enforced by CFG-004;
 - sensitivity and redaction rule;
 - mutability and lifecycle (startup-only or reloadable);
 - platform/profile applicability;

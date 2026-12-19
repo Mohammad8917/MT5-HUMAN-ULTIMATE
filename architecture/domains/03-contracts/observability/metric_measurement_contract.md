@@ -45,6 +45,13 @@ Required fields:
 
 Counter reset, monotonicity, histogram bucket boundaries and dimension cardinality are part of the metric definition, not exporter guesses. No business KPI is defined without a named domain owner and semantic formula. Numeric/cardinality limits remain OPEN pending target workload and privacy approval.
 
+
+**Field-level schema completeness finding — OPEN / BLOCKING**
+
+Section 7 currently describes contract members in prose; it does not provide the mandatory field-level schema table required by CTR-035 §5 for this serialized data contract. The document therefore does not yet establish, for every field, its canonical field name and stable field ID, exact type and wire representation, requiredness/nullability, applicable units/time-frame/precision, approved bounds and unknown-value behavior, default/no-default rule, sensitivity/redaction/access scope, ownership and authorized producers/consumers, lifecycle/immutability, version compatibility/migration, and positive/negative/boundary test obligations.
+
+Do not infer or invent missing field IDs, wire types, bounds, defaults, privacy classifications, ownership, compatibility rules or tests. Each missing attribute remains OPEN pending authoritative evidence and Contracts-owner approval. This contract is NOT READY for implementation or acceptance.
+
 ## 8. Errors and uncertainty
 
 Unknown metric name/type/unit, NaN/Inf, overflow, ambiguous temporality or unregistered high-cardinality dimension is rejected or explicitly reported as invalid; no silent unit conversion or default aggregation.

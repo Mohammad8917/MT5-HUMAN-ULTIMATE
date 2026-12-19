@@ -67,7 +67,7 @@ The loader opens resources only after root/path/type checks. It may claim bounde
 **Approved behavior now**
 - Treat every configuration file as untrusted data; parsing MUST NOT execute code, instantiate arbitrary objects, import modules or perform domain actions.
 - A file is eligible only when its canonical resolved path is inside an explicitly approved configuration root and its format/parser is registered.
-- Reject path traversal, path escape, unresolved/ambiguous paths, symlink/reparse-point escape, unsupported file type, malformed encoding, duplicate-key ambiguity and parser errors. Do not silently fall back to another file.
+- Reject path traversal, path escape, unresolved/ambiguous paths, symlink/reparse-point escape, unsupported file type, malformed encoding, duplicate-key ambiguity within one parsed document, and parser errors. Repeated values for the same canonical field across distinct sources are governed by CFG-003, not by this parser-level rule. Do not silently fall back to another file.
 - Open/read behavior must bind the validated path to the opened file handle to reduce time-of-check/time-of-use races; revalidate identity/metadata where the platform adapter permits.
 - No implicit encoding or format guessing. Exact format, encoding and search roots remain OPEN until an ADR records the product choice.
 

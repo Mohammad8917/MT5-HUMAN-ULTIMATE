@@ -44,7 +44,7 @@ publish اتمیک؛ readers pin به generation؛ concurrent reload serialize �
 
 ## 10. State ownership and concurrency
 
-CFG-007 owns the generation counter, atomic publication boundary and reader-lease semantics. A candidate is immutable after validation begins. Publication is one atomic swap; readers pin exactly one generation for the lifetime of their declared operation. Concurrent candidates are serialized or rejected under one deterministic policy; last-writer-wins and mixed-generation reads are forbidden. Generation and lease state must be bounded by an approved resource budget.
+CFG-007 owns the generation counter, atomic publication boundary and reader-lease semantics. A candidate is immutable after validation begins. Publication is one atomic swap with one documented linearization/commit point; readers pin exactly one generation for the lifetime of their declared operation. Cancellation racing with publication is arbitrated at that commit point: if cancellation is accepted before commit, the candidate is rejected and the current generation remains unchanged; if commit has completed, publication stands and cancellation cannot retroactively unpublish or roll back the committed generation. The publication primitive must expose an unambiguous committed/not-committed outcome to CFG-002; an indeterminate outcome is a typed failure requiring reconciliation against the authoritative current generation before any retry or shutdown decision. Concurrent candidates are serialized or rejected under one deterministic policy; last-writer-wins and mixed-generation reads are forbidden. Generation and lease state must be bounded by an approved resource budget.
 
 ## 11. Lifecycle and resources
 
@@ -91,7 +91,7 @@ A newly published generation does not immediately destroy the prior generation. 
 2. Candidate validation failure leaves the current generation and all readers unchanged.
 3. Concurrent readers observe exactly one complete generation; mixed-generation reads are impossible.
 4. Concurrent reload requests are serialized or rejected deterministically; no lost update or unbounded queue.
-5. Cancellation at every lifecycle stage releases resources and never publishes a partial candidate.
+5. Cancellation before the atomic publication commit point releases candidate-owned resources and leaves the current generation unchanged; cancellation racing with commit follows the deterministic arbitration in §10. After commit, cancellation never retroactively removes the published generation. No partial candidate is published.
 6. Old snapshots are not retired while an authorized reader still holds a lease; all leases eventually release under the approved bounded policy.
 7. Secret revocation/rotation and rollback tests prove no stale credential is silently reused.
 8. Fault injection around validation, publication and retirement leaves a recoverable, auditable state.

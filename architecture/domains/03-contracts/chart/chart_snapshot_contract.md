@@ -47,6 +47,13 @@ Required members:
 
 Any zoom, scroll, resize, DPI change, chart switch, symbol/timeframe change or target-window identity change invalidates prior coordinate mappings and increments/replaces generation. Snapshot is immutable; consumers cannot patch geometry. No external market data, hidden chart data or off-viewport values are implied.
 
+
+**Field-level schema completeness finding — OPEN / BLOCKING**
+
+Section 7 currently describes contract members in prose; it does not provide the mandatory field-level schema table required by CTR-035 §5 for this serialized data contract. The document therefore does not yet establish, for every field, its canonical field name and stable field ID, exact type and wire representation, requiredness/nullability, applicable units/time-frame/precision, approved bounds and unknown-value behavior, default/no-default rule, sensitivity/redaction/access scope, ownership and authorized producers/consumers, lifecycle/immutability, version compatibility/migration, and positive/negative/boundary test obligations.
+
+Do not infer or invent missing field IDs, wire types, bounds, defaults, privacy classifications, ownership, compatibility rules or tests. Each missing attribute remains OPEN pending authoritative evidence and Contracts-owner approval. This contract is NOT READY for implementation or acceptance.
+
 ## 8. Errors and uncertainty
 
 Unknown symbol/timeframe, ambiguous target identity, stale generation, unsupported coordinate transform, invalid axis scale or contradictory evidence makes the snapshot UNKNOWN/invalid. No coordinate action may use an expired or mismatched snapshot.

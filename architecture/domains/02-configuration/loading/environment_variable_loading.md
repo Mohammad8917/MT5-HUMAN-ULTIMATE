@@ -9,7 +9,7 @@
 **Python policy:** ADR-PLAT-001 (04-platform) records the product minimum as Python 3.13; Python 3.12 is not supported. Later stable minor releases remain evaluation-only until the full compatibility matrix passes. Constitution §§4 and 19 have been harmonized with the ADR in `01-foundation`; configuration metadata/lock constraints and CI matrices still require alignment. Runtime compatibility is NOT PROVEN.
 
 ## 1. Single responsibility
-خواندن environment variables فقط از allowlist با prefix/namespace مشخص و تبدیل type ایمن مطابق schema.
+خواندن environment variables فقط از نام‌های دقیقِ ثبت‌شده در allowlist مصوب CFG-010 و تبدیل type ایمن مطابق schema. تا زمان تصویب namespace/prefix و ثبت نام‌ها در CFG-010، هیچ نام محیطی برای محصول مجاز یا قابل فرض نیست؛ CFG-004 مالک اجرای مرز allowlist و تبدیل امن است.
 
 ## 2. Explicit exclusions
 خواندن همه متغیرهای محیطی، افشای environment dump یا دریافت secrets به‌صورت loggable string.
@@ -64,7 +64,7 @@ The captured environment snapshot is operation-scoped and contains only allowlis
 
 ### Environment allowlist decision and acceptance contract
 
-The environment-variable allowlist is owned by CFG-004, while the canonical field-to-environment mapping is registered only in CFG-010. The current normative sources do not publish actual variable names or a namespace; this document MUST NOT invent a prefix or allowlist.
+CFG-004 owns enforcement of the environment allowlist and strict conversion boundary. CFG-010 alone owns the canonical field-to-environment name mapping and approved variable-name registry. The current normative sources do not publish actual variable names or a namespace; therefore no environment variable is currently approved for product configuration, and this document MUST NOT invent a prefix, namespace or allowlist entry.
 
 **Binding behavior**
 - Configuration consumers MUST NOT read the ambient process environment directly. Only the composition/bootstrap boundary may capture an explicitly supplied, minimal environment snapshot.

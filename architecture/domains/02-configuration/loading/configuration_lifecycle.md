@@ -35,7 +35,7 @@ The lifecycle owner is CFG-002. The canonical states are:
 - SOURCES_CAPTURED: only approved source snapshots and source identities have been captured.
 - PARSED: all registered documents parsed without executing content.
 - VALIDATED: every field conforms to one pinned CFG-010 schema version.
-- RESOLVED: source precedence, profile and secret references have been resolved under their owning CFG policies.
+- RESOLVED: source precedence and profile resolution are complete; secret references have only passed the configuration-level reference checks defined by CFG-008. This state does not mean secret material has been retrieved. Secret material is resolved only at the authorized use boundary under CFG-008 and is never part of a candidate or published snapshot.
 - PUBLISHED: one complete immutable generation is atomically visible to consumers.
 - FAILED: any mandatory stage failed; no new generation is published.
 - STOPPING/STOPPED: dependent consumers have stopped or released their configuration leases and resources.
@@ -75,13 +75,13 @@ Startup acquires only resources declared by the dependency graph and records eac
 ## 13. Required lifecycle acceptance tests
 
 1. Verify every permitted state transition; reject every skipped, reversed or repeated invalid transition.
-2. Inject failure at source capture, parse, schema validation, precedence resolution, profile resolution and secret resolution; assert state FAILED and zero partial publication.
+2. Inject failure at source capture, parse, schema validation, precedence resolution and profile resolution; assert state FAILED and zero partial publication. Separately test secret resolution at the authorized use boundary: a denied, unavailable, invalid or expired reference blocks the dependent capability and emits a redacted typed failure; it must not expose secret material or silently fall back. Whether a particular secret is a startup-critical prerequisite that must prevent initial publication remains OPEN pending an owner-approved dependency classification.
 3. Prove missing/invalid mandatory configuration blocks application readiness before any MT5 interaction is enabled.
 4. Cancel during every blocking stage; assert cancellation propagates, resources close and no orphan task/handle remains.
 5. Start with a valid generation, then fail a candidate load; assert the existing generation and all pinned readers remain unchanged.
 6. Verify published snapshots are immutable and include schema version, generation, profile identity and source provenance.
 7. Verify shutdown from every partial-startup state is deterministic, idempotent and bounded by an approved timeout; the numeric timeout remains OPEN until workload evidence/ADR.
-8. Verify no secret value is present in lifecycle events, logs, traces or failure reports.
+8. Verify no secret value is present in lifecycle events, candidate/published snapshots, logs, traces or failure reports. Secret retrieval occurs outside snapshot construction at the authorized use boundary.
 9. Run concurrency/fault tests at actual resource boundaries; mock-only tests do not prove OS/provider lifecycle behavior.
 10. Ensure every state transition and test result is traceable to a requirement, contract, exact commit and evidence artifact.
 

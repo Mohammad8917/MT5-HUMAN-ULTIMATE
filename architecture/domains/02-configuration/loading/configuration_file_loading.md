@@ -105,6 +105,8 @@ Acceptance is based on the exact assertions in §13, a reviewed ADR for every un
 Compare the relevant practices with Pydantic Settings (typed source parsing), Django (configuration lifecycle) and secure platform configuration patterns. This is a domain-specific review rubric, not a claim of equivalence or ranking. Acceptance is determined only by §13 and independent evidence.
 
 ## 18. Open decisions
+- **Cross-domain provenance contract blocker (03-contracts):** `architecture/domains/03-contracts/evidence/provenance_reference_contract.md` exists on the reviewed branch but is zero bytes. CFG-001 therefore has no approved shared definition for the source identity/reference carried with a captured file, content-digest algorithm and scope, capture/version semantics, or the minimum provenance metadata returned with the raw document. CFG-001 MUST NOT invent a local competing contract. File acquisition remains NOT ACCEPTED until 03-contracts publishes and approves the canonical provenance contract and CFG-001 maps its file-specific evidence to it.
+
 - Align project metadata/lock constraints and CI matrices with ADR-PLAT-001; attach full compatibility evidence before claiming any later stable Python minor. Constitution harmonization is complete in `01-foundation`.
 - Approve config file format, schema versioning, exact path policy, reload policy and numeric resource bounds where not already normative.
 - Android remains architecture-reserved and disabled until a separately approved phase.

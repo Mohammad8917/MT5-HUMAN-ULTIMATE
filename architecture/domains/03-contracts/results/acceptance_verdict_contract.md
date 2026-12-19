@@ -49,6 +49,13 @@ NOT_APPLICABLE requires an explicit scope exclusion, rationale and authorized ow
 
 Aggregation is gate-aware: any mandatory FAIL/BLOCKED/OPEN/NOT_PROVEN prevents the parent scope from PASS. Percentages, averages, branch-ahead counts or unrelated green CI cannot override a mandatory gate.
 
+
+**Field-level schema completeness finding — OPEN / BLOCKING**
+
+Section 7 currently describes contract members in prose; it does not provide the mandatory field-level schema table required by CTR-035 §5 for this serialized data contract. The document therefore does not yet establish, for every field, its canonical field name and stable field ID, exact type and wire representation, requiredness/nullability, applicable units/time-frame/precision, approved bounds and unknown-value behavior, default/no-default rule, sensitivity/redaction/access scope, ownership and authorized producers/consumers, lifecycle/immutability, version compatibility/migration, and positive/negative/boundary test obligations.
+
+Do not infer or invent missing field IDs, wire types, bounds, defaults, privacy classifications, ownership, compatibility rules or tests. Each missing attribute remains OPEN pending authoritative evidence and Contracts-owner approval. This contract is NOT READY for implementation or acceptance.
+
 ## 8. Errors and uncertainty
 
 Missing evidence => NOT_PROVEN; unavailable prerequisite => BLOCKED; incomplete criteria/decision => OPEN; observed failed assertion => FAIL. PASS requires every applicable assertion and evidence item. N/A requires explicit approved scope rationale. DEFERRED belongs to roadmap state only.

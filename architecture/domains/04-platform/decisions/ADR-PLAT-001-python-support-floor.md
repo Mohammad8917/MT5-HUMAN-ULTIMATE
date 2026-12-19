@@ -8,7 +8,7 @@
 
 ## Context
 
-The Engineering Constitution 2026 §§4 and 19 currently proposes Python 3.12 as the minimum support floor and a 3.12–3.14 support line, with later versions evaluated separately. The explicit product requirement for MT5-HUMAN-ULTIMATE is a minimum of Python 3.13 and support for subsequent stable Python releases after validation. The older 3.12 floor therefore does not satisfy the product requirement.
+The `main` branch baseline of Engineering Constitution 2026 §§4 and 19 still states Python 3.12 as the proposed minimum and a 3.12–3.14 support line; that baseline conflicts with this product decision. The owning `01-foundation` branch has since harmonized §§4 and 19 with the approved minimum of Python 3.13. Because the harmonized branch has not been integrated into `main`, repository-wide/canonical integration is not yet complete. The explicit product requirement for MT5-HUMAN-ULTIMATE is a minimum of Python 3.13; Python 3.12 is not supported.
 
 A support claim must be evidence-based. Merely allowing installation, using a recent interpreter locally, or passing tests on one operating system is not proof of compatibility.
 
@@ -27,7 +27,7 @@ A support claim must be evidence-based. Merely allowing installation, using a re
 - Domain specifications, project metadata, dependency constraints, CI matrices, developer documentation and release gates must use Python 3.13 as the minimum.
 - Python 3.12 jobs may be retained temporarily only as non-blocking migration diagnostics; they must not be presented as supported or release-required.
 - The latest stable Python release must be evaluated, but remains evaluation-only until all mandatory evidence is accepted.
-- The Constitution §§4 and 19 text is now inconsistent with this product decision and must be harmonized in the authoritative constitution/documentation branch before release approval. This ADR does not silently rewrite that source document.
+- The owning `01-foundation` branch has harmonized Constitution §§4 and 19 with this decision. The `main` baseline still contains the older Python 3.12 wording until an explicitly authorized integration occurs; do not describe the repository-wide baseline as harmonized before then. This ADR does not authorize or perform a change to `main`.
 - Domain 02-configuration owns the corresponding `requires-python` and lock/tool configuration changes; CI/release owners own matrix enforcement. This ADR does not authorize edits outside the 04-platform branch.
 
 ## Acceptance and evidence
@@ -35,7 +35,7 @@ A support claim must be evidence-based. Merely allowing installation, using a re
 This ADR settles the product policy decision only. It does **not** prove that any Python version, OS, dependency set, package artifact or runtime is currently compatible.
 
 Required follow-up:
-- update the authoritative Constitution §§4 and 19 through its owning documentation scope;
+- verify and explicitly authorize integration of the already-harmonized `01-foundation` Constitution §§4 and 19 into `main`; until that integration, retain the recorded branch divergence and do not claim repository-wide harmonization;
 - align 02-configuration metadata and lock/tool constraints;
 - define the exact supported-version matrix from the versions actually tested;
 - attach CI, Windows integration and built-artifact evidence for each claimed tuple;

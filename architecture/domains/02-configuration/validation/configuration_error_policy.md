@@ -66,6 +66,8 @@ Error records are created only at a defined failure boundary and are passed to t
 
 Every configuration failure must be represented by a stable typed error record, not an unstructured string. The canonical cross-domain error envelope is owned by 03-contracts; CFG-009 owns configuration-specific classification and safe presentation. CFG-009 MUST map each public configuration failure to the immutable DomainError contract (CTR-004), not publish a competing record type.
 
+**Current dependency gate:** The expected canonical source path `architecture/domains/03-contracts/errors/domain_error_taxonomy.md` exists on this branch but is an empty file (zero bytes). The 03-contracts directory index does not supply the missing schema. Therefore CTR-004's field definitions, enum members, requiredness, serialization rules and compatibility/versioning semantics are NOT AVAILABLE FOR VERIFICATION. The field list below records constraints already referenced by this specification; it is not evidence that the canonical contract has defined or approved them. CFG-009 MUST NOT be treated as implementable or accepted against an absent contract. The Contracts owner must complete and approve the canonical schema before configuration-specific mappings can be finalized.
+
 **Required mapping to CTR-004**
 
 - `error_id`: mandatory stable identifier for this individual error occurrence, as required by CTR-004. It is distinct from the reusable `error_code`.

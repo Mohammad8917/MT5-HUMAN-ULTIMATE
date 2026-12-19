@@ -32,6 +32,13 @@ requirement ID، product boundary، owner domain، consumer domains، contract I
 - Every requirement must have stable ID, source version, owner, acceptance predicate and test/evidence link.
 - Links must resolve to the exact approved source and commit.
 
+
+**Traceability completeness finding — OPEN / BLOCKING**
+
+The record description above is a list of intended attributes, not the required row-level, machine-reviewable traceability matrix. This specification does not yet provide a complete mapping for each in-scope requirement to its exact normative source section and version/commit, stable requirement ID, accountable owner, measurable acceptance predicate, and resolving test/evidence reference. The presence of general Constitution/PH-01 references elsewhere in this document does not satisfy that mapping.
+
+Do not infer missing requirement IDs, source SHAs, owners, predicates, CAP relationships, test names or evidence references. Each missing mapping remains OPEN until verified against the authoritative source and supplied by the responsible owner. This document is therefore NOT READY for implementation acceptance or Level 4 evidence closure.
+
 ## 8. Error and uncertainty behavior
 هر ابهام در target identity، UI evidence یا authorization => OPEN/BLOCKED/NOT PROVEN؛ هیچ fallback به API/bridge.
 - Preserve OPEN, BLOCKED, NOT PROVEN, FAIL and PASS as distinct states.

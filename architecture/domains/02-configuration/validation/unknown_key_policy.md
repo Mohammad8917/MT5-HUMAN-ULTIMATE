@@ -89,7 +89,7 @@ The validator creates no persistent resource and does not register extensions dy
 5. Unknown keys cannot influence resolved values or bypass safety constraints.
 6. Error output identifies a safe key path and remediation but never echoes sensitive values.
 
-**Open decisions:** canonical key character/normalization grammar, deprecation support window and extension namespace registration policy. These must be settled with CFG-010 and the 03-contracts error/schema envelope.
+**Open decisions:** canonical key character/normalization grammar; deterministic diagnostic ordering and tie-breakers (including how canonicalized paths and equal sort keys are ordered); deprecation support window; and extension namespace registration policy. These must be settled with CFG-010 and the 03-contracts error/schema envelope. Do not infer a diagnostic order from parser insertion order, source enumeration or implementation-specific mapping behavior.
 
 ## 14. Objective acceptance evidence
 

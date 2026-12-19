@@ -32,6 +32,8 @@ debug backdoor، safety disable flag، profile auto-detection مبهم و test-o
 
 This file owns explicit deployment/runtime posture selection, not platform identity. A runtime profile cannot weaken any safety, privacy, authorization or evidence invariant; canonical profile IDs remain subject to approval.
 
+**Selection-input availability blocker:** the current normative Configuration documents do not identify an approved source contract, stable input ID/key, trust classification or accountable producer for the explicit runtime-profile selection. CFG-010 also confirms that no product-specific field inventory is approved. The phrase "one explicit, registered input" is therefore a required future constraint, not an existing usable interface. Do not assume CLI, environment variable, configuration file, installer metadata, username, working directory or any other source; do not create a profile key or default by inference. The producer, source class, exact identifier, conflict behavior and provenance must be approved through the owning contracts/CFG-003/CFG-010 decisions before this resolver is implementable.
+
 ## 8. Error and uncertainty behavior
 تمام profileها SAFE-001..SAFE-007 را حفظ می‌کنند؛ automated_order_execution=false و human_confirmation_required=true در همه حالات.
 - Errors are typed, actionable and redacted. Missing mandatory configuration blocks startup or the dependent capability.

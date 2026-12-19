@@ -105,6 +105,8 @@ Acceptance requires a reviewed lifecycle state-transition table, resource owners
 Compare the lifecycle boundary with Django's application configuration/startup discipline, Pydantic's immutable validated settings patterns and the resource-lifecycle expectations in OpenTelemetry Python. This is a domain-specific review rubric, not an equivalence or ranking claim. Acceptance is determined only by §13 and independent evidence.
 
 ## 18. Open decisions and blockers
+- **Cross-domain provenance contract blocker (03-contracts):** `architecture/domains/03-contracts/evidence/provenance_reference_contract.md` exists on the reviewed branch but is zero bytes. CFG-002 requires source provenance in the published generation and its acceptance tests, but no approved shared contract currently defines source-reference identity, digest semantics, capture/version boundaries, or provenance-chain requirements. CFG-002 MUST NOT invent a parallel lifecycle-specific provenance schema. Generation provenance and its acceptance remain NOT PROVEN until 03-contracts publishes the canonical contract and CFG-002 maps generation-level provenance to it.
+
 
 - Exact resource acquisition and reader-lease mechanism for each supported runtime.
 - Numeric startup/shutdown/cancellation deadlines and resource ceilings; establish from target workload and approve through ADR.

@@ -67,6 +67,7 @@ Provider handles and temporary secret buffers are owned by the resolution operat
 **Provider decision:** No concrete secret provider is approved by the current normative documents. The phrase “approved OS credential store/provider interface” is a future boundary, not evidence that a provider exists or is selected. Provider ID, platform support, authorization model, timeout, expiry and rotation semantics remain OPEN pending a security-reviewed ADR.
 
 **Binding behavior**
+- Secret resolution is resolve-at-use: configuration loading may validate the reference's non-secret structure and bind its declared scope, but it MUST NOT retrieve or retain secret material merely to construct or publish a configuration snapshot. Actual material retrieval occurs only when an authorized consumer reaches the use boundary, under the authenticated caller, purpose and exact-scope checks above.
 - Configuration stores only an opaque, versioned secret reference; plaintext secret material MUST NOT be serialized into configuration models, snapshots, persisted state, logs, screenshots, telemetry, exception text or test artifacts.
 - Resolution is deny-by-default and bound to an authenticated caller identity, declared purpose, exact secret scope and approved provider.
 - No implicit fallback to environment variables, plaintext files, embedded defaults, alternate providers or cached stale material.

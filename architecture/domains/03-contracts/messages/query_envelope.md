@@ -46,6 +46,13 @@ Required members:
 
 A query must be side-effect free. It cannot create, modify or delete state, initiate MT5 input, or bypass a safety gate. Empty result, stale result, unavailable source, timeout and query failure are distinct outcomes. Pagination is bounded; cursor reuse with different filters/scope is rejected.
 
+
+**Field-level schema completeness finding — OPEN / BLOCKING**
+
+Section 7 currently describes contract members in prose; it does not provide the mandatory field-level schema table required by CTR-035 §5 for this serialized data contract. The document therefore does not yet establish, for every field, its canonical field name and stable field ID, exact type and wire representation, requiredness/nullability, applicable units/time-frame/precision, approved bounds and unknown-value behavior, default/no-default rule, sensitivity/redaction/access scope, ownership and authorized producers/consumers, lifecycle/immutability, version compatibility/migration, and positive/negative/boundary test obligations.
+
+Do not infer or invent missing field IDs, wire types, bounds, defaults, privacy classifications, ownership, compatibility rules or tests. Each missing attribute remains OPEN pending authoritative evidence and Contracts-owner approval. This contract is NOT READY for implementation or acceptance.
+
 ## 8. Errors and uncertainty
 
 Invalid scope, unauthorized requester, expired deadline, stale source, unsupported consistency, malformed cursor or unknown query schema yields a typed rejection/UNKNOWN result. An empty result is not a failure; stale or unavailable data is never represented as fresh. A query envelope cannot authorize a command or visual action.
